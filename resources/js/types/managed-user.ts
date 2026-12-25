@@ -1,4 +1,5 @@
 export type UserRole = 'guru' | 'murid';
+export type IdentityKey = 'nip' | 'nis' | 'nisn' | 'phone' | 'address' | 'major';
 
 export type ManagedUser = {
     id: number;
@@ -7,7 +8,9 @@ export type ManagedUser = {
     email: string;
     role: UserRole;
     is_active: boolean;
+    activated_at: string | null;
     created_at: string;
+    profile: Partial<Record<IdentityKey, string | null>> | null;
 };
 
 export type PaginatedUsers = {
@@ -38,4 +41,4 @@ export type UserFormData = {
     name: string;
     email: string;
     role: UserRole;
-};
+} & Record<IdentityKey, string>;

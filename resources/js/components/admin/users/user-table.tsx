@@ -34,9 +34,6 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
     return (
         <section className={cn(panel, "overflow-hidden")}>
             <header className="flex items-center gap-3 p-5">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
-                    <Users className="size-5" />
-                </span>
                 <div>
                     <h2 className="text-base font-bold tracking-tight">
                         Daftar Pengguna

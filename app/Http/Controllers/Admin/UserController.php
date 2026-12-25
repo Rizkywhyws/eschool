@@ -2,58 +2,36 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Facades\Gate;
+use App\Actions\Users\CreateUserWithActivation;
+use App\Actions\Users\SaveUserProfile;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use App\Models\UserActivationCode;
 
 class UserController extends Controller
 {
-
     public function index(Request $request): Response
     {
+        Gate::authorize('viewAny', User::class);
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'role' => ['nullable', Rule::in(['guru', 'murid'])],
             'status' => ['nullable', Rule::in(['active', 'inactive'])],
         ]);
 
-        $roles = [
-            UserRole::Guru->value,
-            UserRole::Murid->value,
-        ];
-
         $search = trim($validated['search'] ?? '');
 
-        $baseQuery = User::query()
-            ->whereIn('role', $roles);
-
-        $stats = DB::table('users')
-            ->whereIn('role', $roles)
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw(
-                'COUNT(CASE WHEN role = ? THEN 1 END) as guru',
-                [UserRole::Guru->value],
-            )
-            ->selectRaw(
-                'COUNT(CASE WHEN role = ? THEN 1 END) as murid',
-                [UserRole::Murid->value],
-            )
-            ->selectRaw(
-                'COUNT(CASE WHEN is_active = ? THEN 1 END) as active',
-                [true],
-            )
-            ->first();
-
-        $users = (clone $baseQuery)
+        $users = User::query()
+            ->manageable()
             ->select([
                 'id',
                 'user_code',
@@ -61,21 +39,19 @@ class UserController extends Controller
                 'email',
                 'role',
                 'is_active',
+                'activated_at',
                 'created_at',
             ])
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('user_code', 'like', "%{$search}%");
-                });
-            })
-            ->when($validated['role'] ?? null, function ($query, $role) {
-                $query->where('role', $role);
-            })
-            ->when($validated['status'] ?? null, function ($query, $status) {
-                $query->where('is_active', $status === 'active');
-            })
+            ->with(['teacherProfile', 'studentProfile'])
+            ->when($search !== '', fn($query) => $query->search($search))
+            ->when(
+                $validated['role'] ?? null,
+                fn($query, $role) => $query->where('role', $role),
+            )
+            ->when(
+                $validated['status'] ?? null,
+                fn($query, $status) => $query->where('is_active', $status === 'active'),
+            )
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString()
@@ -86,7 +62,18 @@ class UserController extends Controller
                 'email' => $user->email,
                 'role' => $user->role->value,
                 'is_active' => $user->is_active,
+                'activated_at' => $user->activated_at?->format('d M Y H:i'),
                 'created_at' => $user->created_at->format('d M Y'),
+                'profile' => ($user->role === UserRole::Guru
+                    ? $user->teacherProfile
+                    : $user->studentProfile)?->only([
+                    'nip',
+                    'nis',
+                    'nisn',
+                    'phone',
+                    'address',
+                    'major',
+                ]),
             ]);
 
         return Inertia::render('admin/users', [
@@ -96,148 +83,40 @@ class UserController extends Controller
                 'role' => $validated['role'] ?? '',
                 'status' => $validated['status'] ?? '',
             ],
-            'stats' => [
-                'total' => (int) $stats->total,
-                'guru' => (int) $stats->guru,
-                'murid' => (int) $stats->murid,
-                'active' => (int) $stats->active,
-            ],
+            'stats' => $this->stats(),
+            'importPreview' => session('import_preview'),
         ]);
     }
 
-
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['guru', 'murid'])],
-        ]);
-
-        $validated['email'] = Str::lower(trim($validated['email']));
-
-        $card = DB::transaction(
-            fn() => $this->createUserWithActivation($validated)
-        );
+    public function store(
+        StoreUserRequest $request,
+        CreateUserWithActivation $createUser,
+    ): RedirectResponse {
+        $card = $createUser->handle($request->validated());
 
         return to_route('admin.users.index')
             ->with('success', 'Pengguna berhasil ditambahkan. Simpan atau cetak kartu aktivasi.')
             ->with('activation_card', $card);
     }
 
-    public function bulkStore(Request $request): RedirectResponse
-    {
-        $rows = $request->input('users');
+    public function update(
+        UpdateUserRequest $request,
+        User $user,
+        SaveUserProfile $saveProfile,
+    ): RedirectResponse {
+        $data = $request->validated();
 
-        if (is_array($rows)) {
-            foreach ($rows as $index => $row) {
-                if (is_array($row) && isset($row['email']) && is_string($row['email'])) {
-                    $rows[$index]['email'] = Str::lower(trim($row['email']));
-                }
+        DB::transaction(function () use ($user, $data, $saveProfile) {
+            $user->fill($data);
+
+            if ($user->isDirty('email')) {
+                $user->forceFill(['email_verified_at' => null]);
             }
 
-            $request->merge(['users' => $rows]);
-        }
+            $user->save();
 
-        $validated = $request->validate([
-            'users' => ['required', 'array', 'min:1', 'max:50'],
-            'users.*' => ['required', 'array:name,email,role'],
-            'users.*.name' => ['required', 'string', 'max:255'],
-            'users.*.email' => [
-                'required',
-                'email',
-                'max:255',
-                'distinct:ignore_case',
-                Rule::unique('users', 'email'),
-            ],
-            'users.*.role' => ['required', Rule::in(['guru', 'murid'])],
-        ]);
-
-        $cards = DB::transaction(function () use ($validated) {
-            $cards = [];
-
-            foreach ($validated['users'] as $data) {
-                $cards[] = $this->createUserWithActivation($data);
-            }
-
-            return $cards;
+            $saveProfile->handle($user, $data);
         });
-
-        return to_route('admin.users.index')
-            ->with('success', count($cards) . ' akun berhasil dibuat. Simpan atau cetak seluruh kartu aktivasi.')
-            ->with('activation_cards', $cards);
-    }
-
-    private function createUserWithActivation(array $data): array
-    {
-        $user = new User();
-
-        $user->fill([
-            'name' => trim($data['name']),
-            'email' => Str::lower(trim($data['email'])),
-        ]);
-
-        $user->forceFill([
-            'role' => UserRole::from($data['role']),
-            'password' => Str::random(64),
-            'is_active' => true,
-            'activated_at' => null,
-        ]);
-
-        $user->save();
-
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        $rawCode = '';
-
-        for ($i = 0; $i < 8; $i++) {
-            $rawCode .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-        }
-
-        $expiresAt = now()->addDays(7);
-
-        UserActivationCode::create([
-            'user_id' => $user->id,
-            'code_hash' => Hash::make($rawCode),
-            'expires_at' => $expiresAt,
-        ]);
-
-        return [
-            'name' => $user->name,
-            'role' => $user->role->value,
-            'user_code' => $user->user_code,
-            'activation_code' => substr($rawCode, 0, 4) . '-' . substr($rawCode, 4),
-            'expires_at' => $expiresAt->format('d M Y H:i'),
-        ];
-    }
-
-    public function update(Request $request, User $user): RedirectResponse
-    {
-        $this->ensureManageable($user);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-        ]);
-
-        $emailChanged = $user->email !== Str::lower($validated['email']);
-
-        $user->fill([
-            'name' => $validated['name'],
-            'email' => Str::lower($validated['email']),
-        ]);
-
-        if ($emailChanged) {
-            $user->forceFill([
-                'email_verified_at' => null,
-            ]);
-        }
-
-        $user->save();
 
         return to_route('admin.users.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');
@@ -245,44 +124,54 @@ class UserController extends Controller
 
     public function updateStatus(Request $request, User $user): RedirectResponse
     {
-        $this->ensureManageable($user);
-
+        Gate::authorize('updateStatus', $user);
         $validated = $request->validate([
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $user->forceFill([
-            'is_active' => $validated['is_active'],
-        ])->save();
+        $user->forceFill($validated)->save();
 
         return to_route('admin.users.index')
             ->with('success', 'Status akun berhasil diperbarui.');
     }
 
-    private function ensureManageable(User $user): void
-    {
-        abort_unless(
-            in_array($user->role, [UserRole::Guru, UserRole::Murid], true),
-            404,
-        );
-    }
     public function destroy(User $user): RedirectResponse
     {
-        $this->ensureManageable($user);
+        \Illuminate\Support\Facades\Gate::authorize('delete', $user);
+
+        $hasHistory = DB::table('school_classes')->where('homeroom_teacher_id', $user->id)->exists()
+            || DB::table('class_members')->where('student_id', $user->id)->exists();
+
+        if ($hasHistory) {
+            return back()->withErrors(['user' => 'Akun terkait data kelas. Nonaktifkan saja.']);
+        }
 
         DB::transaction(function () use ($user) {
-            DB::table('password_reset_tokens')
-                ->where('email', $user->email)
-                ->delete();
-
-            DB::table('sessions')
-                ->where('user_id', $user->id)
-                ->delete();
-
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
             $user->delete();
         });
 
-        return to_route('admin.users.index')
-            ->with('success', 'Akun pengguna berhasil dihapus.');
+        return to_route('admin.users.index')->with('success', 'Akun pengguna berhasil dihapus.');
+    }
+
+    private function stats(): array
+    {
+        $row = User::query()
+            ->manageable()
+            ->toBase()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('COUNT(CASE WHEN role = ? THEN 1 END) as guru', [
+                UserRole::Guru->value,
+            ])
+            ->selectRaw('COUNT(CASE WHEN role = ? THEN 1 END) as murid', [
+                UserRole::Murid->value,
+            ])
+            ->selectRaw('COUNT(CASE WHEN is_active = ? THEN 1 END) as active', [
+                true,
+            ])
+            ->first();
+
+        return array_map('intval', (array) $row);
     }
 }

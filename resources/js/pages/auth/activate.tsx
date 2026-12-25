@@ -1,203 +1,153 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { KeyRound, ShieldCheck, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Head, useForm } from "@inertiajs/react";
+import { ArrowLeft, IdCard, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
 import type { FormEvent } from "react";
+import InputError from "@/components/input-error";
+import PasswordInput from "@/components/password-input";
+import TextLink from "@/components/text-link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { showSuccess } from "@/lib/success";
 
-interface ActivationForm {
-    user_code: string;
-    activation_code: string;
-    password: string;
-    password_confirmation: string;
-}
+const field =
+    "h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/10";
 
-const inputClass =
-    "h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
+const fieldIcon =
+    "pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-400";
+
+const labelClass = "text-xs font-semibold text-slate-700";
 
 export default function ActivateAccount() {
-    const form = useForm<ActivationForm>({
+    const form = useForm({
         user_code: "",
         activation_code: "",
         password: "",
         password_confirmation: "",
     });
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         form.post("/activate", {
-            onSuccess: () => form.reset(),
+            onSuccess: () => {
+                form.reset();
+                showSuccess({
+                    title: "Akun Aktif!",
+                    description: "Silakan masuk dengan email dan password Anda.",
+                });
+            },
         });
-    };
+    }
+
+    const passwords = [
+        ["password", "Password baru", "Minimal 8 karakter"],
+        ["password_confirmation", "Ulangi password", "Ketik ulang password"],
+    ] as const;
 
     return (
         <>
             <Head title="Aktivasi Akun" />
 
-            <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-                <section className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div className="border-b border-slate-100 px-6 py-6 sm:px-8">
-                        <div className="flex size-12 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
-                            <KeyRound className="size-6" />
-                        </div>
-
-                        <h1 className="mt-5 text-xl font-bold tracking-tight text-slate-900">
-                            Aktivasi Akun
-                        </h1>
-
-                        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                            Masukkan ID dan kode aktivasi yang diberikan
-                            administrator untuk membuat password akunmu.
-                        </p>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className="space-y-5 p-6 sm:p-8">
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor="user_code"
-                                className="text-xs font-semibold text-slate-700"
-                            >
-                                ID Pengguna
-                            </label>
-
-                            <input
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="user_code" className={labelClass}>
+                            ID Pengguna
+                        </Label>
+                        <div className="relative">
+                            <IdCard className={fieldIcon} aria-hidden />
+                            <Input
                                 id="user_code"
                                 value={form.data.user_code}
-                                onChange={(event) =>
+                                onChange={(e) =>
                                     form.setData(
                                         "user_code",
-                                        event.target.value
-                                            .toUpperCase()
-                                            .replace(/\s/g, ""),
+                                        e.target.value.toUpperCase().replace(/\s/g, ""),
                                     )
                                 }
-                                placeholder="TCH4272410"
+                                placeholder="STD1234567"
                                 maxLength={10}
                                 autoComplete="off"
-                                className={inputClass}
+                                required
+                                className={`${field} font-mono`}
                             />
-
-                            {form.errors.user_code && (
-                                <p className="text-xs text-red-600">
-                                    {form.errors.user_code}
-                                </p>
-                            )}
                         </div>
+                        <InputError message={form.errors.user_code} />
+                    </div>
 
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor="activation_code"
-                                className="text-xs font-semibold text-slate-700"
-                            >
-                                Kode Aktivasi
-                            </label>
-
-                            <input
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="activation_code" className={labelClass}>
+                            Kode Aktivasi
+                        </Label>
+                        <div className="relative">
+                            <KeyRound className={fieldIcon} aria-hidden />
+                            <Input
                                 id="activation_code"
                                 value={form.data.activation_code}
-                                onChange={(event) =>
-                                    form.setData(
-                                        "activation_code",
-                                        event.target.value.toUpperCase(),
-                                    )
+                                onChange={(e) =>
+                                    form.setData("activation_code", e.target.value.toUpperCase())
                                 }
                                 placeholder="A7K9-P2Q4"
                                 maxLength={12}
                                 autoComplete="off"
-                                className={`${inputClass} font-mono tracking-wider`}
+                                required
+                                className={`${field} font-mono tracking-wider`}
                             />
-
-                            {form.errors.activation_code && (
-                                <p className="text-xs text-red-600">
-                                    {form.errors.activation_code}
-                                </p>
-                            )}
                         </div>
+                        <InputError message={form.errors.activation_code} />
+                    </div>
+                </div>
 
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor="password"
-                                className="text-xs font-semibold text-slate-700"
-                            >
-                                Password Baru
-                            </label>
-
-                            <input
-                                id="password"
-                                type="password"
-                                value={form.data.password}
-                                onChange={(event) =>
-                                    form.setData(
-                                        "password",
-                                        event.target.value,
-                                    )
-                                }
-                                placeholder="Minimal 8 karakter"
+                {passwords.map(([name, label, placeholder]) => (
+                    <div key={name} className="flex flex-col gap-2">
+                        <Label htmlFor={name} className={labelClass}>
+                            {label}
+                        </Label>
+                        <div className="relative">
+                            <LockKeyhole className={fieldIcon} aria-hidden />
+                            <PasswordInput
+                                id={name}
+                                name={name}
+                                value={form.data[name]}
+                                onChange={(e) => form.setData(name, e.target.value)}
+                                placeholder={placeholder}
                                 autoComplete="new-password"
-                                className={inputClass}
-                            />
-
-                            {form.errors.password && (
-                                <p className="text-xs text-red-600">
-                                    {form.errors.password}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor="password_confirmation"
-                                className="text-xs font-semibold text-slate-700"
-                            >
-                                Konfirmasi Password
-                            </label>
-
-                            <input
-                                id="password_confirmation"
-                                type="password"
-                                value={form.data.password_confirmation}
-                                onChange={(event) =>
-                                    form.setData(
-                                        "password_confirmation",
-                                        event.target.value,
-                                    )
-                                }
-                                placeholder="Ulangi password baru"
-                                autoComplete="new-password"
-                                className={inputClass}
+                                required
+                                className={field}
                             />
                         </div>
+                        <InputError message={form.errors[name]} />
+                    </div>
+                ))}
 
-                        <div className="flex gap-2.5 rounded-lg border border-blue-100 bg-blue-50/70 p-3">
-                            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-blue-600" />
+                <p className="flex gap-2 rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-800">
+                    <ShieldCheck className="size-4 shrink-0 text-blue-600" />
+                    Kode hanya bisa dipakai satu kali dan berlaku tujuh hari.
+                </p>
 
-                            <p className="text-[11px] leading-relaxed text-blue-800">
-                                Kode aktivasi hanya dapat digunakan satu kali
-                                dan berlaku selama tujuh hari.
-                            </p>
-                        </div>
+                <Button
+                    type="submit"
+                    disabled={form.processing}
+                    className="h-11 w-full rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-md shadow-blue-600/15 hover:bg-blue-700"
+                >
+                    {form.processing && <Spinner />}
+                    {form.processing ? "Mengaktifkan..." : "Aktifkan Akun"}
+                </Button>
 
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                            className="h-11 w-full rounded-lg bg-blue-600 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-                        >
-                            {form.processing
-                                ? "Mengaktifkan Akun..."
-                                : "Aktifkan Akun"}
-                        </Button>
-
-                        <div className="text-center">
-                            <Link
-                                href="/login"
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-blue-600"
-                            >
-                                <ArrowLeft className="size-3.5" />
-                                Kembali ke Login
-                            </Link>
-                        </div>
-                    </form>
-                </section>
-            </main>
+                <TextLink
+                    href="/login"
+                    className="flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-600 no-underline"
+                >
+                    <ArrowLeft className="size-3.5" />
+                    Kembali ke Login
+                </TextLink>
+            </form>
         </>
     );
 }
+
+ActivateAccount.layout = {
+    title: "Aktivasi Akun",
+    description: "Masukkan data dari kartu aktivasi, lalu buat password Anda.",
+};

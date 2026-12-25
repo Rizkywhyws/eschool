@@ -11,6 +11,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -58,5 +60,34 @@ class User extends Authenticatable
         return $this->belongsToMany(SchoolClass::class, 'class_student', 'student_id', 'school_class_id')
             ->withPivot('academic_year')
             ->withTimestamps();
+    }
+
+    public function scopeManageable(Builder $query): void
+    {
+        $query->whereIn('role', [UserRole::Guru->value, UserRole::Murid->value]);
+    }
+
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $like = "%{$term}%";
+
+        $query->where(fn(Builder $query) => $query
+            ->where('name', 'like', $like)
+            ->orWhere('email', 'like', $like)
+            ->orWhere('user_code', 'like', $like)
+            ->orWhereHas('teacherProfile', fn(Builder $q) => $q->where('nip', 'like', $like))
+            ->orWhereHas('studentProfile', fn(Builder $q) => $q
+                ->where('nis', 'like', $like)
+                ->orWhere('nisn', 'like', $like)));
+    }
+
+    public function teacherProfile(): HasOne
+    {
+        return $this->hasOne(TeacherProfile::class);
+    }
+
+    public function studentProfile(): HasOne
+    {
+        return $this->hasOne(StudentProfile::class);
     }
 }

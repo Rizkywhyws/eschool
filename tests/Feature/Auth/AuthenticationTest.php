@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
+use Illuminate\Support\Arr;
 
 class AuthenticationTest extends TestCase
 {
@@ -69,6 +70,7 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_logout()
     {
+        /** @var User $user */
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->post(route('logout'));
@@ -82,12 +84,15 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        RateLimiter::increment(md5('login' . implode('|', [$user->email, '127.0.0.1'])), amount: 5);
-
-        $response = $this->post(route('login.store'), [
+        $credentials = [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ]);
+        ];
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('login.store'), $credentials);
+        }
+
+        $response = $this->post(route('login.store'), $credentials);
 
         $response->assertTooManyRequests();
     }
@@ -105,13 +110,24 @@ class AuthenticationTest extends TestCase
 
     public function test_inertia_requests_see_the_throttle_message_on_the_form()
     {
-        RateLimiter::increment(md5('login' . implode('|', ['a@example.com', '127.0.0.1'])), amount: 5);
+        $user = User::factory()->create();
 
-        $response = $this->from(route('login'))->post(route('login.store'), [
-            'email' => 'a@example.com',
-            'password' => 'password',
-        ], ['X-Inertia' => 'true']);
+        $credentials = [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ];
 
-        $response->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $headers = ['X-Inertia' => 'true'];
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->from(route('login'))
+                ->post(route('login.store'), $credentials, $headers);
+        }
+
+        $response = $this->from(route('login'))
+            ->post(route('login.store'), $credentials, $headers);
+
+        $response->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
     }
 }

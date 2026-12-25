@@ -29,26 +29,36 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('admin.')
         ->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
-
-            Route::inertia('classes', 'admin/classes')->name('classes.index');
-
+            Route::controller(\App\Http\Controllers\Admin\SchoolClassController::class)
+                ->prefix('classes')
+                ->name('classes.')
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::put('{schoolClass}', 'update')->name('update');
+                    Route::delete('{schoolClass}', 'destroy')->name('destroy');
+                });
+            Route::controller(\App\Http\Controllers\Admin\ClassMemberController::class)
+                ->prefix('classes/{schoolClass}/members')
+                ->name('classes.members.')
+                ->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    Route::delete('{student}', 'destroy')->name('destroy');
+                });
             Route::get('users', [UserController::class, 'index'])
                 ->name('users.index');
-
             Route::post('users', [UserController::class, 'store'])
                 ->name('users.store');
-
-            Route::post('users/bulk', [UserController::class, 'bulkStore'])
-                ->name('users.bulk');
-
             Route::patch('users/{user}', [UserController::class, 'update'])
                 ->name('users.update');
-
             Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])
                 ->name('users.status');
-
             Route::delete('users/{user}', [UserController::class, 'destroy'])
                 ->name('users.destroy');
+            Route::get('users/import/template/{role}', [\App\Http\Controllers\Admin\UserImportController::class, 'template']);
+            Route::post('users/import/preview', [\App\Http\Controllers\Admin\UserImportController::class, 'preview']);
+            Route::post('users/import', [\App\Http\Controllers\Admin\UserImportController::class, 'store']);
+            Route::get('activations', \App\Http\Controllers\Admin\ActivationHistoryController::class);
         });
 
     Route::middleware('role:guru')

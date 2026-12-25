@@ -73,19 +73,34 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())) . '|' . $request->ip());
+            $email = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
+            $response = $this->throttleResponse(Fortify::username());
 
-            return Limit::perMinute(5)->by($throttleKey)
-                ->response(function (Request $request, array $headers) {
-                    $message = __('auth.throttle', ['seconds' => $headers['Retry-After']]);
-
-                    return $request->header('X-Inertia')
-                        ? back()->withErrors([Fortify::username() => $message])
-                        : response($message, 429, $headers);
-                });
+            return [
+                Limit::perMinute(5)->by('login:' . $email . '|' . $request->ip())->response($response),
+                Limit::perMinute(60)->by('login-ip:' . $request->ip())->response($response),
+            ];
         });
+
         RateLimiter::for('activation', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+            $userCode = Str::upper((string) $request->input('user_code'));
+            $response = $this->throttleResponse('activation_code');
+
+            return [
+                Limit::perMinute(5)->by('activation:' . $userCode . '|' . $request->ip())->response($response),
+                Limit::perMinute(60)->by('activation-ip:' . $request->ip())->response($response),
+            ];
         });
+    }
+
+    private function throttleResponse(string $field): \Closure
+    {
+        return function (Request $request, array $headers) use ($field) {
+            $message = __('auth.throttle', ['seconds' => $headers['Retry-After']]);
+
+            return $request->header('X-Inertia')
+                ? back()->withErrors([$field => $message])
+                : response($message, 429, $headers);
+        };
     }
 }

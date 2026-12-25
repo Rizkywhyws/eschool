@@ -31,7 +31,7 @@ export default function LoginLayout({
     return (
         <div className="light-only flex h-svh items-center justify-center overflow-hidden bg-slate-100 bg-[radial-gradient(circle_at_top_right,#dbeafe,transparent_45%),radial-gradient(circle_at_bottom_left,#e0e7ff,transparent_40%)] text-slate-900 lg:p-8">
             <div className="grid h-full w-full grid-cols-1 grid-rows-1 overflow-hidden bg-white lg:max-h-180 lg:max-w-6xl lg:grid-cols-2 lg:rounded-3xl lg:shadow-[0_30px_80px_-25px_rgba(30,64,175,0.3)] lg:ring-1 lg:ring-slate-200/70">
-                <aside className="relative hidden min-h-0 flex-col justify-between gap-6 overflow-y-auto bg-linear-to-br from-[#0f1f4d] via-[#172f72] to-[#1d4ed8] p-9 text-white lg:flex">
+                <aside className="scrollbar-hidden relative hidden min-h-0 flex-col justify-between gap-6 overflow-y-auto bg-linear-to-br from-[#0f1f4d] via-[#172f72] to-[#1d4ed8] p-9 text-white lg:flex">
                     <div className="pointer-events-none absolute inset-0 overflow-hidden">
                         <div className="absolute top-1/4 -right-20 size-80 rounded-full border border-white/10" />
                         <div className="absolute top-[29%] -right-8 size-56 rounded-full border border-white/10" />
@@ -54,7 +54,9 @@ export default function LoginLayout({
                             Satu platform untuk pendidikan
                         </div>
 
-                        <h2 className={`${headline} text-3xl leading-tight xl:text-4xl`}>
+                        <h2
+                            className={`${headline} text-3xl leading-tight xl:text-4xl`}
+                        >
                             Belajar, mengajar, dan{' '}
                             <span className="text-sky-300">berkembang</span>{' '}
                             dalam satu platform.
@@ -73,7 +75,10 @@ export default function LoginLayout({
                                     className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/6 p-3 transition-colors hover:bg-white/12"
                                 >
                                     <span className="flex size-9 items-center justify-center rounded-xl bg-white/10 text-sky-200">
-                                        <Icon className="size-4.75" strokeWidth={1.8} />
+                                        <Icon
+                                            className="size-4.75"
+                                            strokeWidth={1.8}
+                                        />
                                     </span>
                                     <span className="text-xs font-medium text-blue-50">
                                         {label}
@@ -92,8 +97,8 @@ export default function LoginLayout({
                     </footer>
                 </aside>
 
-                <main className="flex min-h-0 justify-center overflow-y-auto px-6 py-6 sm:px-10">
-                    <div className="my-auto flex w-full max-w-95 animate-in flex-col gap-6 duration-500 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
+                <main className="scrollbar-hidden flex min-h-0 justify-center overflow-y-auto px-6 py-6 sm:px-10">
+                    <div className="my-auto flex h-fit w-full max-w-95 animate-in flex-col gap-6 duration-500 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
                         <div className="flex items-center gap-3 lg:hidden">
                             <BrandIcon />
                             <div>
@@ -108,7 +113,9 @@ export default function LoginLayout({
 
                         <div>
                             <div className="mb-7">
-                                <h1 className={`${headline} text-2xl text-slate-900`}>
+                                <h1
+                                    className={`${headline} text-2xl text-slate-900`}
+                                >
                                     {title}
                                 </h1>
                                 <p className="mt-2 text-sm leading-6 text-slate-500">

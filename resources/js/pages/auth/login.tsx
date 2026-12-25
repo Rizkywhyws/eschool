@@ -46,7 +46,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         description: "Selamat datang kembali di SiSekolah.",
                         footer: "Mengarahkan ke dashboard...",
                     })
-                }       
+                }
                 className="flex flex-col gap-4"
             >
                 {({ processing, errors }) => {
@@ -166,11 +166,14 @@ export default function Login({ status, canResetPassword }: Props) {
                 }}
             </Form>
 
-            <div className="mt-5 flex items-center justify-center gap-2">
-                <span className="size-1.5 rounded-full bg-emerald-500" />
-                <p className="text-[10px] text-slate-400">
-                    Akses khusus pengguna terdaftar
-                </p>
+            <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-center text-xs text-slate-600">
+                Punya kartu aktivasi?{" "}
+                <TextLink
+                    href="/activate"
+                    className="font-semibold text-blue-600 no-underline hover:underline"
+                >
+                    Aktifkan akun
+                </TextLink>
             </div>
         </>
     );

@@ -8,7 +8,6 @@ use App\Models\UserActivationCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -70,7 +69,7 @@ class ActivationController extends Controller
             if (
                 !$code ||
                 $code->expires_at->isPast() ||
-                !Hash::check($activationCode, $code->code_hash)
+                !hash_equals($code->code_hash, UserActivationCode::hashCode($activationCode))
             ) {
                 return false;
             }

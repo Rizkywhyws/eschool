@@ -17,4 +17,9 @@ class UserActivationCode extends Model
             'used_at' => 'datetime',
         ];
     }
+
+    public static function hashCode(string $code): string
+    {
+        return hash_hmac('sha256', $code, config('app.key'));
+    }
 }

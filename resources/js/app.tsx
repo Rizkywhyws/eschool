@@ -20,7 +20,9 @@ void createInertiaApp({
                 return null;
             case name.startsWith("admin/"):
                 return AdminLayout;
-            case name === "auth/login" || name === "auth/forgot-password":
+            case name === "auth/login" ||
+                name === "auth/forgot-password" ||
+                name === "auth/activate":
                 return LoginLayout;
             case name.startsWith("auth/"):
                 return AuthLayout;

@@ -1,25 +1,29 @@
-import { router, usePage } from '@inertiajs/react';
-import { Plus, Power, Trash2, UserCheck, Users } from 'lucide-react';
-import { useState } from 'react';
-import { AdminPage } from '@/components/admin/admin-page';
-import { ActivationNotice } from '@/components/admin/users/activation-notice';
-import { BulkUserDialog } from '@/components/admin/users/bulk-user-dialog';
-import { UserDetailDialog } from '@/components/admin/users/user-detail-dialog';
-import { UserFilters } from '@/components/admin/users/user-filters';
-import { UserFormDialog } from '@/components/admin/users/user-form-dialog';
-import { UserStats } from '@/components/admin/users/user-stats';
-import { UserTable } from '@/components/admin/users/user-table';
-import type { UserAction } from '@/components/admin/users/user-table';
-import { Button } from '@/components/ui/button';
-import { useUserFilters } from '@/hooks/use-user-filters';
-import type { UserFilterValues } from '@/hooks/use-user-filters';
-import { confirmAction } from '@/lib/confirm';
+
+import { Link, router, usePage } from "@inertiajs/react";
+import { Plus, Power, Trash2, UserCheck, Users } from "lucide-react";
+import { useState } from "react";
+
+import { AdminPage } from "@/components/admin/admin-page";
+import { ActivationNotice } from "@/components/admin/users/activation-notice";
+import { ImportUserDialog } from "@/components/admin/users/import-user.dialog";
+import { UserDetailDialog } from "@/components/admin/users/user-detail-dialog";
+import { UserFilters } from "@/components/admin/users/user-filters";
+import { UserFormDialog } from "@/components/admin/users/user-form-dialog";
+import { UserStats } from "@/components/admin/users/user-stats";
+import { UserTable } from "@/components/admin/users/user-table";
+import type { UserAction } from "@/components/admin/users/user-table";
+
+import { Button } from "@/components/ui/button";
+import { useUserFilters } from "@/hooks/use-user-filters";
+import type { UserFilterValues } from "@/hooks/use-user-filters";
+import { confirmAction } from "@/lib/confirm";
+
 import type {
     ActivationCard,
     ManagedUser,
     PaginatedUsers,
     UserStats as Stats,
-} from '@/types/managed-user';
+} from "@/types/managed-user";
 
 type PageProps = {
     users: PaginatedUsers;
@@ -34,21 +38,20 @@ type PageProps = {
 };
 
 type ActiveDialog =
-    | { type: 'create' }
-    | { type: 'bulk' }
-    | { type: 'detail' | 'edit'; user: ManagedUser }
+    | { type: "create" }
+    | { type: "detail" | "edit"; user: ManagedUser }
     | null;
 
 function confirmDelete(user: ManagedUser) {
     confirmAction({
-        title: 'Hapus Pengguna?',
+        title: "Hapus Pengguna?",
         description: `Akun ${user.name} (${user.user_code}) akan dihapus permanen.`,
-        confirmText: 'Ya, Hapus',
+        confirmText: "Ya, Hapus",
         icon: Trash2,
         success: {
-            title: 'Pengguna Dihapus!',
+            title: "Pengguna Dihapus!",
             description: `Akun ${user.name} telah dihapus.`,
-            tone: 'danger',
+            tone: "danger",
         },
         onConfirm: (callbacks) =>
             router.delete(`/admin/users/${user.id}`, callbacks),
@@ -56,7 +59,7 @@ function confirmDelete(user: ManagedUser) {
 }
 
 function confirmStatus(user: ManagedUser) {
-    const action = user.is_active ? 'Nonaktifkan' : 'Aktifkan';
+    const action = user.is_active ? "Nonaktifkan" : "Aktifkan";
 
     confirmAction({
         title: `${action} Akun?`,
@@ -64,10 +67,10 @@ function confirmStatus(user: ManagedUser) {
             ? `${user.name} tidak akan bisa mengakses sistem. Data terkait tetap disimpan.`
             : `${user.name} akan bisa mengakses sistem kembali.`,
         confirmText: `Ya, ${action}`,
-        tone: user.is_active ? 'danger' : 'success',
+        tone: user.is_active ? "danger" : "success",
         icon: user.is_active ? Power : UserCheck,
         success: {
-            title: 'Status Diperbarui!',
+            title: "Status Diperbarui!",
             description: `Status akun ${user.name} berhasil diubah.`,
         },
         onConfirm: (callbacks) =>
@@ -81,15 +84,16 @@ function confirmStatus(user: ManagedUser) {
 
 export default function AdminUsers() {
     const { users, filters, stats, flash } = usePage<PageProps>().props;
+
     const { values, setValues, goToPage } = useUserFilters(filters);
     const [dialog, setDialog] = useState<ActiveDialog>(null);
 
     const closeDialog = () => setDialog(null);
 
     function handleAction(type: UserAction, user: ManagedUser) {
-        if (type === 'delete') {
+        if (type === "delete") {
             confirmDelete(user);
-        } else if (type === 'status') {
+        } else if (type === "status") {
             confirmStatus(user);
         } else {
             setDialog({ type, user });
@@ -111,14 +115,15 @@ export default function AdminUsers() {
                 icon={Users}
                 actions={
                     <>
-                        <Button
-                            variant="outline"
-                            onClick={() => setDialog({ type: 'bulk' })}
-                        >
-                            <Users />
-                            Tambah Banyak
+                        <Button variant="outline" asChild>
+                            <Link href="/admin/activations">
+                                Riwayat Aktivasi
+                            </Link>
                         </Button>
-                        <Button onClick={() => setDialog({ type: 'create' })}>
+
+                        <ImportUserDialog />
+
+                        <Button onClick={() => setDialog({ type: "create" })}>
                             <Plus />
                             Tambah Pengguna
                         </Button>
@@ -130,8 +135,14 @@ export default function AdminUsers() {
                     warning={flash.warning}
                     cards={cards}
                 />
+
                 <UserStats stats={stats} />
-                <UserFilters values={values} onChange={setValues} />
+
+                <UserFilters
+                    values={values}
+                    onChange={setValues}
+                />
+
                 <UserTable
                     users={users}
                     onAction={handleAction}
@@ -139,17 +150,18 @@ export default function AdminUsers() {
                 />
             </AdminPage>
 
-            {(dialog?.type === 'create' || dialog?.type === 'edit') && (
+            {(dialog?.type === "create" || dialog?.type === "edit") && (
                 <UserFormDialog
-                    user={dialog.type === 'edit' ? dialog.user : null}
+                    user={dialog.type === "edit" ? dialog.user : null}
                     onClose={closeDialog}
                 />
             )}
-            {dialog?.type === 'bulk' && (
-                <BulkUserDialog onClose={closeDialog} />
-            )}
-            {dialog?.type === 'detail' && (
-                <UserDetailDialog user={dialog.user} onClose={closeDialog} />
+
+            {dialog?.type === "detail" && (
+                <UserDetailDialog
+                    user={dialog.user}
+                    onClose={closeDialog}
+                />
             )}
         </>
     );
@@ -157,7 +169,7 @@ export default function AdminUsers() {
 
 AdminUsers.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: '/admin/dashboard' },
-        { title: 'Manajemen Pengguna', href: '/admin/users' },
+        { title: "Dashboard", href: "/admin/dashboard" },
+        { title: "Manajemen Pengguna", href: "/admin/users" },
     ],
 };

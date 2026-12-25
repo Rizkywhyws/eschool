@@ -1,42 +1,24 @@
-import { Check, Copy, Printer, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import { useState } from 'react';
+
 import { ROLE_LABELS } from '@/components/admin/users/user-utils';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import type { ActivationCard } from '@/types/managed-user';
-
-const PRINT_STYLES = `
-@media print {
-    @page { size: A4; margin: 12mm; }
-    body * { visibility: hidden !important; }
-    #activation-cards, #activation-cards * {
-        visibility: visible !important;
-        color: #0f172a !important;
-    }
-    #activation-cards {
-        position: absolute !important;
-        top: 0 !important;
-        left: 0 !important;
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8mm !important;
-        width: 100% !important;
-        margin: 0 !important;
-    }
-    .activation-card-item {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        border: 1px solid #cbd5e1 !important;
-        background: white !important;
-    }
-}
-`;
 
 type Props = {
     success?: string;
     warning?: string;
     cards: ActivationCard[];
 };
+
+function escapeCsv(value: unknown): string {
+    let text = String(value ?? '');
+    if (/^[\s]*[=+\-@]/.test(text)) {
+        text = `'${text}`;
+    }
+
+    return `"${text.replace(/"/g, '""')}"`;
+}
 
 export function ActivationNotice({ success, warning, cards }: Props) {
     const [copied, setCopied] = useState(false);
@@ -47,16 +29,15 @@ export function ActivationNotice({ success, warning, cards }: Props) {
 
     async function copyCards() {
         const content = cards
-            .map((card, index) =>
+            .map((card) =>
                 [
-                    `Pengguna ${index + 1}: ${card.name}`,
-                    `Peran: ${ROLE_LABELS[card.role]}`,
-                    `ID Pengguna: ${card.user_code}`,
-                    `Kode Aktivasi: ${card.activation_code}`,
-                    `Batas Aktivasi: ${card.expires_at}`,
-                ].join('\n'),
+                    card.name,
+                    card.user_code,
+                    card.activation_code,
+                    card.expires_at,
+                ].join(' | '),
             )
-            .join('\n\n');
+            .join('\n');
 
         try {
             await navigator.clipboard.writeText(content);
@@ -67,88 +48,127 @@ export function ActivationNotice({ success, warning, cards }: Props) {
         }
     }
 
+    function exportCards() {
+        if (cards.length === 0) return;
+
+        const headers = [
+            'Nama',
+            'Peran',
+            'ID Pengguna',
+            'Kode Aktivasi',
+            'Berlaku Sampai',
+        ];
+
+        const rows = cards.map((card) => [
+            card.name,
+            ROLE_LABELS[card.role],
+            card.user_code,
+            card.activation_code,
+            card.expires_at,
+        ]);
+
+        const csv = [
+            headers,
+            ...rows,
+        ]
+            .map((row) => row.map(escapeCsv).join(';'))
+            .join('\r\n');
+
+        const blob = new Blob(
+            ['\uFEFF' + csv],
+            { type: 'text/csv;charset=utf-8;' },
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = `kartu-aktivasi-sisekolah-${new Date()
+            .toISOString()
+            .slice(0, 10)}.csv`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     return (
         <div
             role="status"
-            className={cn(
-                'rounded-xl border p-4 text-sm',
-                warning
-                    ? 'border-amber-500/30 bg-amber-500/10'
-                    : 'border-emerald-500/30 bg-emerald-500/10',
-            )}
+            className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm"
         >
             {success && <p className="font-semibold">{success}</p>}
+
             {warning && <p className="mt-1">{warning}</p>}
 
             {cards.length > 0 && (
                 <>
-                    <style>{PRINT_STYLES}</style>
-                    <div
-                        id="activation-cards"
-                        className="mt-3 grid gap-3 sm:grid-cols-2"
-                    >
-                        {cards.map((card, index) => (
-                            <article
-                                key={card.user_code}
-                                className="activation-card-item rounded-lg border border-border bg-card p-4"
-                            >
-                                <div className="flex items-center justify-between gap-2 text-xs">
-                                    <span className="flex items-center gap-2 font-semibold">
-                                        <ShieldCheck className="size-4 text-primary" />
-                                        SiSekolah
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                        {index + 1}/{cards.length}
-                                    </span>
-                                </div>
-                                <p className="mt-3 font-bold">{card.name}</p>
-                                <p className="text-xs text-muted-foreground">
-                                    {ROLE_LABELS[card.role]}
-                                </p>
-                                <dl className="mt-3 space-y-2 border-t border-border pt-3">
-                                    <div>
-                                        <dt className="text-xs text-muted-foreground">
-                                            ID Pengguna
-                                        </dt>
-                                        <dd className="font-mono font-semibold">
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        Kode aktivasi hanya ditampilkan sekali. Unduh atau
+                        salin data sebelum meninggalkan halaman.
+                    </p>
+
+                    <div className="mt-3 max-h-64 overflow-auto rounded-xl border border-border bg-card">
+                        <table className="w-full min-w-xl text-left text-xs">
+                            <thead className="sticky top-0 bg-muted text-muted-foreground">
+                                <tr>
+                                    {[
+                                        'Nama',
+                                        'Peran',
+                                        'ID Pengguna',
+                                        'Kode Aktivasi',
+                                    ].map((heading) => (
+                                        <th
+                                            key={heading}
+                                            className="px-3 py-2 font-semibold"
+                                        >
+                                            {heading}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+
+                            <tbody className="divide-y divide-border">
+                                {cards.map((card) => (
+                                    <tr key={card.user_code}>
+                                        <td className="px-3 py-2 font-medium">
+                                            {card.name}
+                                        </td>
+
+                                        <td className="px-3 py-2">
+                                            {ROLE_LABELS[card.role]}
+                                        </td>
+
+                                        <td className="px-3 py-2 font-mono">
                                             {card.user_code}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs text-muted-foreground">
-                                            Kode Aktivasi
-                                        </dt>
-                                        <dd className="font-mono text-base font-bold tracking-wider">
+                                        </td>
+
+                                        <td className="px-3 py-2 font-mono font-bold">
                                             {card.activation_code}
-                                        </dd>
-                                    </div>
-                                </dl>
-                                <p className="mt-3 text-xs text-muted-foreground">
-                                    Berlaku sampai {card.expires_at}
-                                </p>
-                            </article>
-                        ))}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        <Button size="sm" onClick={() => void copyCards()}>
-                            {copied ? <Check /> : <Copy />}
-                            {copied ? 'Tersalin' : 'Salin Semua'}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        <Button size="sm" onClick={exportCards}>
+                            <Download />
+                            Export Excel
                         </Button>
+
                         <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => window.print()}
+                            onClick={() => void copyCards()}
                         >
-                            <Printer />
-                            Cetak Semua Kartu
+                            {copied ? <Check /> : <Copy />}
+                            {copied ? 'Tersalin' : 'Salin Semua'}
                         </Button>
                     </div>
-                    <p className="mt-3 text-xs text-muted-foreground">
-                        Simpan atau cetak seluruh kartu sekarang. Kode aktivasi
-                        hanya dapat digunakan satu kali dan tidak akan
-                        ditampilkan kembali.
-                    </p>
                 </>
             )}
         </div>

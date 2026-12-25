@@ -11,6 +11,14 @@ export type ClassStudent = {
     id: number;
     name: string;
     identifier?: string | null;
+    remove_url?: string;
+};
+
+export type StudentOption = {
+    id: number;
+    name: string;
+    identifier: string | null;
+    placed_years: string[];
 };
 
 export type SchoolClass = {
@@ -20,8 +28,8 @@ export type SchoolClass = {
     academic_year: string;
     homeroom_teacher?: Teacher | null;
     students_count?: number | null;
-
     students?: ClassStudent[];
+    members_url?: string | null;
     update_url?: string | null;
     destroy_url?: string | null;
 };
