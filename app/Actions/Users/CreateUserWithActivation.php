@@ -31,7 +31,7 @@ class CreateUserWithActivation
         $activation = $this->prepareActivation();
 
         return DB::transaction(
-            fn() => $this->create($data, $passwordHash, $activation),
+            fn () => $this->create($data, $passwordHash, $activation),
         );
     }
 
@@ -44,7 +44,7 @@ class CreateUserWithActivation
         $startedAt = hrtime(true);
 
         $preparedUsers = array_map(
-            fn(array $data) => [
+            fn (array $data) => [
                 'data' => $data,
                 'password_hash' => $this->makePendingPasswordHash(),
                 'activation' => $this->prepareActivation(),
@@ -55,8 +55,8 @@ class CreateUserWithActivation
         $hashDuration = $this->elapsedMilliseconds($startedAt);
         $databaseStartedAt = hrtime(true);
 
-        $cards = DB::transaction(fn() => array_map(
-            fn(array $prepared) => $this->create(
+        $cards = DB::transaction(fn () => array_map(
+            fn (array $prepared) => $this->create(
                 $prepared['data'],
                 $prepared['password_hash'],
                 $prepared['activation'],
@@ -87,7 +87,7 @@ class CreateUserWithActivation
 
     private function create(array $data, string $passwordHash, array $activation): array
     {
-        $user = new User();
+        $user = new User;
 
         $user->fill([
             'name' => $data['name'],

@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Support\Facades\Gate;
 use App\Actions\Users\CreateUserWithActivation;
 use App\Actions\Users\SaveUserProfile;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,19 +44,19 @@ class UserController extends Controller
                 'created_at',
             ])
             ->with(['teacherProfile', 'studentProfile'])
-            ->when($search !== '', fn($query) => $query->search($search))
+            ->when($search !== '', fn ($query) => $query->search($search))
             ->when(
                 $validated['role'] ?? null,
-                fn($query, $role) => $query->where('role', $role),
+                fn ($query, $role) => $query->where('role', $role),
             )
             ->when(
                 $validated['status'] ?? null,
-                fn($query, $status) => $query->where('is_active', $status === 'active'),
+                fn ($query, $status) => $query->where('is_active', $status === 'active'),
             )
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString()
-            ->through(fn(User $user) => [
+            ->through(fn (User $user) => [
                 'id' => $user->id,
                 'user_code' => $user->user_code,
                 'name' => $user->name,
@@ -67,13 +68,13 @@ class UserController extends Controller
                 'profile' => ($user->role === UserRole::Guru
                     ? $user->teacherProfile
                     : $user->studentProfile)?->only([
-                    'nip',
-                    'nis',
-                    'nisn',
-                    'phone',
-                    'address',
-                    'major',
-                ]),
+                        'nip',
+                        'nis',
+                        'nisn',
+                        'phone',
+                        'address',
+                        'major',
+                    ]),
             ]);
 
         return Inertia::render('admin/users', [
@@ -85,11 +86,11 @@ class UserController extends Controller
             ],
             'stats' => $this->stats(),
             'importPreview' => session('import_preview'),
-            'classOptions' => \App\Models\SchoolClass::with('academicYear')
+            'classOptions' => SchoolClass::with('academicYear')
                 ->orderByDesc('academic_year_id')
                 ->orderBy('name')
                 ->get()
-                ->map(fn($class) => [
+                ->map(fn ($class) => [
                     'id' => $class->id,
                     'label' => "{$class->name} · {$class->academicYear->name}",
                 ]),
@@ -145,7 +146,7 @@ class UserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
-        \Illuminate\Support\Facades\Gate::authorize('delete', $user);
+        Gate::authorize('delete', $user);
 
         $hasHistory = DB::table('school_classes')->where('homeroom_teacher_id', $user->id)->exists()
             || DB::table('class_members')->where('student_id', $user->id)->exists();

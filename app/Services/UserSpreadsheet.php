@@ -20,7 +20,7 @@ class UserSpreadsheet
 
     public function writeTemplate(string $role, string $path): void
     {
-        $writer = new Writer();
+        $writer = new Writer;
         $writer->openToFile($path);
         $writer->addRow(Row::fromValues(array_values(self::COLUMNS[$role])));
         $writer->close();
@@ -70,7 +70,7 @@ class UserSpreadsheet
 
     private function lines(string $path): array
     {
-        $reader = new Reader();
+        $reader = new Reader;
         $reader->open($path);
         $lines = [];
 

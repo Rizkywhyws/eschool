@@ -16,9 +16,9 @@ class ActivationHistoryController extends Controller
             ->join('users', 'users.id', '=', 'user_activation_codes.user_id')
             ->select(['user_activation_codes.*', 'users.name', 'users.user_code'])
             ->latest('user_activation_codes.created_at')
-            ->paginate(in_array($perPage, [10, 20, 30, 50, ], true) ? $perPage : 10)
+            ->paginate(in_array($perPage, [10, 20, 30, 50], true) ? $perPage : 10)
             ->withQueryString()
-            ->through(fn(UserActivationCode $code) => [
+            ->through(fn (UserActivationCode $code) => [
                 'id' => $code->id,
                 'name' => $code->name,
                 'user_code' => $code->user_code,

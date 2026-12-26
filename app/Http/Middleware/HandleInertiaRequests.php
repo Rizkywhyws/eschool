@@ -43,10 +43,10 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
-                'success' => fn() => $request->session()->get('success'),
-                'warning' => fn() => $request->session()->get('warning'),
-                'activation_card' => fn() => $request->session()->get('activation_card'),
-                'activation_cards' => fn() => $request->session()->get('activation_cards'),
+                'success' => fn () => $request->session()->get('success'),
+                'warning' => fn () => $request->session()->get('warning'),
+                'activation_card' => fn () => $request->session()->get('activation_card'),
+                'activation_cards' => fn () => $request->session()->get('activation_cards'),
             ],
         ];
     }

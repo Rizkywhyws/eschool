@@ -34,7 +34,7 @@ class SchoolClass extends Model
     {
         $now = now();
 
-        DB::table('class_members')->insert(array_map(fn($id) => [
+        DB::table('class_members')->insert(array_map(fn ($id) => [
             'school_class_id' => $this->id,
             'academic_year_id' => $this->academic_year_id,
             'student_id' => $id,
@@ -43,6 +43,7 @@ class SchoolClass extends Model
             'updated_at' => $now,
         ], array_values($studentIds)));
     }
+
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class, 'school_class_id');

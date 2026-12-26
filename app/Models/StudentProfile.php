@@ -6,6 +6,4 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable(['nis', 'nisn', 'phone', 'major'])]
-class StudentProfile extends Model
-{
-}
+class StudentProfile extends Model {}
