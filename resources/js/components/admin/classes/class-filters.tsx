@@ -55,7 +55,10 @@ export function ClassFilters({ values, academicYears, onChange }: Props) {
                 value={values.level}
                 onValueChange={(level) => onChange({ ...values, level })}
             >
-                <SelectTrigger aria-label="Filter tingkat kelas" className={FIELD}>
+                <SelectTrigger
+                    aria-label="Filter tingkat kelas"
+                    className={FIELD}
+                >
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -72,7 +75,10 @@ export function ClassFilters({ values, academicYears, onChange }: Props) {
                 value={values.year}
                 onValueChange={(year) => onChange({ ...values, year })}
             >
-                <SelectTrigger aria-label="Filter tahun ajaran" className={FIELD}>
+                <SelectTrigger
+                    aria-label="Filter tahun ajaran"
+                    className={FIELD}
+                >
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

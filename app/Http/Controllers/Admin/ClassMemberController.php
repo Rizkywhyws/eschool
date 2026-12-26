@@ -29,18 +29,7 @@ class ClassMemberController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($data, $schoolClass) {
-                $now = now();
-
-                DB::table('class_members')->insert(array_map(fn ($id) => [
-                    'school_class_id' => $schoolClass->id,
-                    'academic_year_id' => $schoolClass->academic_year_id,
-                    'student_id' => $id,
-                    'started_at' => $now->toDateString(),
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ], $data['student_ids']));
-            });
+            DB::transaction(fn () => $schoolClass->enrollStudents($data['student_ids']));
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'student_ids' => 'Ada murid yang sudah punya kelas di tahun ajaran ini.',

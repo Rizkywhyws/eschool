@@ -20,7 +20,7 @@ export function AdminPage({
     children,
 }: Props) {
     return (
-       <div className="theme-biru -m-4 flex min-w-0 flex-1 flex-col gap-5 bg-slate-50 p-4 text-foreground md:-m-6 md:gap-6 md:p-6 dark:bg-transparent">
+        <div className="theme-biru -m-4 flex min-h-[calc(100svh-5rem)] min-w-0 flex-1 flex-col gap-4 bg-gradient-to-br from-slate-50 via-slate-50 to-blue-100/60 p-4 text-foreground md:-m-6 md:gap-5 md:p-6 dark:from-transparent dark:via-transparent dark:to-blue-500/10">
             <Head title={title} />
 
             <section className="relative overflow-hidden rounded-xl border border-primary/15 bg-gradient-to-br from-card via-card to-primary/5 p-5 md:p-6">

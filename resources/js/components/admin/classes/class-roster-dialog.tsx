@@ -7,7 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { confirmAction } from '@/lib/confirm';
 import { showSuccess } from '@/lib/success';
-import type { ClassStudent, SchoolClass, StudentOption } from '@/types/school-class';
+import type {
+    ClassStudent,
+    SchoolClass,
+    StudentOption,
+} from '@/types/school-class';
 
 type Props = {
     schoolClass: SchoolClass;
@@ -32,7 +36,9 @@ export function ClassRosterDialog({ schoolClass, options, onClose }: Props) {
     function toggle(id: number) {
         form.setData(
             'student_ids',
-            selected.includes(id) ? selected.filter((i) => i !== id) : [...selected, id],
+            selected.includes(id)
+                ? selected.filter((i) => i !== id)
+                : [...selected, id],
         );
     }
 
@@ -81,12 +87,19 @@ export function ClassRosterDialog({ schoolClass, options, onClose }: Props) {
             className="max-w-2xl"
         >
             <section className="space-y-2">
-                <h3 className="text-sm font-semibold">Terdaftar ({members.length})</h3>
+                <h3 className="text-sm font-semibold">
+                    Terdaftar ({members.length})
+                </h3>
                 <ul className="max-h-48 divide-y divide-border overflow-y-auto rounded-xl border border-border text-sm">
                     {members.map((student) => (
-                        <li key={student.id} className="flex items-center gap-3 px-3 py-1.5">
+                        <li
+                            key={student.id}
+                            className="flex items-center gap-3 px-3 py-1.5"
+                        >
                             <span className="flex-1">{student.name}</span>
-                            <span className="text-xs text-muted-foreground">{student.identifier}</span>
+                            <span className="text-xs text-muted-foreground">
+                                {student.identifier}
+                            </span>
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -126,7 +139,9 @@ export function ClassRosterDialog({ schoolClass, options, onClose }: Props) {
                                     onChange={() => toggle(student.id)}
                                 />
                                 <span className="flex-1">{student.name}</span>
-                                <span className="text-xs text-muted-foreground">{student.identifier}</span>
+                                <span className="text-xs text-muted-foreground">
+                                    {student.identifier}
+                                </span>
                             </label>
                         </li>
                     ))}
@@ -142,7 +157,9 @@ export function ClassRosterDialog({ schoolClass, options, onClose }: Props) {
                     onClick={addStudents}
                     disabled={selected.length === 0 || form.processing}
                 >
-                    {form.processing ? 'Menyimpan…' : `Tambahkan ${selected.length} Murid`}
+                    {form.processing
+                        ? 'Menyimpan…'
+                        : `Tambahkan ${selected.length} Murid`}
                 </Button>
             </section>
         </AdminDialog>

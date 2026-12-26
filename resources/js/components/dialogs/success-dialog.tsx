@@ -64,15 +64,35 @@ export default function SuccessDialog() {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="w-[calc(100%-2rem)] gap-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.18)] sm:max-w-100 [&>button]:hidden">
                 <div className="relative flex flex-col items-center px-8 pt-10 pb-9 text-center">
-                    <div className={cn('absolute inset-x-0 top-0 h-1.5 bg-linear-to-r', tone.bar)} />
+                    <div
+                        className={cn(
+                            'absolute inset-x-0 top-0 h-1.5 bg-linear-to-r',
+                            tone.bar,
+                        )}
+                    />
 
-                    <div className={cn('mb-6 grid size-20 place-items-center rounded-full ring-8 motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50', tone.halo)}>
-                        <div className={cn('grid size-14 place-items-center rounded-full text-white shadow-lg', tone.circle)}>
+                    <div
+                        className={cn(
+                            'mb-6 grid size-20 place-items-center rounded-full ring-8 motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50',
+                            tone.halo,
+                        )}
+                    >
+                        <div
+                            className={cn(
+                                'grid size-14 place-items-center rounded-full text-white shadow-lg',
+                                tone.circle,
+                            )}
+                        >
                             <Icon size={30} strokeWidth={2.5} />
                         </div>
                     </div>
 
-                    <span className={cn('mb-3 rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.16em] uppercase', tone.badge)}>
+                    <span
+                        className={cn(
+                            'mb-3 rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.16em] uppercase',
+                            tone.badge,
+                        )}
+                    >
                         {message.badge ?? 'Berhasil'}
                     </span>
 

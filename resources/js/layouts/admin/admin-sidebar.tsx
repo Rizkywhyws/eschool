@@ -1,13 +1,14 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    Calendar,
     ClipboardList,
     GraduationCap,
     LayoutDashboard,
     School,
     Users,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import {
     Sidebar,
     SidebarContent,
@@ -19,7 +20,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
-} from "@/components/ui/sidebar";
+} from '@/components/ui/sidebar';
 
 type AdminNavItem = {
     title: string;
@@ -31,53 +32,58 @@ const navGroups: { label?: string; items: AdminNavItem[] }[] = [
     {
         items: [
             {
-                title: "Dashboard",
+                title: 'Dashboard',
                 icon: LayoutDashboard,
-                href: "/admin/dashboard",
+                href: '/admin/dashboard',
             },
             {
-                title: "Manajemen Pengguna",
+                title: 'Manajemen Pengguna',
                 icon: Users,
-                href: "/admin/users",
+                href: '/admin/users',
             },
         ],
     },
     {
-        label: "Akademik",
+        label: 'Akademik',
         items: [
-            { title: "Manajemen Kelas", icon: School, href: "/admin/classes" },
-            { title: "Mata Pelajaran", icon: BookOpen, href: "/admin/courses" },
+            { title: 'Manajemen Kelas', icon: School, href: '/admin/classes' },
+            { title: 'Mata Pelajaran', icon: BookOpen, href: '/admin/courses' },
             {
-                title: "Penugasan Guru",
+                title: 'Penugasan Guru',
                 icon: ClipboardList,
-                href: "/admin/assignments",
+                href: '/admin/assignments',
+            },
+            {
+                title: 'Jadwal Pelajaran',
+                icon: Calendar,
+                href: '/admin/schedules',
             },
         ],
     },
 ];
 
 const itemClass =
-    "relative h-10 rounded-lg px-3 text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-700 data-[active=true]:bg-blue-50 data-[active=true]:font-semibold data-[active=true]:text-blue-700 data-[active=true]:before:absolute data-[active=true]:before:inset-y-2 data-[active=true]:before:left-0 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-full data-[active=true]:before:bg-blue-600";
+    'relative h-10 rounded-lg px-3 text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-700 data-[active=true]:bg-blue-50 data-[active=true]:font-semibold data-[active=true]:text-blue-700 data-[active=true]:before:absolute data-[active=true]:before:inset-y-2 data-[active=true]:before:left-0 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-full data-[active=true]:before:bg-blue-600';
 
 export function AdminSidebar() {
     const { url } = usePage();
     const { setOpenMobile } = useSidebar();
 
-    const currentPath = url.split("?")[0];
-    const currentParams = new URLSearchParams(url.split("?")[1] ?? "");
+    const currentPath = url.split('?')[0];
+    const currentParams = new URLSearchParams(url.split('?')[1] ?? '');
 
     const isActive = (href: string) => {
-        const [path, query = ""] = href.split("?");
+        const [path, query = ''] = href.split('?');
 
         const matchesPath =
             currentPath === path || currentPath.startsWith(`${path}/`);
 
         if (!matchesPath) return false;
 
-        const expectedRole = new URLSearchParams(query).get("role");
+        const expectedRole = new URLSearchParams(query).get('role');
 
         if (expectedRole) {
-            return currentParams.get("role") === expectedRole;
+            return currentParams.get('role') === expectedRole;
         }
 
         return true;
@@ -152,7 +158,7 @@ export function AdminSidebar() {
                                                             prefetch
                                                             aria-current={
                                                                 active
-                                                                    ? "page"
+                                                                    ? 'page'
                                                                     : undefined
                                                             }
                                                             onClick={() =>

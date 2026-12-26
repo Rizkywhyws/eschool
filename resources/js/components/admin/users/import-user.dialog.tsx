@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import {
     CircleAlert,
     CircleCheck,
@@ -6,26 +6,27 @@ import {
     FileSpreadsheet,
 } from 'lucide-react';
 import { useState } from 'react';
-
 import { AdminDialog } from '@/components/admin/admin-dialog';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { showSuccess } from '@/lib/success';
 
-type Preview = {
-    rows: {
-        number: number;
-        name: string | null;
-        email: string | null;
-    }[];
-    errors: string[];
-};
+const NO_CLASS = 'none';
 
-type FormData = {
-    role: 'guru' | 'murid';
-    file: File | null;
+type ClassOption = { id: number; label: string };
+
+type Preview = {
+    rows: { number: number; name: string | null; email: string | null }[];
+    errors: string[];
 };
 
 export function ImportUserDialog() {
@@ -37,72 +38,37 @@ export function ImportUserDialog() {
                 <FileSpreadsheet />
                 Import Excel
             </Button>
-
-            {open && (
-                <ImportForm onClose={() => setOpen(false)} />
-            )}
+            {open && <ImportForm onClose={() => setOpen(false)} />}
         </>
     );
 }
 
 function ImportForm({ onClose }: { onClose: () => void }) {
+    const { classOptions = [] } = usePage<{ classOptions?: ClassOption[] }>()
+        .props;
     const [preview, setPreview] = useState<Preview | null>(null);
-    const [fileInputKey, setFileInputKey] = useState(0);
+    const form = useForm<{
+        role: 'guru' | 'murid';
+        school_class_id: string;
+        file: File | null;
+    }>({ role: 'murid', school_class_id: '', file: null });
 
-    const form = useForm<FormData>({
-        role: 'murid',
-        file: null,
-    });
-
-    const ready =
-        preview !== null &&
-        preview.errors.length === 0 &&
-        preview.rows.length > 0;
-
-    function handleRoleChange(role: 'guru' | 'murid') {
-        form.setData({
-            role,
-            file: null,
-        });
-
-        form.clearErrors();
-        setPreview(null);
-        setFileInputKey((key) => key + 1);
-    }
-
-    function handleFileChange(file: File | null) {
-        form.setData({
-            ...form.data,
-            file,
-        });
-
-        form.clearErrors();
-        setPreview(null);
-    }
+    const ready = preview !== null && preview.errors.length === 0;
+    const target = classOptions.find(
+        (c) => String(c.id) === form.data.school_class_id,
+    );
 
     function submit() {
-        if (!form.data.file) {
-            return;
-        }
-
         if (ready) {
-            const totalRows = preview.rows.length;
-
-            form.transform((data) => ({
-                role: data.role,
-                file: data.file,
-            }));
-
             form.post('/admin/users/import', {
-                forceFormData: true,
                 preserveScroll: true,
-
                 onSuccess: () => {
                     onClose();
-
                     showSuccess({
                         title: 'Import Berhasil!',
-                        description: `${totalRows} akun berhasil dibuat.`,
+                        description: target
+                            ? `${preview.rows.length} murid masuk ke ${target.label}.`
+                            : `${preview.rows.length} akun berhasil dibuat.`,
                     });
                 },
             });
@@ -110,33 +76,10 @@ function ImportForm({ onClose }: { onClose: () => void }) {
             return;
         }
 
-        form.transform((data) => ({
-            role: data.role,
-            file: data.file,
-        }));
-
         form.post('/admin/users/import/preview', {
-            forceFormData: true,
             preserveScroll: true,
-
-            onSuccess: (page) => {
-                const result = page.props.importPreview as
-                    | Preview
-                    | null;
-
-                if (!result) {
-                    setPreview({
-                        rows: [],
-                        errors: [
-                            'Data preview tidak ditemukan. Periksa konfigurasi props Inertia.',
-                        ],
-                    });
-
-                    return;
-                }
-
-                setPreview(result);
-            },
+            onSuccess: (page) =>
+                setPreview(page.props.importPreview as Preview),
         });
     }
 
@@ -146,7 +89,7 @@ function ImportForm({ onClose }: { onClose: () => void }) {
             description="Unduh template, isi datanya, lalu unggah."
             onClose={onClose}
             busy={form.processing}
-            className="max-w-2xl"
+            className="sm:max-w-2xl"
         >
             <div className="grid grid-cols-2 gap-2">
                 {(['murid', 'guru'] as const).map((role) => (
@@ -154,51 +97,84 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                         key={role}
                         type="button"
                         variant={
-                            form.data.role === role
-                                ? 'default'
-                                : 'outline'
+                            form.data.role === role ? 'default' : 'outline'
                         }
                         disabled={form.processing}
-                        onClick={() => handleRoleChange(role)}
+                        onClick={() => {
+                            form.setData({
+                                ...form.data,
+                                role,
+                                school_class_id: '',
+                            });
+                            setPreview(null);
+                        }}
                     >
                         {role === 'guru' ? 'Guru' : 'Murid'}
                     </Button>
                 ))}
             </div>
 
-            <Button
-                variant="link"
-                className="self-start px-0"
-                asChild
-            >
-                <a
-                    href={`/admin/users/import/template/${form.data.role}`}
-                >
+            {form.data.role === 'murid' && (
+                <div className="grid gap-2">
+                    <span className="text-sm font-medium">Kelas tujuan</span>
+                    <Select
+                        value={form.data.school_class_id || NO_CLASS}
+                        onValueChange={(value) => {
+                            form.setData(
+                                'school_class_id',
+                                value === NO_CLASS ? '' : value,
+                            );
+                            setPreview(null);
+                        }}
+                        disabled={form.processing}
+                    >
+                        <SelectTrigger
+                            aria-label="Kelas tujuan"
+                            className="w-full"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value={NO_CLASS}>
+                                Tanpa kelas
+                            </SelectItem>
+                            {classOptions.map((option) => (
+                                <SelectItem
+                                    key={option.id}
+                                    value={String(option.id)}
+                                >
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <InputError message={form.errors.school_class_id} />
+                </div>
+            )}
+
+            <Button variant="link" className="self-start px-0" asChild>
+                <a href={`/admin/users/import/template/${form.data.role}`}>
                     <Download />
                     Unduh template {form.data.role}
                 </a>
             </Button>
 
             <p className="text-xs text-muted-foreground">
-                Format kolom NIP, NIS, NISN, dan Telepon sebagai Teks
-                di Excel agar angka nol di depan tidak hilang.
-                Maksimal 100 baris. Preview berlaku selama 15 menit.
+                Format kolom NIP, NIS, NISN, dan Telepon sebagai Teks di Excel.
+                Maksimal 100 baris.
             </p>
 
             <Input
-                key={fileInputKey}
                 type="file"
                 accept=".xlsx"
                 aria-label="File Excel"
                 disabled={form.processing}
                 className="h-auto cursor-pointer rounded-xl border-dashed p-3 file:mr-3 file:cursor-pointer file:rounded-md file:bg-muted file:px-3"
-                onChange={(event) =>
-                    handleFileChange(
-                        event.target.files?.[0] ?? null,
-                    )
-                }
+                onChange={(e) => {
+                    form.setData('file', e.target.files?.[0] ?? null);
+                    setPreview(null);
+                }}
             />
-
             <InputError message={form.errors.file} />
 
             {preview && preview.errors.length > 0 && (
@@ -210,11 +186,10 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                         <CircleAlert className="size-5 shrink-0" />
                         {preview.errors.length} masalah perlu diperbaiki
                     </div>
-
                     <ul className="max-h-56 space-y-1.5 overflow-y-auto text-sm">
-                        {preview.errors.map((error, index) => (
+                        {preview.errors.map((error) => (
                             <li
-                                key={`${index}-${error}`}
+                                key={error}
                                 className="rounded-lg border-l-4 border-destructive bg-background px-3 py-2"
                             >
                                 {error}
@@ -227,18 +202,20 @@ function ImportForm({ onClose }: { onClose: () => void }) {
             {ready && (
                 <div className="shrink-0 rounded-xl border border-border bg-muted/40 p-3">
                     <div className="mb-3 flex items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                             <CircleCheck className="size-5" />
-                        </div>
-
+                        </span>
                         <div>
                             <p className="text-sm font-semibold">
-                                {preview.rows.length} {form.data.role}{' '}
-                                siap diimpor
+                                {preview.rows.length} {form.data.role} siap
+                                diimpor
                             </p>
-                            <p className="text-xs text-muted-foreground">
-                                Periksa nama dan email sebelum melanjutkan.
-                            </p>
+                            {form.data.role === 'murid' && (
+                                <p className="text-xs text-muted-foreground">
+                                    Kelas tujuan:{' '}
+                                    {target?.label ?? 'tanpa kelas'}
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -248,12 +225,9 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                                 key={row.number}
                                 className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 transition-colors hover:border-primary/40"
                             >
-                                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                                    {(row.name ?? '?')
-                                        .charAt(0)
-                                        .toUpperCase()}
-                                </div>
-
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                                    {(row.name ?? '?').charAt(0).toUpperCase()}
+                                </span>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm font-medium">
                                         {row.name}
@@ -262,8 +236,7 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                                         {row.email}
                                     </p>
                                 </div>
-
-                                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
+                                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                                     {index + 1}
                                 </span>
                             </li>
@@ -280,13 +253,9 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                 >
                     Batal
                 </Button>
-
                 <Button
                     onClick={submit}
-                    disabled={
-                        !form.data.file ||
-                        form.processing
-                    }
+                    disabled={!form.data.file || form.processing}
                 >
                     {form.processing
                         ? 'Memproses…'

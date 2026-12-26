@@ -1,7 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
 
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -10,8 +10,8 @@
 
 @theme {
     --font-sans:
-        "Poppins", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -143,15 +143,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    [data-slot^="sidebar"],
-    [data-slot="sheet-overlay"] {
+    [data-slot^='sidebar'],
+    [data-slot='sheet-overlay'] {
         transition: none !important;
         animation: none !important;
     }
 }
 
 body {
-    font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 }
 
 .scrollbar-hidden {
@@ -162,4 +162,3 @@ body {
 .scrollbar-hidden::-webkit-scrollbar {
     display: none;
 }
-

@@ -59,7 +59,9 @@ export default function Security({ passwordRules }: { passwordRules: string }) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Kata sandi baru</Label>
+                                <Label htmlFor="password">
+                                    Kata sandi baru
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     ref={passwordInput}
@@ -91,7 +93,9 @@ export default function Security({ passwordRules }: { passwordRules: string }) {
                                 disabled={processing}
                                 data-test="update-password-button"
                             >
-                                {processing ? 'Menyimpan...' : 'Simpan Kata Sandi'}
+                                {processing
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Kata Sandi'}
                             </Button>
                         </>
                     )}

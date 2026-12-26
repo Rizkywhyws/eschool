@@ -1,36 +1,36 @@
-import { Pencil, School, Trash2, Users } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { panel } from "@/components/admin/panel";
-import { Button } from "@/components/ui/button";
+import { Pencil, School, Trash2, Users } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { panel } from '@/components/admin/panel';
+import { Button } from '@/components/ui/button';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
-import type { SchoolClass } from "@/types/school-class";
+} from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+import type { SchoolClass } from '@/types/school-class';
 
-export type ClassAction = "roster" | "edit" | "delete";
+export type ClassAction = 'roster' | 'edit' | 'delete';
 
 const ACTIONS: { type: ClassAction; label: string; icon: LucideIcon }[] = [
-    { type: "roster", label: "Daftar murid", icon: Users },
-    { type: "edit", label: "Ubah", icon: Pencil },
-    { type: "delete", label: "Hapus", icon: Trash2 },
+    { type: 'roster', label: 'Daftar murid', icon: Users },
+    { type: 'edit', label: 'Ubah', icon: Pencil },
+    { type: 'delete', label: 'Hapus', icon: Trash2 },
 ];
 
 const COLUMNS = [
-    "Nama Kelas",
-    "Tingkat",
-    "Tahun Ajaran",
-    "Wali Kelas",
-    "Jumlah Murid",
-    "Aksi",
+    'Nama Kelas',
+    'Tingkat',
+    'Tahun Ajaran',
+    'Wali Kelas',
+    'Jumlah Murid',
+    'Aksi',
 ];
 
 const LEVEL_TONES = {
-    X: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
-    XI: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
-    XII: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
+    X: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300',
+    XI: 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300',
+    XII: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
 };
 
 type Props = {
@@ -41,7 +41,7 @@ type Props = {
 
 export function ClassTable({ classes, hasAnyClass, onAction }: Props) {
     return (
-        <section className={cn(panel, "overflow-hidden")}>
+        <section className={cn(panel, 'overflow-hidden')}>
             <header className="p-5">
                 <h2 className="text-base font-bold tracking-tight">
                     Daftar Kelas
@@ -58,13 +58,13 @@ export function ClassTable({ classes, hasAnyClass, onAction }: Props) {
                     </span>
                     <p className="mt-4 font-semibold">
                         {hasAnyClass
-                            ? "Kelas tidak ditemukan"
-                            : "Belum ada kelas"}
+                            ? 'Kelas tidak ditemukan'
+                            : 'Belum ada kelas'}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {hasAnyClass
-                            ? "Ubah kata kunci atau filter pencarian."
-                            : "Data kelas akan tampil di sini setelah tersedia."}
+                            ? 'Ubah kata kunci atau filter pencarian.'
+                            : 'Data kelas akan tampil di sini setelah tersedia.'}
                     </p>
                 </div>
             ) : (
@@ -98,7 +98,7 @@ export function ClassTable({ classes, hasAnyClass, onAction }: Props) {
                                     <td className="px-5 py-3.5">
                                         <span
                                             className={cn(
-                                                "inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                                                'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold',
                                                 LEVEL_TONES[schoolClass.level],
                                             )}
                                         >
@@ -110,16 +110,16 @@ export function ClassTable({ classes, hasAnyClass, onAction }: Props) {
                                     </td>
                                     <td
                                         className={cn(
-                                            "px-5 py-3.5",
+                                            'px-5 py-3.5',
                                             !schoolClass.homeroom_teacher &&
-                                                "text-muted-foreground",
+                                                'text-muted-foreground',
                                         )}
                                     >
                                         {schoolClass.homeroom_teacher?.name ??
-                                            "Belum ditentukan"}
+                                            'Belum ditentukan'}
                                     </td>
                                     <td className="px-5 py-3.5 font-semibold tabular-nums">
-                                        {schoolClass.students_count ?? "–"}
+                                        {schoolClass.students_count ?? '–'}
                                     </td>
                                     <td className="px-5 py-2.5">
                                         <div className="flex justify-end gap-1">
@@ -135,10 +135,10 @@ export function ClassTable({ classes, hasAnyClass, onAction }: Props) {
                                                                 variant="ghost"
                                                                 size="icon"
                                                                 className={cn(
-                                                                    "rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-muted",
+                                                                    'rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-muted',
                                                                     type ===
-                                                                        "delete" &&
-                                                                        "hover:bg-red-50 hover:text-red-600",
+                                                                        'delete' &&
+                                                                        'hover:bg-red-50 hover:text-red-600',
                                                                 )}
                                                                 aria-label={`${label} ${schoolClass.name}`}
                                                                 onClick={() =>

@@ -85,6 +85,14 @@ class UserController extends Controller
             ],
             'stats' => $this->stats(),
             'importPreview' => session('import_preview'),
+            'classOptions' => \App\Models\SchoolClass::with('academicYear')
+                ->orderByDesc('academic_year_id')
+                ->orderBy('name')
+                ->get()
+                ->map(fn($class) => [
+                    'id' => $class->id,
+                    'label' => "{$class->name} · {$class->academicYear->name}",
+                ]),
         ]);
     }
 

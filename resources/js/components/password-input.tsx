@@ -20,7 +20,7 @@ export default function PasswordInput({
             <Input
                 type={showPassword ? 'text' : 'password'}
                 className={cn(
-                    'pr-10 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden',
+                    'pr-10 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden',
                     className,
                 )}
                 ref={ref}

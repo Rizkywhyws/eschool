@@ -1,4 +1,3 @@
-
 import type { ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
@@ -26,9 +25,7 @@ export default function AppSidebarLayout({
                 className="h-svh min-h-0 overflow-hidden md:h-[calc(100svh-1rem)]"
             >
                 <div className="shrink-0">
-                    {header ?? (
-                        <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                    )}
+                    {header ?? <AppSidebarHeader breadcrumbs={breadcrumbs} />}
                 </div>
 
                 <div className="scrollbar-hidden min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">

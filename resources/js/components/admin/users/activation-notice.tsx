@@ -12,7 +12,15 @@ type Props = {
 };
 
 function escapeCsv(value: unknown): string {
-    let text = String(value ?? '');
+    let text =
+        value === null || value === undefined
+            ? ''
+            : typeof value === 'string' ||
+                typeof value === 'number' ||
+                typeof value === 'boolean'
+              ? String(value)
+              : '';
+
     if (/^[\s]*[=+\-@]/.test(text)) {
         text = `'${text}`;
     }
@@ -67,17 +75,13 @@ export function ActivationNotice({ success, warning, cards }: Props) {
             card.expires_at,
         ]);
 
-        const csv = [
-            headers,
-            ...rows,
-        ]
+        const csv = [headers, ...rows]
             .map((row) => row.map(escapeCsv).join(';'))
             .join('\r\n');
 
-        const blob = new Blob(
-            ['\uFEFF' + csv],
-            { type: 'text/csv;charset=utf-8;' },
-        );
+        const blob = new Blob(['\uFEFF' + csv], {
+            type: 'text/csv;charset=utf-8;',
+        });
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -106,8 +110,8 @@ export function ActivationNotice({ success, warning, cards }: Props) {
             {cards.length > 0 && (
                 <>
                     <p className="mt-1 text-xs text-muted-foreground">
-                        Kode aktivasi hanya ditampilkan sekali. Unduh atau
-                        salin data sebelum meninggalkan halaman.
+                        Kode aktivasi hanya ditampilkan sekali. Unduh atau salin
+                        data sebelum meninggalkan halaman.
                     </p>
 
                     <div className="mt-3 max-h-64 overflow-auto rounded-xl border border-border bg-card">

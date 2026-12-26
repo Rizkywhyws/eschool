@@ -8,17 +8,32 @@ type IdentityField = {
     required?: boolean;
 };
 
-const PHONE: IdentityField = { key: 'phone', label: 'Nomor telepon', maxLength: 20 };
+const PHONE: IdentityField = {
+    key: 'phone',
+    label: 'Nomor telepon',
+    maxLength: 20,
+};
 
 export const IDENTITY_FIELDS: Record<UserRole, IdentityField[]> = {
     guru: [
-        { key: 'nip', label: 'NIP (opsional, 18 digit)', maxLength: 18, pattern: '\\d{18}' },
+        {
+            key: 'nip',
+            label: 'NIP (opsional, 18 digit)',
+            maxLength: 18,
+            pattern: '\\d{18}',
+        },
         PHONE,
         { key: 'address', label: 'Alamat', maxLength: 255 },
     ],
     murid: [
         { key: 'nis', label: 'NIS', maxLength: 20, required: true },
-        { key: 'nisn', label: 'NISN (10 digit)', maxLength: 10, pattern: '\\d{10}', required: true },
+        {
+            key: 'nisn',
+            label: 'NISN (10 digit)',
+            maxLength: 10,
+            pattern: '\\d{10}',
+            required: true,
+        },
         PHONE,
         { key: 'major', label: 'Jurusan', maxLength: 100 },
     ],

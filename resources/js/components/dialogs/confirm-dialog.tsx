@@ -121,7 +121,10 @@ export default function ConfirmDialog({
                                 event.preventDefault();
                                 onConfirm();
                             }}
-                            className={cn('h-11 rounded-xl text-white', style.button)}
+                            className={cn(
+                                'h-11 rounded-xl text-white',
+                                style.button,
+                            )}
                         >
                             {isLoading && (
                                 <LoaderCircle className="size-4 animate-spin" />

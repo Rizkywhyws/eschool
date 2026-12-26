@@ -1,15 +1,15 @@
-import { Form, Head } from "@inertiajs/react";
-import { AlertCircle, ArrowRight, LockKeyhole, Mail } from "lucide-react";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { store } from "@/routes/login";
-import { request } from "@/routes/password";
-import { showSuccess } from "@/lib/success";
+import { Form, Head } from '@inertiajs/react';
+import { AlertCircle, ArrowRight, LockKeyhole, Mail } from 'lucide-react';
+import PasswordInput from '@/components/password-input';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { store } from '@/routes/login';
+import { request } from '@/routes/password';
+import { showSuccess } from '@/lib/success';
 
 type Props = {
     status?: string;
@@ -17,10 +17,10 @@ type Props = {
 };
 
 const field =
-    "h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none transition-colors placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/10 aria-invalid:border-red-400 motion-reduce:transition-none";
+    'h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none transition-colors placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/10 aria-invalid:border-red-400 motion-reduce:transition-none';
 
 const fieldIcon =
-    "pointer-events-none absolute left-3.5 top-1/2 z-10 size-[17px] -translate-y-1/2 text-slate-400";
+    'pointer-events-none absolute left-3.5 top-1/2 z-10 size-[17px] -translate-y-1/2 text-slate-400';
 
 export default function Login({ status, canResetPassword }: Props) {
     return (
@@ -38,13 +38,13 @@ export default function Login({ status, canResetPassword }: Props) {
 
             <Form
                 {...store.form()}
-                resetOnSuccess={["password"]}
+                resetOnSuccess={['password']}
                 onSuccess={() =>
                     showSuccess({
-                        badge: "Akses terverifikasi",
-                        title: "Login Berhasil!",
-                        description: "Selamat datang kembali di SiSekolah.",
-                        footer: "Mengarahkan ke dashboard...",
+                        badge: 'Akses terverifikasi',
+                        title: 'Login Berhasil!',
+                        description: 'Selamat datang kembali di SiSekolah.',
+                        footer: 'Mengarahkan ke dashboard...',
                     })
                 }
                 className="flex flex-col gap-4"
@@ -83,7 +83,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         placeholder="nama@sekolah.sch.id"
                                         aria-invalid={Boolean(errors.email)}
                                         aria-describedby={
-                                            message ? "login-error" : undefined
+                                            message ? 'login-error' : undefined
                                         }
                                         className={field}
                                     />
@@ -110,8 +110,8 @@ export default function Login({ status, canResetPassword }: Props) {
                                         placeholder="Masukkan kata sandi"
                                         aria-invalid={Boolean(errors.password)}
                                         toggleLabels={[
-                                            "Tampilkan kata sandi",
-                                            "Sembunyikan kata sandi",
+                                            'Tampilkan kata sandi',
+                                            'Sembunyikan kata sandi',
                                         ]}
                                         className={field}
                                     />
@@ -167,7 +167,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-center text-xs text-slate-600">
-                Punya kartu aktivasi?{" "}
+                Punya kartu aktivasi?{' '}
                 <TextLink
                     href="/activate"
                     className="font-semibold text-blue-600 no-underline hover:underline"
@@ -180,7 +180,7 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: "Selamat Datang Kembali",
+    title: 'Selamat Datang Kembali',
     description:
-        "Masuk menggunakan akun sekolah Anda untuk melanjutkan aktivitas pembelajaran.",
+        'Masuk menggunakan akun sekolah Anda untuk melanjutkan aktivitas pembelajaran.',
 };

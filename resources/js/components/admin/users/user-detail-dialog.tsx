@@ -1,12 +1,12 @@
-import { AdminDialog } from "@/components/admin/admin-dialog";
+import { AdminDialog } from '@/components/admin/admin-dialog';
 import {
     ROLE_LABELS,
     getStatusLabel,
     getStatusTone,
-} from "@/components/admin/users/user-utils";
-import { cn } from "@/lib/utils";
-import type { ManagedUser } from "@/types/managed-user";
-import { IDENTITY_FIELDS } from "@/components/admin/users/identity-fields";
+} from '@/components/admin/users/user-utils';
+import { cn } from '@/lib/utils';
+import type { ManagedUser } from '@/types/managed-user';
+import { IDENTITY_FIELDS } from '@/components/admin/users/identity-fields';
 
 type Props = {
     user: ManagedUser;
@@ -15,17 +15,17 @@ type Props = {
 
 export function UserDetailDialog({ user, onClose }: Props) {
     const details = [
-        ["Nama", user.name],
-        ["Peran", ROLE_LABELS[user.role]],
-        ["Status", getStatusLabel(user.is_active)],
-        ["Aktivasi", user.activated_at ?? "Belum diaktifkan"],
-        ["ID Pengguna", user.user_code],
-        ["Alamat Email", user.email],
+        ['Nama', user.name],
+        ['Peran', ROLE_LABELS[user.role]],
+        ['Status', getStatusLabel(user.is_active)],
+        ['Aktivasi', user.activated_at ?? 'Belum diaktifkan'],
+        ['ID Pengguna', user.user_code],
+        ['Alamat Email', user.email],
         ...IDENTITY_FIELDS[user.role].map(({ key, label }) => [
             label,
-            user.profile?.[key] || "Belum diisi",
+            user.profile?.[key] || 'Belum diisi',
         ]),
-        ["Tanggal Dibuat", user.created_at],
+        ['Tanggal Dibuat', user.created_at],
     ];
 
     return (
@@ -45,13 +45,13 @@ export function UserDetailDialog({ user, onClose }: Props) {
                         </dt>
                         <dd
                             className={cn(
-                                "text-right font-semibold break-all",
-                                label === "Status" &&
+                                'text-right font-semibold break-all',
+                                label === 'Status' &&
                                     cn(
-                                        "rounded-full px-2.5 py-1 text-[11px]",
+                                        'rounded-full px-2.5 py-1 text-[11px]',
                                         getStatusTone(user.is_active),
                                     ),
-                                label === "ID Pengguna" && "font-mono text-xs",
+                                label === 'ID Pengguna' && 'font-mono text-xs',
                             )}
                         >
                             {value}

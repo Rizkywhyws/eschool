@@ -20,7 +20,7 @@ export function RecentActivity({ activities }: { activities: ActivityItem[] }) {
                 </span>
 
                 <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                    <span className="text-[10px] font-semibold tracking-wider text-blue-700 uppercase">
                         Pembaruan
                     </span>
 
@@ -41,7 +41,7 @@ export function RecentActivity({ activities }: { activities: ActivityItem[] }) {
                             key={id}
                             className="group relative flex gap-3 pb-2 last:pb-0"
                         >
-                            <span className="absolute bottom-0 left-[1.625rem] top-12 w-px bg-slate-200 group-last:hidden" />
+                            <span className="absolute top-12 bottom-0 left-[1.625rem] w-px bg-slate-200 group-last:hidden" />
 
                             <div className="flex w-full gap-3 rounded-xl p-2 transition-colors hover:bg-slate-50">
                                 <span

@@ -1,24 +1,24 @@
-import { useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import { AdminDialog } from "@/components/admin/admin-dialog";
+import { useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import { AdminDialog } from '@/components/admin/admin-dialog';
 import {
     EMPTY_IDENTITY,
     IDENTITY_FIELDS,
     toPayload,
-} from "@/components/admin/users/identity-fields";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from '@/components/admin/users/identity-fields';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import type { ManagedUser, UserFormData, UserRole } from "@/types/managed-user";
+} from '@/components/ui/select';
+import type { ManagedUser, UserFormData, UserRole } from '@/types/managed-user';
 
 type Props = {
     user: ManagedUser | null;
@@ -31,12 +31,12 @@ export function UserFormDialog({ user, onClose }: Props) {
         ...Object.fromEntries(
             Object.entries(user?.profile ?? {}).map(([key, value]) => [
                 key,
-                value ?? "",
+                value ?? '',
             ]),
         ),
-        name: user?.name ?? "",
-        email: user?.email ?? "",
-        role: user?.role ?? "guru",
+        name: user?.name ?? '',
+        email: user?.email ?? '',
+        role: user?.role ?? 'guru',
     });
 
     const identityRequired = !user || user.profile !== null;
@@ -50,13 +50,13 @@ export function UserFormDialog({ user, onClose }: Props) {
         if (user) {
             form.patch(`/admin/users/${user.id}`, options);
         } else {
-            form.post("/admin/users", options);
+            form.post('/admin/users', options);
         }
     }
 
     return (
         <AdminDialog
-            title={user ? "Ubah Pengguna" : "Tambah Pengguna"}
+            title={user ? 'Ubah Pengguna' : 'Tambah Pengguna'}
             description="Lengkapi informasi akun pengguna."
             onClose={onClose}
             busy={form.processing}
@@ -70,7 +70,7 @@ export function UserFormDialog({ user, onClose }: Props) {
                             id="user-name"
                             value={form.data.name}
                             onChange={(e) =>
-                                form.setData("name", e.target.value)
+                                form.setData('name', e.target.value)
                             }
                             maxLength={255}
                             required
@@ -85,7 +85,7 @@ export function UserFormDialog({ user, onClose }: Props) {
                             type="email"
                             value={form.data.email}
                             onChange={(e) =>
-                                form.setData("email", e.target.value)
+                                form.setData('email', e.target.value)
                             }
                             placeholder="nama@sekolah.sch.id"
                             maxLength={255}
@@ -99,7 +99,7 @@ export function UserFormDialog({ user, onClose }: Props) {
                         <Select
                             value={form.data.role}
                             onValueChange={(role) =>
-                                form.setData("role", role as UserRole)
+                                form.setData('role', role as UserRole)
                             }
                             disabled={user !== null}
                         >
@@ -136,8 +136,8 @@ export function UserFormDialog({ user, onClose }: Props) {
 
                 <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
                     {user
-                        ? "Peran pengguna tidak dapat diubah setelah akun dibuat."
-                        : "Sistem akan membuat ID dan kode aktivasi unik. Pengguna membuat password sendiri melalui halaman aktivasi."}
+                        ? 'Peran pengguna tidak dapat diubah setelah akun dibuat.'
+                        : 'Sistem akan membuat ID dan kode aktivasi unik. Pengguna membuat password sendiri melalui halaman aktivasi.'}
                 </p>
 
                 <DialogFooter>
@@ -151,10 +151,10 @@ export function UserFormDialog({ user, onClose }: Props) {
                     </Button>
                     <Button type="submit" disabled={form.processing}>
                         {form.processing
-                            ? "Menyimpan…"
+                            ? 'Menyimpan…'
                             : user
-                              ? "Simpan Perubahan"
-                              : "Tambah Pengguna"}
+                              ? 'Simpan Perubahan'
+                              : 'Tambah Pengguna'}
                     </Button>
                 </DialogFooter>
             </form>
