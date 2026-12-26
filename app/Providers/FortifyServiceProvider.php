@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\LogoutResponse;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -14,8 +16,6 @@ use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -52,22 +52,22 @@ class FortifyServiceProvider extends ServiceProvider
 
     private function configureViews(): void
     {
-        Fortify::loginView(fn(Request $request) => Inertia::render('auth/login', [
+        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::resetPasswordView(fn(Request $request) => Inertia::render('auth/reset-password', [
+        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,
             'token' => $request->route('token'),
             'passwordRules' => Password::defaults()?->toPasswordRulesString(),
         ]));
 
-        Fortify::requestPasswordResetLinkView(fn(Request $request) => Inertia::render('auth/forgot-password', [
+        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::confirmPasswordView(fn() => Inertia::render('auth/confirm-password'));
+        Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
     }
 
     private function configureRateLimiting(): void
@@ -77,8 +77,8 @@ class FortifyServiceProvider extends ServiceProvider
             $response = $this->throttleResponse(Fortify::username());
 
             return [
-                Limit::perMinute(5)->by('login:' . $email . '|' . $request->ip())->response($response),
-                Limit::perMinute(60)->by('login-ip:' . $request->ip())->response($response),
+                Limit::perMinute(5)->by('login:'.$email.'|'.$request->ip())->response($response),
+                Limit::perMinute(60)->by('login-ip:'.$request->ip())->response($response),
             ];
         });
 
@@ -87,8 +87,8 @@ class FortifyServiceProvider extends ServiceProvider
             $response = $this->throttleResponse('activation_code');
 
             return [
-                Limit::perMinute(5)->by('activation:' . $userCode . '|' . $request->ip())->response($response),
-                Limit::perMinute(60)->by('activation-ip:' . $request->ip())->response($response),
+                Limit::perMinute(5)->by('activation:'.$userCode.'|'.$request->ip())->response($response),
+                Limit::perMinute(60)->by('activation-ip:'.$request->ip())->response($response),
             ];
         });
     }

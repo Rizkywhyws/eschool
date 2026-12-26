@@ -56,7 +56,7 @@ class ActivationController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (!$user || !$user->is_active || $user->activated_at !== null) {
+            if (! $user || ! $user->is_active || $user->activated_at !== null) {
                 return false;
             }
 
@@ -67,9 +67,9 @@ class ActivationController extends Controller
                 ->first();
 
             if (
-                !$code ||
+                ! $code ||
                 $code->expires_at->isPast() ||
-                !hash_equals($code->code_hash, UserActivationCode::hashCode($activationCode))
+                ! hash_equals($code->code_hash, UserActivationCode::hashCode($activationCode))
             ) {
                 return false;
             }
@@ -86,7 +86,7 @@ class ActivationController extends Controller
             return true;
         });
 
-        if (!$activated) {
+        if (! $activated) {
             throw ValidationException::withMessages([
                 'activation_code' => 'ID pengguna atau kode aktivasi tidak valid, sudah digunakan, atau kedaluwarsa.',
             ]);

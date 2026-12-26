@@ -1,14 +1,19 @@
 <?php
 
-use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ActivationHistoryController;
+use App\Http\Controllers\Admin\ClassMemberController;
+use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Auth\ActivationController;
+use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\TeacherAssignmentController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserImportController;
+use App\Http\Controllers\Auth\ActivationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn() => to_route(Auth::check() ? 'dashboard' : 'login'))
+Route::get('/', fn () => to_route(Auth::check() ? 'dashboard' : 'login'))
     ->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -21,7 +26,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('dashboard', fn(Request $request) => to_route(
+    Route::get('dashboard', fn (Request $request) => to_route(
         $request->user()->role->dashboardRoute()
     ))->name('dashboard');
 
@@ -30,7 +35,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('admin.')
         ->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
-            Route::controller(\App\Http\Controllers\Admin\SchoolClassController::class)
+            Route::controller(SchoolClassController::class)
                 ->prefix('classes')
                 ->name('classes.')
                 ->group(function () {
@@ -39,14 +44,14 @@ Route::middleware(['auth', 'active'])->group(function () {
                     Route::put('{schoolClass}', 'update')->name('update');
                     Route::delete('{schoolClass}', 'destroy')->name('destroy');
                 });
-            Route::controller(\App\Http\Controllers\Admin\ClassMemberController::class)
+            Route::controller(ClassMemberController::class)
                 ->prefix('classes/{schoolClass}/members')
                 ->name('classes.members.')
                 ->group(function () {
                     Route::post('/', 'store')->name('store');
                     Route::delete('{student}', 'destroy')->name('destroy');
                 });
-            Route::resource('courses', \App\Http\Controllers\Admin\CourseController::class)
+            Route::resource('courses', CourseController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
             Route::resource('assignments', TeacherAssignmentController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
@@ -60,10 +65,10 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->name('users.status');
             Route::delete('users/{user}', [UserController::class, 'destroy'])
                 ->name('users.destroy');
-            Route::get('users/import/template/{role}', [\App\Http\Controllers\Admin\UserImportController::class, 'template']);
-            Route::post('users/import/preview', [\App\Http\Controllers\Admin\UserImportController::class, 'preview']);
-            Route::post('users/import', [\App\Http\Controllers\Admin\UserImportController::class, 'store']);
-            Route::get('activations', \App\Http\Controllers\Admin\ActivationHistoryController::class);
+            Route::get('users/import/template/{role}', [UserImportController::class, 'template']);
+            Route::post('users/import/preview', [UserImportController::class, 'preview']);
+            Route::post('users/import', [UserImportController::class, 'store']);
+            Route::get('activations', ActivationHistoryController::class);
         });
 
     Route::middleware('role:guru')
@@ -81,4 +86,4 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 });
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

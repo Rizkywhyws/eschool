@@ -12,14 +12,17 @@ class UserPolicy
     {
         return $actor->role === UserRole::Admin;
     }
+
     public function view(User $actor, User $target): Response
     {
         return $this->manageTarget($actor, $target);
     }
+
     public function create(User $actor): bool
     {
         return $actor->role === UserRole::Admin;
     }
+
     public function update(User $actor, User $target): Response
     {
         return $this->manageTarget($actor, $target);
