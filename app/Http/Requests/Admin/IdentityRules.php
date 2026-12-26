@@ -4,6 +4,9 @@ namespace App\Http\Requests\Admin;
 
 class IdentityRules
 {
+    /**
+     * @return array<string, list<string>>
+     */
     public static function formats(string $prefix = ''): array
     {
         return [

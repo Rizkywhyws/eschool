@@ -25,13 +25,27 @@ class CourseRequest extends FormRequest
         }
     }
 
+    /**
+     * @return array<string, list<mixed>>
+     */
     public function rules(): array
     {
         $course = $this->route('course');
 
         return [
-            'code' => ['required', 'string', 'max:20', 'alpha_dash:ascii', Rule::unique('courses')->ignore($course)],
-            'name' => ['required', 'string', 'max:100', Rule::unique('courses')->ignore($course)],
+            'code' => [
+                'required',
+                'string',
+                'max:20',
+                'alpha_dash:ascii',
+                Rule::unique('courses')->ignore($course),
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('courses')->ignore($course),
+            ],
         ];
     }
 }

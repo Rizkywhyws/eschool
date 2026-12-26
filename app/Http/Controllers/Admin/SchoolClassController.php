@@ -43,7 +43,6 @@ class SchoolClassController extends Controller
                 'destroy_url' => route('admin.classes.destroy', $class),
             ]);
 
-        // Tahun ajaran tempat tiap murid sudah punya kelas.
         $placements = DB::table('class_members')
             ->join('academic_years', 'academic_years.id', '=', 'class_members.academic_year_id')
             ->where('active_marker', true)
@@ -100,6 +99,14 @@ class SchoolClassController extends Controller
         return to_route('admin.classes.index');
     }
 
+    /**
+     * @return array{
+     *     academic_year_id: int,
+     *     name: string,
+     *     level: string,
+     *     homeroom_teacher_id: int|null
+     * }
+     */
     private function attributes(SchoolClassRequest $request): array
     {
         $data = $request->validated();
@@ -109,7 +116,9 @@ class SchoolClassController extends Controller
             'academic_year_id' => $year->id,
             'name' => $data['name'],
             'level' => $data['level'],
-            'homeroom_teacher_id' => $data['homeroom_teacher_id'] ?? null,
+            'homeroom_teacher_id' => isset($data['homeroom_teacher_id'])
+                ? (int) $data['homeroom_teacher_id']
+                : null,
         ];
     }
 }

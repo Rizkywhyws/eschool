@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['code', 'name'])]
 class Course extends Model
 {
+    /** @return HasMany<TeacherAssignment, $this> */
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class);

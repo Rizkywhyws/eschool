@@ -13,15 +13,14 @@ class ActivationHistoryController extends Controller
     {
         $perPage = request()->integer('per_page');
         $codes = UserActivationCode::query()
-            ->join('users', 'users.id', '=', 'user_activation_codes.user_id')
-            ->select(['user_activation_codes.*', 'users.name', 'users.user_code'])
-            ->latest('user_activation_codes.created_at')
+            ->with('user:id,name,user_code')
+            ->latest('created_at')
             ->paginate(in_array($perPage, [10, 20, 30, 50], true) ? $perPage : 10)
             ->withQueryString()
             ->through(fn (UserActivationCode $code) => [
                 'id' => $code->id,
-                'name' => $code->name,
-                'user_code' => $code->user_code,
+                'name' => $code->user->name,
+                'user_code' => $code->user->user_code,
                 'created_at' => $code->created_at->format('d M Y H:i'),
                 'expires_at' => $code->expires_at->format('d M Y H:i'),
                 'status' => match (true) {

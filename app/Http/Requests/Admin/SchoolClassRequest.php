@@ -20,6 +20,9 @@ class SchoolClassRequest extends FormRequest
             : $this->user()->can('create', SchoolClass::class);
     }
 
+    /**
+     * @return array<string, list<mixed>>
+     */
     public function rules(): array
     {
         $class = $this->route('schoolClass');
@@ -27,12 +30,17 @@ class SchoolClassRequest extends FormRequest
 
         return [
             'name' => [
-                'required', 'string', 'max:50',
+                'required',
+                'string',
+                'max:50',
                 Rule::unique('school_classes', 'name')->where('academic_year_id', $yearId)->ignore($class),
             ],
             'level' => ['required', Rule::in(SchoolClass::LEVELS)],
             'academic_year' => [
-                'bail', 'required', 'string', 'regex:/^\d{4}\/\d{4}$/',
+                'bail',
+                'required',
+                'string',
+                'regex:/^\d{4}\/\d{4}$/',
                 function (string $attribute, string $value, Closure $fail) use ($class, $yearId) {
                     [$start, $end] = array_map('intval', explode('/', $value));
 
@@ -40,14 +48,20 @@ class SchoolClassRequest extends FormRequest
                         $fail('Tahun ajaran harus berurutan, misalnya 2026/2027.');
                     }
 
-                    if ($class && $class->academic_year_id !== $yearId
-                        && DB::table('class_members')->where('school_class_id', $class->id)->exists()) {
+                    if (
+                        $class instanceof SchoolClass
+                        && $class->academic_year_id !== $yearId
+                        && DB::table('class_members')
+                            ->where('school_class_id', $class->getKey())
+                            ->exists()
+                    ) {
                         $fail('Tahun ajaran tidak bisa diubah karena kelas sudah punya anggota.');
                     }
                 },
             ],
             'homeroom_teacher_id' => [
-                'nullable', 'integer',
+                'nullable',
+                'integer',
                 Rule::exists('users', 'id')->where('role', 'guru')->where('is_active', true),
                 Rule::unique('school_classes', 'homeroom_teacher_id')->where('academic_year_id', $yearId)->ignore($class),
             ],

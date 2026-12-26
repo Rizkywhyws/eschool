@@ -164,6 +164,14 @@ class UserController extends Controller
         return to_route('admin.users.index')->with('success', 'Akun pengguna berhasil dihapus.');
     }
 
+    /**
+     * @return array{
+     *     total: int,
+     *     guru: int,
+     *     murid: int,
+     *     active: int
+     * }
+     */
     private function stats(): array
     {
         $row = User::query()
@@ -181,6 +189,11 @@ class UserController extends Controller
             ])
             ->first();
 
-        return array_map('intval', (array) $row);
+        return [
+            'total' => (int) $row->total,
+            'guru' => (int) $row->guru,
+            'murid' => (int) $row->murid,
+            'active' => (int) $row->active,
+        ];
     }
 }
