@@ -68,6 +68,9 @@ class UserSpreadsheet
         return $rows;
     }
 
+    /**
+     * @return array<int, array<int, string>>
+     */
     private function lines(string $path): array
     {
         $reader = new Reader;

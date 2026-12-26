@@ -5,6 +5,7 @@ namespace App\Actions\Users;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\UserActivationCode;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -25,6 +26,16 @@ class CreateUserWithActivation
         private SaveUserProfile $saveProfile,
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{
+     *     name: string,
+     *     role: string,
+     *     user_code: string,
+     *     activation_code: string,
+     *     expires_at: string
+     * }
+     */
     public function handle(array $data): array
     {
         $passwordHash = $this->makePendingPasswordHash();
@@ -35,6 +46,16 @@ class CreateUserWithActivation
         );
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $users
+     * @return array<array-key, array{
+     *     name: string,
+     *     role: string,
+     *     user_code: string,
+     *     activation_code: string,
+     *     expires_at: string
+     * }>
+     */
     public function handleMany(array $users): array
     {
         if ($users === []) {
@@ -74,6 +95,13 @@ class CreateUserWithActivation
         return $cards;
     }
 
+    /**
+     * @return array{
+     *     code: string,
+     *     code_hash: string,
+     *     expires_at: CarbonImmutable
+     * }
+     */
     private function prepareActivation(): array
     {
         $code = $this->generateCode();
@@ -85,6 +113,21 @@ class CreateUserWithActivation
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @param array{
+     *     code: string,
+     *     code_hash: string,
+     *     expires_at: CarbonImmutable
+     * } $activation
+     * @return array{
+     *     name: string,
+     *     role: string,
+     *     user_code: string,
+     *     activation_code: string,
+     *     expires_at: string
+     * }
+     */
     private function create(array $data, string $passwordHash, array $activation): array
     {
         $user = new User;
@@ -112,6 +155,15 @@ class CreateUserWithActivation
         return $this->makeCard($user, $activation['code'], $activation['expires_at']);
     }
 
+    /**
+     * @return array{
+     *     name: string,
+     *     role: string,
+     *     user_code: string,
+     *     activation_code: string,
+     *     expires_at: string
+     * }
+     */
     private function makeCard(User $user, string $code, DateTimeInterface $expiresAt): array
     {
         return [

@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -69,11 +68,17 @@ class UserImportController extends Controller
         $cards = DB::transaction(function () use ($rows, $class, $createUser) {
             $cards = $createUser->handleMany(array_values($rows));
 
-            $class?->enrollStudents(
-                User::whereIn('user_code', array_column($cards, 'user_code'))
-                    ->pluck('id')
-                    ->all(),
-            );
+            if ($class !== null) {
+                $studentIds = array_values(
+                    User::query()
+                        ->whereIn('user_code', array_column($cards, 'user_code'))
+                        ->pluck('id')
+                        ->map(static fn (mixed $id): int => (int) $id)
+                        ->all(),
+                );
+
+                $class->enrollStudents($studentIds);
+            }
 
             return $cards;
         });
@@ -88,6 +93,13 @@ class UserImportController extends Controller
             ->with('activation_cards', $cards);
     }
 
+    /**
+     * @return array{
+     *     0: array<int, array<string, string|null>>,
+     *     1: list<string>,
+     *     2: SchoolClass|null
+     * }
+     */
     private function parse(Request $request): array
     {
         $validated = $request->validate([
@@ -102,33 +114,19 @@ class UserImportController extends Controller
         ]);
 
         $class = isset($validated['school_class_id'])
-            ? SchoolClass::findOrFail($validated['school_class_id'])
+            ? SchoolClass::findOrFail((int) $validated['school_class_id'])
             : null;
 
-        if ($class) {
+        if ($class !== null) {
             Gate::authorize('manageMembers', $class);
         }
 
-        $role = $validated['role'];
-
         $rows = $this->spreadsheet->read(
             $request->file('file')->getRealPath(),
-            $role,
+            $validated['role'],
         );
 
         $numbers = array_keys($rows);
-
-        foreach ($rows as $index => $row) {
-            if (! is_array($row)) {
-                continue;
-            }
-
-            $rows[$index]['role'] = $role;
-
-            if (is_string($row['email'] ?? null)) {
-                $rows[$index]['email'] = Str::lower(trim($row['email']));
-            }
-        }
 
         $validator = Validator::make(
             ['users' => array_values($rows)],
@@ -143,7 +141,7 @@ class UserImportController extends Controller
                 $index = (int) $matches[1];
                 $number = $numbers[$index] ?? $index + 2;
 
-                $errors[] = 'Baris '.$number.': '.$messages[0];
+                $errors[] = "Baris {$number}: {$messages[0]}";
 
                 continue;
             }

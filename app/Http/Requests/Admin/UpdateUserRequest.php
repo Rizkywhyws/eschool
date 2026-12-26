@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -17,18 +18,29 @@ class UpdateUserRequest extends FormRequest
         }
     }
 
+    /**
+     * @return array<string, list<mixed>>
+     */
     public function rules(): array
     {
-        $user = $this->route('user');
-        $hasStudentProfile = $user->role === UserRole::Murid && $user->studentProfile()->exists();
-
+        $user = $this->routeUser();
+        $hasStudentProfile = $user->role === UserRole::Murid
+            && $user->studentProfile()->exists();
         $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user),
+            ],
             ...IdentityRules::formats(),
         ];
 
-        array_push($rules['nip'], Rule::unique('teacher_profiles', 'nip')->ignore($user->id, 'user_id'));
+        array_push(
+            $rules['nip'],
+            Rule::unique('teacher_profiles', 'nip')->ignore($user->id, 'user_id'),
+        );
         array_push(
             $rules['nis'],
             Rule::requiredIf($hasStudentProfile),
@@ -47,8 +59,18 @@ class UpdateUserRequest extends FormRequest
 
     public function authorize(): bool
     {
-        Gate::authorize('update', $this->route('user'));
+        Gate::authorize('update', $this->routeUser());
 
         return true;
+    }
+
+    private function routeUser(): User
+    {
+        $user = $this->route('user');
+        if (! ($user instanceof User)) {
+            abort(404);
+        }
+
+        return $user;
     }
 }

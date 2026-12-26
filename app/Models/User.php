@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,17 +13,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property UserRole $role
+ * @property Carbon|null $activated_at
+ * @property Carbon|null $email_verified_at
+ */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    use Notifiable;
+
+    protected $attributes = [
+        'role' => 'murid',
+    ];
 
     protected static function booted(): void
     {
         static::creating(function (User $user) {
-            $role = $user->role ?? UserRole::Murid;
+            $role = $user->role;
 
             $prefix = match ($role) {
                 UserRole::Admin => 'ADM',
@@ -49,11 +63,13 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return HasMany<SchoolClass, $this> */
     public function homeroomClasses(): HasMany
     {
         return $this->hasMany(SchoolClass::class, 'homeroom_teacher_id');
     }
 
+    /** @return BelongsToMany<SchoolClass, $this> */
     public function schoolClasses(): BelongsToMany
     {
         return $this->belongsToMany(SchoolClass::class, 'class_student', 'student_id', 'school_class_id')
@@ -61,11 +77,13 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
+    /** @param Builder<User> $query */
     public function scopeManageable(Builder $query): void
     {
         $query->whereIn('role', [UserRole::Guru->value, UserRole::Murid->value]);
     }
 
+    /** @param Builder<User> $query */
     public function scopeSearch(Builder $query, string $term): void
     {
         $like = "%{$term}%";
@@ -80,16 +98,19 @@ class User extends Authenticatable
                 ->orWhere('nisn', 'like', $like)));
     }
 
+    /** @return HasOne<TeacherProfile, $this> */
     public function teacherProfile(): HasOne
     {
         return $this->hasOne(TeacherProfile::class);
     }
 
+    /** @return HasOne<StudentProfile, $this> */
     public function studentProfile(): HasOne
     {
         return $this->hasOne(StudentProfile::class);
     }
 
+    /** @return HasMany<TeacherAssignment, $this> */
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class, 'teacher_id');

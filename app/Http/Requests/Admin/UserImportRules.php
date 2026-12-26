@@ -6,6 +6,9 @@ use Illuminate\Validation\Rule;
 
 class UserImportRules
 {
+    /**
+     * @return array<string, list<mixed>>
+     */
     public static function rules(int $maxRows): array
     {
         $rules = [
@@ -61,6 +64,9 @@ class UserImportRules
         return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function attributes(): array
     {
         return collect([

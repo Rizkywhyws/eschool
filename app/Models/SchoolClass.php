@@ -14,36 +14,45 @@ class SchoolClass extends Model
 {
     public const LEVELS = ['X', 'XI', 'XII'];
 
+    /** @return BelongsTo<AcademicYear, $this> */
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function homeroomTeacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'homeroom_teacher_id');
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function activeStudents(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'class_members', 'school_class_id', 'student_id')
             ->wherePivot('active_marker', true);
     }
 
+    /**
+     * @param  list<int>  $studentIds
+     */
     public function enrollStudents(array $studentIds): void
     {
         $now = now();
 
-        DB::table('class_members')->insert(array_map(fn ($id) => [
-            'school_class_id' => $this->id,
-            'academic_year_id' => $this->academic_year_id,
-            'student_id' => $id,
-            'started_at' => $now->toDateString(),
-            'created_at' => $now,
-            'updated_at' => $now,
-        ], array_values($studentIds)));
+        DB::table('class_members')->insert(
+            array_map(fn (int $id): array => [
+                'school_class_id' => $this->id,
+                'academic_year_id' => $this->academic_year_id,
+                'student_id' => $id,
+                'started_at' => $now->toDateString(),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ], $studentIds),
+        );
     }
 
+    /** @return HasMany<TeacherAssignment, $this> */
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class, 'school_class_id');
