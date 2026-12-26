@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Users\CreateUserWithActivation;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserImportRules;
+use App\Models\SchoolClass;
+use App\Models\User;
 use App\Services\UserSpreadsheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 
 class UserImportController extends Controller
 {
@@ -23,6 +25,7 @@ class UserImportController extends Controller
 
     public function template(string $role): BinaryFileResponse
     {
+        Gate::authorize('create', User::class);
         abort_unless(in_array($role, ['guru', 'murid'], true), 404);
 
         $path = tempnam(sys_get_temp_dir(), 'tpl');
@@ -56,20 +59,31 @@ class UserImportController extends Controller
         CreateUserWithActivation $createUser,
     ): RedirectResponse {
         Gate::authorize('create', User::class);
-        [$rows, $errors] = $this->parse($request);
+        [$rows, $errors, $class] = $this->parse($request);
 
         if ($errors !== []) {
-            return back()->withErrors([
-                'file' => $errors[0],
-            ]);
+            return back()->withErrors(['file' => $errors[0]]);
         }
 
-        $cards = $createUser->handleMany(array_values($rows));
+        // Akun dan penempatan kelas berhasil bersama, atau batal bersama.
+        $cards = DB::transaction(function () use ($rows, $class, $createUser) {
+            $cards = $createUser->handleMany(array_values($rows));
+
+            $class?->enrollStudents(
+                User::whereIn('user_code', array_column($cards, 'user_code'))
+                    ->pluck('id')
+                    ->all(),
+            );
+
+            return $cards;
+        });
+
+        $target = $class ? " ke {$class->name}" : '';
 
         return to_route('admin.users.index')
             ->with(
                 'success',
-                count($cards).' akun berhasil diimpor. Unduh atau salin kode aktivasi.',
+                count($cards)." akun berhasil diimpor{$target}. Unduh atau salin kode aktivasi.",
             )
             ->with('activation_cards', $cards);
     }
@@ -77,17 +91,23 @@ class UserImportController extends Controller
     private function parse(Request $request): array
     {
         $validated = $request->validate([
-            'role' => [
-                'required',
-                Rule::in(['guru', 'murid']),
+            'role' => ['required', Rule::in(['guru', 'murid'])],
+            'school_class_id' => [
+                'nullable',
+                'integer',
+                'exists:school_classes,id',
+                Rule::prohibitedIf($request->input('role') === 'guru'),
             ],
-            'file' => [
-                'required',
-                'file',
-                'extensions:xlsx',
-                'max:2048',
-            ],
+            'file' => ['required', 'file', 'extensions:xlsx', 'max:2048'],
         ]);
+
+        $class = isset($validated['school_class_id'])
+            ? SchoolClass::findOrFail($validated['school_class_id'])
+            : null;
+
+        if ($class) {
+            Gate::authorize('manageMembers', $class);
+        }
 
         $role = $validated['role'];
 
@@ -106,9 +126,7 @@ class UserImportController extends Controller
             $rows[$index]['role'] = $role;
 
             if (is_string($row['email'] ?? null)) {
-                $rows[$index]['email'] = Str::lower(
-                    trim($row['email']),
-                );
+                $rows[$index]['email'] = Str::lower(trim($row['email']));
             }
         }
 
@@ -133,6 +151,6 @@ class UserImportController extends Controller
             $errors[] = $messages[0];
         }
 
-        return [$rows, $errors];
+        return [$rows, $errors, $class];
     }
 }

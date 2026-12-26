@@ -1,6 +1,7 @@
 import { Link, usePage } from "@inertiajs/react";
 import {
     BookOpen,
+    Calendar,
     ClipboardList,
     GraduationCap,
     LayoutDashboard,
@@ -52,6 +53,7 @@ const navGroups: { label?: string; items: AdminNavItem[] }[] = [
                 icon: ClipboardList,
                 href: "/admin/assignments",
             },
+            { title: "Jadwal Pelajaran", icon: Calendar, href: "/admin/schedules" },
         ],
     },
 ];

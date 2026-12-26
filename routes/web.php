@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\ActivationController;
+use App\Http\Controllers\Admin\TeacherAssignmentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,10 @@ Route::middleware(['auth', 'active'])->group(function () {
                     Route::post('/', 'store')->name('store');
                     Route::delete('{student}', 'destroy')->name('destroy');
                 });
+            Route::resource('courses', \App\Http\Controllers\Admin\CourseController::class)
+                ->only(['index', 'store', 'update', 'destroy']);
+            Route::resource('assignments', TeacherAssignmentController::class)
+                ->only(['index', 'store', 'update', 'destroy']);
             Route::get('users', [UserController::class, 'index'])
                 ->name('users.index');
             Route::post('users', [UserController::class, 'store'])
