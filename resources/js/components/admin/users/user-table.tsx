@@ -5,24 +5,23 @@ import {
     Pencil,
     Power,
     Trash2,
-    Users,
-} from "lucide-react";
-import { panel } from "@/components/admin/panel";
+} from 'lucide-react';
+import { panel } from '@/components/admin/panel';
 import {
     ROLE_LABELS,
     ROLE_TONES,
     getInitials,
     getStatusLabel,
     getStatusTone,
-} from "@/components/admin/users/user-utils";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import type { ManagedUser, PaginatedUsers } from "@/types/managed-user";
+} from '@/components/admin/users/user-utils';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import type { ManagedUser, PaginatedUsers } from '@/types/managed-user';
 
-export type UserAction = "detail" | "edit" | "status" | "delete";
+export type UserAction = 'detail' | 'edit' | 'status' | 'delete';
 
-const COLUMNS = ["Pengguna", "ID Pengguna", "Email", "Peran", "Status", "Aksi"];
-const PILL = "inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold";
+const COLUMNS = ['Pengguna', 'ID Pengguna', 'Email', 'Peran', 'Status', 'Aksi'];
+const PILL = 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold';
 
 type Props = {
     users: PaginatedUsers;
@@ -32,7 +31,7 @@ type Props = {
 
 export function UserTable({ users, onAction, onPageChange }: Props) {
     return (
-        <section className={cn(panel, "overflow-hidden")}>
+        <section className={cn(panel, 'overflow-hidden')}>
             <header className="flex items-center gap-3 p-5">
                 <div>
                     <h2 className="text-base font-bold tracking-tight">
@@ -69,7 +68,7 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
                                     <div className="flex items-center gap-3">
                                         <span
                                             className={cn(
-                                                "flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                                                'flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                                                 ROLE_TONES[user.role],
                                             )}
                                         >
@@ -110,16 +109,16 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
                                     <div className="flex justify-end gap-1">
                                         {(
                                             [
-                                                ["detail", "Lihat detail", Eye],
-                                                ["edit", "Ubah", Pencil],
+                                                ['detail', 'Lihat detail', Eye],
+                                                ['edit', 'Ubah', Pencil],
                                                 [
-                                                    "status",
+                                                    'status',
                                                     user.is_active
-                                                        ? "Nonaktifkan"
-                                                        : "Aktifkan",
+                                                        ? 'Nonaktifkan'
+                                                        : 'Aktifkan',
                                                     Power,
                                                 ],
-                                                ["delete", "Hapus", Trash2],
+                                                ['delete', 'Hapus', Trash2],
                                             ] as const
                                         ).map(([type, label, Icon]) => (
                                             <Button
@@ -129,9 +128,9 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
                                                 title={label}
                                                 aria-label={`${label} ${user.name}`}
                                                 className={cn(
-                                                    "rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-muted",
-                                                    type === "delete" &&
-                                                        "hover:bg-red-50 hover:text-red-600",
+                                                    'rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-muted',
+                                                    type === 'delete' &&
+                                                        'hover:bg-red-50 hover:text-red-600',
                                                 )}
                                                 onClick={() =>
                                                     onAction(type, user)
@@ -167,7 +166,7 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-3.5 text-xs text-muted-foreground">
                 <p className="tabular-nums">
-                    Menampilkan {users.from ?? 0}–{users.to ?? 0} dari{" "}
+                    Menampilkan {users.from ?? 0}–{users.to ?? 0} dari{' '}
                     {users.total} pengguna
                 </p>
                 <div className="flex items-center gap-2">

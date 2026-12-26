@@ -44,7 +44,8 @@ export function ImportUserDialog() {
 }
 
 function ImportForm({ onClose }: { onClose: () => void }) {
-    const { classOptions = [] } = usePage<{ classOptions?: ClassOption[] }>().props;
+    const { classOptions = [] } = usePage<{ classOptions?: ClassOption[] }>()
+        .props;
     const [preview, setPreview] = useState<Preview | null>(null);
     const form = useForm<{
         role: 'guru' | 'murid';
@@ -53,7 +54,9 @@ function ImportForm({ onClose }: { onClose: () => void }) {
     }>({ role: 'murid', school_class_id: '', file: null });
 
     const ready = preview !== null && preview.errors.length === 0;
-    const target = classOptions.find((c) => String(c.id) === form.data.school_class_id);
+    const target = classOptions.find(
+        (c) => String(c.id) === form.data.school_class_id,
+    );
 
     function submit() {
         if (ready) {
@@ -75,7 +78,8 @@ function ImportForm({ onClose }: { onClose: () => void }) {
 
         form.post('/admin/users/import/preview', {
             preserveScroll: true,
-            onSuccess: (page) => setPreview(page.props.importPreview as Preview),
+            onSuccess: (page) =>
+                setPreview(page.props.importPreview as Preview),
         });
     }
 
@@ -92,10 +96,16 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                     <Button
                         key={role}
                         type="button"
-                        variant={form.data.role === role ? 'default' : 'outline'}
+                        variant={
+                            form.data.role === role ? 'default' : 'outline'
+                        }
                         disabled={form.processing}
                         onClick={() => {
-                            form.setData({ ...form.data, role, school_class_id: '' });
+                            form.setData({
+                                ...form.data,
+                                role,
+                                school_class_id: '',
+                            });
                             setPreview(null);
                         }}
                     >
@@ -110,18 +120,29 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                     <Select
                         value={form.data.school_class_id || NO_CLASS}
                         onValueChange={(value) => {
-                            form.setData('school_class_id', value === NO_CLASS ? '' : value);
+                            form.setData(
+                                'school_class_id',
+                                value === NO_CLASS ? '' : value,
+                            );
                             setPreview(null);
                         }}
                         disabled={form.processing}
                     >
-                        <SelectTrigger aria-label="Kelas tujuan" className="w-full">
+                        <SelectTrigger
+                            aria-label="Kelas tujuan"
+                            className="w-full"
+                        >
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={NO_CLASS}>Tanpa kelas</SelectItem>
+                            <SelectItem value={NO_CLASS}>
+                                Tanpa kelas
+                            </SelectItem>
                             {classOptions.map((option) => (
-                                <SelectItem key={option.id} value={String(option.id)}>
+                                <SelectItem
+                                    key={option.id}
+                                    value={String(option.id)}
+                                >
                                     {option.label}
                                 </SelectItem>
                             ))}
@@ -186,11 +207,13 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                         </span>
                         <div>
                             <p className="text-sm font-semibold">
-                                {preview.rows.length} {form.data.role} siap diimpor
+                                {preview.rows.length} {form.data.role} siap
+                                diimpor
                             </p>
                             {form.data.role === 'murid' && (
                                 <p className="text-xs text-muted-foreground">
-                                    Kelas tujuan: {target?.label ?? 'tanpa kelas'}
+                                    Kelas tujuan:{' '}
+                                    {target?.label ?? 'tanpa kelas'}
                                 </p>
                             )}
                         </div>
@@ -206,12 +229,14 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                                     {(row.name ?? '?').charAt(0).toUpperCase()}
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-medium">{row.name}</p>
+                                    <p className="truncate text-sm font-medium">
+                                        {row.name}
+                                    </p>
                                     <p className="truncate text-xs text-muted-foreground">
                                         {row.email}
                                     </p>
                                 </div>
-                                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
+                                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                                     {index + 1}
                                 </span>
                             </li>
@@ -221,10 +246,17 @@ function ImportForm({ onClose }: { onClose: () => void }) {
             )}
 
             <DialogFooter>
-                <Button variant="outline" onClick={onClose} disabled={form.processing}>
+                <Button
+                    variant="outline"
+                    onClick={onClose}
+                    disabled={form.processing}
+                >
                     Batal
                 </Button>
-                <Button onClick={submit} disabled={!form.data.file || form.processing}>
+                <Button
+                    onClick={submit}
+                    disabled={!form.data.file || form.processing}
+                >
                     {form.processing
                         ? 'Memproses…'
                         : ready

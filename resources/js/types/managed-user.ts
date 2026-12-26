@@ -1,5 +1,11 @@
 export type UserRole = 'guru' | 'murid';
-export type IdentityKey = 'nip' | 'nis' | 'nisn' | 'phone' | 'address' | 'major';
+export type IdentityKey =
+    | 'nip'
+    | 'nis'
+    | 'nisn'
+    | 'phone'
+    | 'address'
+    | 'major';
 
 export type ManagedUser = {
     id: number;

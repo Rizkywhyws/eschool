@@ -24,7 +24,11 @@ type ActiveDialog =
     | { type: 'edit' | 'roster'; id: number }
     | null;
 
-const INITIAL_FILTERS: ClassFilterValues = { search: '', level: ALL, year: ALL };
+const INITIAL_FILTERS: ClassFilterValues = {
+    search: '',
+    level: ALL,
+    year: ALL,
+};
 
 function confirmDeleteClass({ name, destroy_url }: SchoolClass) {
     if (!destroy_url) {
@@ -59,7 +63,9 @@ export default function AdminClasses({
             ? classes.find((c) => c.id === dialog.id)
             : undefined;
 
-    const academicYears = [...new Set(classes.map((c) => c.academic_year))].sort().reverse();
+    const academicYears = [...new Set(classes.map((c) => c.academic_year))]
+        .sort()
+        .reverse();
     const keyword = filters.search.trim().toLowerCase();
     const filteredClasses = classes.filter(
         (c) =>
@@ -92,18 +98,24 @@ export default function AdminClasses({
                     </Button>
                 }
             >
-                <ClassFilters values={filters} academicYears={academicYears} onChange={setFilters} />
+                <ClassFilters
+                    values={filters}
+                    academicYears={academicYears}
+                    onChange={setFilters}
+                />
                 <ClassTable
                     classes={filteredClasses}
                     hasAnyClass={classes.length > 0}
                     onAction={handleAction}
                 />
                 <p className="text-xs text-muted-foreground">
-                    Menampilkan {filteredClasses.length} dari {classes.length} kelas
+                    Menampilkan {filteredClasses.length} dari {classes.length}{' '}
+                    kelas
                 </p>
             </AdminPage>
 
-            {(dialog?.type === 'create' || (dialog?.type === 'edit' && activeClass)) && (
+            {(dialog?.type === 'create' ||
+                (dialog?.type === 'edit' && activeClass)) && (
                 <ClassFormDialog
                     schoolClass={activeClass ?? null}
                     storeUrl={storeUrl}

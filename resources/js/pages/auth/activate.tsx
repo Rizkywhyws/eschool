@@ -1,48 +1,55 @@
-import { Head, useForm } from "@inertiajs/react";
-import { ArrowLeft, IdCard, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { showSuccess } from "@/lib/success";
+import { Head, useForm } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    IdCard,
+    KeyRound,
+    LockKeyhole,
+    ShieldCheck,
+} from 'lucide-react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { showSuccess } from '@/lib/success';
 
 const field =
-    "h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/10";
+    'h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/10';
 
 const fieldIcon =
-    "pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-400";
+    'pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-400';
 
-const labelClass = "text-xs font-semibold text-slate-700";
+const labelClass = 'text-xs font-semibold text-slate-700';
 
 export default function ActivateAccount() {
     const form = useForm({
-        user_code: "",
-        activation_code: "",
-        password: "",
-        password_confirmation: "",
+        user_code: '',
+        activation_code: '',
+        password: '',
+        password_confirmation: '',
     });
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        form.post("/activate", {
+        form.post('/activate', {
             onSuccess: () => {
                 form.reset();
                 showSuccess({
-                    title: "Akun Aktif!",
-                    description: "Silakan masuk dengan email dan password Anda.",
+                    title: 'Akun Aktif!',
+                    description:
+                        'Silakan masuk dengan email dan password Anda.',
                 });
             },
         });
     }
 
     const passwords = [
-        ["password", "Password baru", "Minimal 8 karakter"],
-        ["password_confirmation", "Ulangi password", "Ketik ulang password"],
+        ['password', 'Password baru', 'Minimal 8 karakter'],
+        ['password_confirmation', 'Ulangi password', 'Ketik ulang password'],
     ] as const;
 
     return (
@@ -62,8 +69,10 @@ export default function ActivateAccount() {
                                 value={form.data.user_code}
                                 onChange={(e) =>
                                     form.setData(
-                                        "user_code",
-                                        e.target.value.toUpperCase().replace(/\s/g, ""),
+                                        'user_code',
+                                        e.target.value
+                                            .toUpperCase()
+                                            .replace(/\s/g, ''),
                                     )
                                 }
                                 placeholder="STD1234567"
@@ -86,7 +95,10 @@ export default function ActivateAccount() {
                                 id="activation_code"
                                 value={form.data.activation_code}
                                 onChange={(e) =>
-                                    form.setData("activation_code", e.target.value.toUpperCase())
+                                    form.setData(
+                                        'activation_code',
+                                        e.target.value.toUpperCase(),
+                                    )
                                 }
                                 placeholder="A7K9-P2Q4"
                                 maxLength={12}
@@ -110,7 +122,9 @@ export default function ActivateAccount() {
                                 id={name}
                                 name={name}
                                 value={form.data[name]}
-                                onChange={(e) => form.setData(name, e.target.value)}
+                                onChange={(e) =>
+                                    form.setData(name, e.target.value)
+                                }
                                 placeholder={placeholder}
                                 autoComplete="new-password"
                                 required
@@ -132,7 +146,7 @@ export default function ActivateAccount() {
                     className="h-11 w-full rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-md shadow-blue-600/15 hover:bg-blue-700"
                 >
                     {form.processing && <Spinner />}
-                    {form.processing ? "Mengaktifkan..." : "Aktifkan Akun"}
+                    {form.processing ? 'Mengaktifkan...' : 'Aktifkan Akun'}
                 </Button>
 
                 <TextLink
@@ -148,6 +162,6 @@ export default function ActivateAccount() {
 }
 
 ActivateAccount.layout = {
-    title: "Aktivasi Akun",
-    description: "Masukkan data dari kartu aktivasi, lalu buat password Anda.",
+    title: 'Aktivasi Akun',
+    description: 'Masukkan data dari kartu aktivasi, lalu buat password Anda.',
 };

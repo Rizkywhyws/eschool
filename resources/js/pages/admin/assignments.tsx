@@ -1,14 +1,14 @@
-import { router, usePage } from "@inertiajs/react";
-import { ClipboardList, Plus, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { router, usePage } from '@inertiajs/react';
+import { ClipboardList, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
-import { AdminPage } from "@/components/admin/admin-page";
-import { AssignmentDetailDialog } from "@/components/admin/assignments/assignment-detail-dialog";
-import { AssignmentFilters } from "@/components/admin/assignments/assignment-filters";
-import { AssignmentFormDialog } from "@/components/admin/assignments/assignment-form-dialog";
-import { AssignmentTable } from "@/components/admin/assignments/assignment-table";
-import { Button } from "@/components/ui/button";
-import { confirmAction } from "@/lib/confirm";
+import { AdminPage } from '@/components/admin/admin-page';
+import { AssignmentDetailDialog } from '@/components/admin/assignments/assignment-detail-dialog';
+import { AssignmentFilters } from '@/components/admin/assignments/assignment-filters';
+import { AssignmentFormDialog } from '@/components/admin/assignments/assignment-form-dialog';
+import { AssignmentTable } from '@/components/admin/assignments/assignment-table';
+import { Button } from '@/components/ui/button';
+import { confirmAction } from '@/lib/confirm';
 
 import type {
     AcademicYearOption,
@@ -18,7 +18,7 @@ import type {
     SchoolClassOption,
     TeacherAssignment,
     TeacherOption,
-} from "@/types/teacher-assignment";
+} from '@/types/teacher-assignment';
 
 type PageProps = {
     assignments: PaginatedAssignments;
@@ -40,20 +40,20 @@ type PageProps = {
 };
 
 type ActiveDialog =
-    | { type: "create" }
-    | { type: "edit" | "detail"; assignment: TeacherAssignment }
+    | { type: 'create' }
+    | { type: 'edit' | 'detail'; assignment: TeacherAssignment }
     | null;
 
-const INDEX_URL = "/admin/assignments";
+const INDEX_URL = '/admin/assignments';
 
 function getFilterQuery(filters: AssignmentFilterValues) {
     return {
         search: filters.search || undefined,
         academic_year_id:
-            filters.academicYearId !== "all"
+            filters.academicYearId !== 'all'
                 ? filters.academicYearId
                 : undefined,
-        level: filters.level !== "all" ? filters.level : undefined,
+        level: filters.level !== 'all' ? filters.level : undefined,
     };
 }
 
@@ -70,11 +70,11 @@ export default function AdminAssignments() {
     } = usePage<PageProps>().props;
 
     const [filterValues, setFilterValues] = useState<AssignmentFilterValues>({
-        search: queryFilters?.search ?? "",
+        search: queryFilters?.search ?? '',
         academicYearId: queryFilters?.academic_year_id
             ? String(queryFilters.academic_year_id)
-            : "all",
-        level: queryFilters?.level ?? "all",
+            : 'all',
+        level: queryFilters?.level ?? 'all',
     });
 
     const [dialog, setDialog] = useState<ActiveDialog>(null);
@@ -120,24 +120,22 @@ export default function AdminAssignments() {
 
     function handleDelete(assignment: TeacherAssignment) {
         confirmAction({
-            title: "Hapus Penugasan Guru?",
+            title: 'Hapus Penugasan Guru?',
             description: `Penugasan ${assignment.teacher.name} untuk ${assignment.course.name} di kelas ${assignment.school_class.name} akan dihapus.`,
-            confirmText: "Ya, Hapus",
+            confirmText: 'Ya, Hapus',
             icon: Trash2,
             success: {
-                title: "Penugasan Dihapus!",
-                description: "Data penugasan Guru berhasil dihapus.",
-                tone: "danger",
+                title: 'Penugasan Dihapus!',
+                description: 'Data penugasan Guru berhasil dihapus.',
+                tone: 'danger',
             },
             onConfirm: (callbacks) =>
                 router.delete(`${INDEX_URL}/${assignment.id}`, callbacks),
         });
     }
 
-    const formDialogOpen = dialog?.type === "create" || dialog?.type === "edit";
-
     const selectedAssignment =
-        dialog?.type === "edit" || dialog?.type === "detail"
+        dialog?.type === 'edit' || dialog?.type === 'detail'
             ? dialog.assignment
             : null;
 
@@ -149,7 +147,7 @@ export default function AdminAssignments() {
                 eyebrow="Akademik"
                 icon={ClipboardList}
                 actions={
-                    <Button onClick={() => setDialog({ type: "create" })}>
+                    <Button onClick={() => setDialog({ type: 'create' })}>
                         <Plus />
                         Tambah Penugasan
                     </Button>
@@ -183,21 +181,21 @@ export default function AdminAssignments() {
                 <AssignmentTable
                     assignments={assignments}
                     onDetail={(assignment) =>
-                        setDialog({ type: "detail", assignment })
+                        setDialog({ type: 'detail', assignment })
                     }
                     onEdit={(assignment) =>
-                        setDialog({ type: "edit", assignment })
+                        setDialog({ type: 'edit', assignment })
                     }
                     onDelete={handleDelete}
                     onPageChange={handlePageChange}
                 />
             </AdminPage>
 
-            {(dialog?.type === "create" ||
-                (dialog?.type === "edit" && selectedAssignment)) && (
+            {(dialog?.type === 'create' ||
+                (dialog?.type === 'edit' && selectedAssignment)) && (
                 <AssignmentFormDialog
                     assignment={
-                        dialog.type === "edit" ? dialog.assignment : null
+                        dialog.type === 'edit' ? dialog.assignment : null
                     }
                     teachers={teachers}
                     courses={courses}
@@ -209,7 +207,7 @@ export default function AdminAssignments() {
 
             <AssignmentDetailDialog
                 assignment={
-                    dialog?.type === "detail" ? selectedAssignment : null
+                    dialog?.type === 'detail' ? selectedAssignment : null
                 }
                 onClose={() => setDialog(null)}
             />
@@ -219,10 +217,10 @@ export default function AdminAssignments() {
 
 AdminAssignments.layout = {
     breadcrumbs: [
-        { title: "Dashboard", href: "/admin/dashboard" },
+        { title: 'Dashboard', href: '/admin/dashboard' },
         {
-            title: "Penugasan Guru",
-            href: "/admin/assignments",
+            title: 'Penugasan Guru',
+            href: '/admin/assignments',
         },
     ],
 };

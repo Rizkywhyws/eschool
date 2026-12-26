@@ -1,11 +1,4 @@
-
-import {
-    ChevronLeft,
-    ChevronRight,
-    Eye,
-    Pencil,
-    Trash2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Pencil, Trash2 } from 'lucide-react';
 
 import { panel } from '@/components/admin/panel';
 import { Button } from '@/components/ui/button';
@@ -65,28 +58,16 @@ export function AssignmentTable({
                 <table className="w-full min-w-[850px] text-left text-sm">
                     <thead className="bg-slate-50/80 text-[11px] tracking-wider text-muted-foreground uppercase dark:bg-muted/40">
                         <tr>
-                            <th
-                                scope="col"
-                                className="px-5 py-3 font-semibold"
-                            >
+                            <th scope="col" className="px-5 py-3 font-semibold">
                                 Nama Guru
                             </th>
-                            <th
-                                scope="col"
-                                className="px-5 py-3 font-semibold"
-                            >
+                            <th scope="col" className="px-5 py-3 font-semibold">
                                 Mata Pelajaran
                             </th>
-                            <th
-                                scope="col"
-                                className="px-5 py-3 font-semibold"
-                            >
+                            <th scope="col" className="px-5 py-3 font-semibold">
                                 Kelas
                             </th>
-                            <th
-                                scope="col"
-                                className="px-5 py-3 font-semibold"
-                            >
+                            <th scope="col" className="px-5 py-3 font-semibold">
                                 Tahun Ajaran
                             </th>
                             <th
@@ -118,14 +99,18 @@ export function AssignmentTable({
                                     </span>
                                 </td>
 
-                                <td className="px-5 py-3.5 text-muted-foreground whitespace-nowrap">
+                                <td className="px-5 py-3.5 whitespace-nowrap text-muted-foreground">
                                     {assignment.academic_year.name}
                                 </td>
 
                                 <td className="px-5 py-2.5">
                                     <div className="flex justify-end gap-1">
                                         {actions.map(
-                                            ({ label, icon: Icon, onClick }) => (
+                                            ({
+                                                label,
+                                                icon: Icon,
+                                                onClick,
+                                            }) => (
                                                 <Button
                                                     key={label}
                                                     type="button"
@@ -173,9 +158,8 @@ export function AssignmentTable({
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-3.5 text-xs text-muted-foreground">
                 <p className="tabular-nums">
-                    Menampilkan {assignments.from ?? 0}–
-                    {assignments.to ?? 0} dari {assignments.total}{' '}
-                    penugasan
+                    Menampilkan {assignments.from ?? 0}–{assignments.to ?? 0}{' '}
+                    dari {assignments.total} penugasan
                 </p>
 
                 <div className="flex items-center gap-2">
@@ -187,17 +171,14 @@ export function AssignmentTable({
                         aria-label="Halaman sebelumnya"
                         disabled={assignments.current_page <= 1}
                         onClick={() =>
-                            onPageChange(
-                                assignments.current_page - 1,
-                            )
+                            onPageChange(assignments.current_page - 1)
                         }
                     >
                         <ChevronLeft />
                     </Button>
 
                     <span className="tabular-nums">
-                        {assignments.current_page} /{' '}
-                        {assignments.last_page}
+                        {assignments.current_page} / {assignments.last_page}
                     </span>
 
                     <Button
@@ -207,13 +188,10 @@ export function AssignmentTable({
                         className="rounded-lg"
                         aria-label="Halaman berikutnya"
                         disabled={
-                            assignments.current_page >=
-                            assignments.last_page
+                            assignments.current_page >= assignments.last_page
                         }
                         onClick={() =>
-                            onPageChange(
-                                assignments.current_page + 1,
-                            )
+                            onPageChange(assignments.current_page + 1)
                         }
                     >
                         <ChevronRight />

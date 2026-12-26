@@ -28,8 +28,8 @@ export function DeleteClassDialog({ schoolClass, onClose }: Props) {
                 <>
                     Kelas <strong>{schoolClass.name}</strong> (
                     {schoolClass.academic_year}) akan dihapus. Periksa kembali,
-                    karena data murid atau pembelajaran yang terkait dengan kelas
-                    ini dapat terdampak.
+                    karena data murid atau pembelajaran yang terkait dengan
+                    kelas ini dapat terdampak.
                 </>
             }
             onClose={onClose}

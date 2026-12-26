@@ -59,7 +59,7 @@ export function ClassDistribution({
                     </span>
 
                     <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                        <span className="text-[10px] font-semibold tracking-wider text-blue-700 uppercase">
                             Data Akademik
                         </span>
 
@@ -106,7 +106,7 @@ export function ClassDistribution({
                                 </div>
 
                                 <div className="text-right">
-                                    <p className="text-lg font-bold leading-tight text-slate-900 tabular-nums">
+                                    <p className="text-lg leading-tight font-bold text-slate-900 tabular-nums">
                                         {students.toLocaleString('id-ID')}
                                     </p>
 

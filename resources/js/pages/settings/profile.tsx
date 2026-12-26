@@ -60,7 +60,9 @@ export default function Profile() {
                                 disabled={processing}
                                 data-test="update-profile-button"
                             >
-                                {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
+                                {processing
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Perubahan'}
                             </Button>
                         </>
                     )}

@@ -28,7 +28,9 @@ export function CourseFormDialog({ course, onClose }: Props) {
             onSuccess: () => {
                 onClose();
                 showSuccess({
-                    title: course ? 'Perubahan Disimpan!' : 'Mapel Ditambahkan!',
+                    title: course
+                        ? 'Perubahan Disimpan!'
+                        : 'Mapel Ditambahkan!',
                     description: `${data.name} berhasil disimpan.`,
                 });
             },
@@ -77,7 +79,12 @@ export function CourseFormDialog({ course, onClose }: Props) {
                 </div>
 
                 <DialogFooter>
-                    <Button type="button" variant="outline" onClick={onClose} disabled={processing}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onClose}
+                        disabled={processing}
+                    >
                         Batal
                     </Button>
                     <Button type="submit" disabled={processing}>

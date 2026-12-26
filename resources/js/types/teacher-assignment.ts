@@ -1,4 +1,3 @@
-
 export type TeacherOption = {
     id: number;
     name: string;

@@ -1,4 +1,3 @@
-
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
@@ -34,9 +33,7 @@ type Props = {
 };
 
 function getAcademicYearLabel(year: AcademicYearOption) {
-    return year.semester
-        ? `${year.name} (${year.semester})`
-        : year.name;
+    return year.semester ? `${year.name} (${year.semester})` : year.name;
 }
 
 export function AssignmentFormDialog({
@@ -69,19 +66,13 @@ export function AssignmentFormDialog({
 
     return (
         <AdminDialog
-            title={
-                assignment
-                    ? 'Ubah penugasan Guru'
-                    : 'Tambah penugasan Guru'
-            }
+            title={assignment ? 'Ubah penugasan Guru' : 'Tambah penugasan Guru'}
             description="Tentukan Guru pengampu, mata pelajaran, kelas, dan tahun ajaran."
             onClose={onClose}
         >
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 <div className="grid gap-1.5">
-                    <Label htmlFor="assignment-teacher">
-                        Guru pengampu
-                    </Label>
+                    <Label htmlFor="assignment-teacher">Guru pengampu</Label>
 
                     <Select
                         value={form.data.teacher_id.toString()}
@@ -114,9 +105,7 @@ export function AssignmentFormDialog({
                 </div>
 
                 <div className="grid gap-1.5">
-                    <Label htmlFor="assignment-course">
-                        Mata pelajaran
-                    </Label>
+                    <Label htmlFor="assignment-course">Mata pelajaran</Label>
 
                     <Select
                         value={form.data.course_id.toString()}
@@ -149,9 +138,7 @@ export function AssignmentFormDialog({
                 </div>
 
                 <div className="grid gap-1.5">
-                    <Label htmlFor="assignment-class">
-                        Kelas
-                    </Label>
+                    <Label htmlFor="assignment-class">Kelas</Label>
 
                     <Select
                         value={form.data.class_id.toString()}
@@ -191,19 +178,14 @@ export function AssignmentFormDialog({
                     <Select
                         value={form.data.academic_year_id.toString()}
                         onValueChange={(value) =>
-                            form.setData(
-                                'academic_year_id',
-                                Number(value),
-                            )
+                            form.setData('academic_year_id', Number(value))
                         }
                         required
                     >
                         <SelectTrigger
                             id="assignment-academic-year"
                             className="w-full"
-                            aria-invalid={Boolean(
-                                form.errors.academic_year_id,
-                            )}
+                            aria-invalid={Boolean(form.errors.academic_year_id)}
                         >
                             <SelectValue placeholder="Pilih tahun ajaran" />
                         </SelectTrigger>

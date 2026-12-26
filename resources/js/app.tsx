@@ -1,32 +1,32 @@
-import { createInertiaApp } from "@inertiajs/react";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { initializeTheme } from "@/hooks/use-appearance";
-import AdminLayout from "@/layouts/admin/admin-layout";
-import AppLayout from "@/layouts/app-layout";
-import AuthLayout from "@/layouts/auth-layout";
-import LoginLayout from "@/layouts/auth/auth-login-layout";
-import SettingsLayout from "@/layouts/settings/layout";
-import SuccessDialog from "@/components/dialogs/success-dialog";
-import { GlobalConfirmDialog } from "@/components/dialogs/confirm-dialog";
+import { createInertiaApp } from '@inertiajs/react';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { initializeTheme } from '@/hooks/use-appearance';
+import AdminLayout from '@/layouts/admin/admin-layout';
+import AppLayout from '@/layouts/app-layout';
+import AuthLayout from '@/layouts/auth-layout';
+import LoginLayout from '@/layouts/auth/auth-login-layout';
+import SettingsLayout from '@/layouts/settings/layout';
+import SuccessDialog from '@/components/dialogs/success-dialog';
+import { GlobalConfirmDialog } from '@/components/dialogs/confirm-dialog';
 
-const appName = import.meta.env.VITE_APP_NAME || "Laravel";
+const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === "welcome":
+            case name === 'welcome':
                 return null;
-            case name.startsWith("admin/"):
+            case name.startsWith('admin/'):
                 return AdminLayout;
-            case name === "auth/login" ||
-                name === "auth/forgot-password" ||
-                name === "auth/activate":
+            case name === 'auth/login' ||
+                name === 'auth/forgot-password' ||
+                name === 'auth/activate':
                 return LoginLayout;
-            case name.startsWith("auth/"):
+            case name.startsWith('auth/'):
                 return AuthLayout;
-            case name.startsWith("settings/"):
+            case name.startsWith('settings/'):
                 return SettingsLayout;
             default:
                 return AppLayout;
@@ -44,7 +44,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: "#4B5563",
+        color: '#4B5563',
     },
 });
 

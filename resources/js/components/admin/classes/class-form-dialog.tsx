@@ -1,4 +1,3 @@
-
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
@@ -17,11 +16,7 @@ import {
 } from '@/components/ui/select';
 
 import { CLASS_LEVELS } from '@/types/school-class';
-import type {
-    ClassLevel,
-    SchoolClass,
-    Teacher,
-} from '@/types/school-class';
+import type { ClassLevel, SchoolClass, Teacher } from '@/types/school-class';
 
 const NO_TEACHER = 'none';
 
@@ -161,9 +156,7 @@ export function ClassFormDialog({
                             onValueChange={(value) =>
                                 form.setData(
                                     'homeroom_teacher_id',
-                                    value === NO_TEACHER
-                                        ? null
-                                        : Number(value),
+                                    value === NO_TEACHER ? null : Number(value),
                                 )
                             }
                         >
@@ -193,17 +186,12 @@ export function ClassFormDialog({
                             </SelectContent>
                         </Select>
 
-                        <InputError
-                            message={form.errors.homeroom_teacher_id}
-                        />
+                        <InputError message={form.errors.homeroom_teacher_id} />
                     </div>
                 )}
 
                 {!url && (
-                    <p
-                        role="status"
-                        className="text-sm text-muted-foreground"
-                    >
+                    <p role="status" className="text-sm text-muted-foreground">
                         Penyimpanan belum tersedia karena backend kelas belum
                         terhubung.
                     </p>
@@ -219,10 +207,7 @@ export function ClassFormDialog({
                         Batal
                     </Button>
 
-                    <Button
-                        type="submit"
-                        disabled={!url || form.processing}
-                    >
+                    <Button type="submit" disabled={!url || form.processing}>
                         {form.processing ? 'Menyimpan…' : 'Simpan'}
                     </Button>
                 </DialogFooter>

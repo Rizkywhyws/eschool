@@ -16,7 +16,6 @@ import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { StatCards } from '@/components/admin/dashboard/stat-cards';
 import { AttentionList } from '@/components/admin/dashboard/attention-list';
 
-
 const mockData = {
     stats: [
         {
@@ -122,7 +121,7 @@ export default function AdminDashboard() {
 
             <div className="-m-4 flex min-h-full flex-1 flex-col gap-5 bg-slate-50 p-4 text-slate-900 md:-m-6 md:gap-6 md:p-6">
                 <section className="relative overflow-hidden rounded-xl border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50/70 p-5 md:p-6">
-                    <div className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-blue-100/40 blur-3xl" />
+                    <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-blue-100/40 blur-3xl" />
 
                     <div className="relative">
                         <div className="mb-2.5 flex items-center gap-2">
@@ -130,7 +129,7 @@ export default function AdminDashboard() {
                                 <Activity className="size-4" />
                             </span>
 
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-700">
+                            <span className="text-[11px] font-semibold tracking-[0.12em] text-blue-700 uppercase">
                                 Administrator Overview
                             </span>
                         </div>

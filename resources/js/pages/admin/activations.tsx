@@ -20,8 +20,7 @@ const TONES: Record<string, string> = {
         'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-400',
     'Belum dipakai':
         'bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-400',
-    Kedaluwarsa:
-        'bg-red-500/10 text-red-700 ring-red-500/20 dark:text-red-400',
+    Kedaluwarsa: 'bg-red-500/10 text-red-700 ring-red-500/20 dark:text-red-400',
 };
 
 type Props = {
@@ -64,13 +63,27 @@ export default function AdminActivations({ codes }: Props) {
                 </Button>
             }
         >
-            <section className={cn(panel, 'overflow-hidden bg-card shadow-lg shadow-blue-900/5')}>
+            <section
+                className={cn(
+                    panel,
+                    'overflow-hidden bg-card shadow-lg shadow-blue-900/5',
+                )}
+            >
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-3xl text-left text-sm">
                         <thead className="border-b border-border bg-blue-50/60 text-xs text-muted-foreground dark:bg-muted/40">
                             <tr>
-                                {['Nama', 'ID Pengguna', 'Dibuat', 'Berlaku Sampai', 'Status'].map((h) => (
-                                    <th key={h} className="px-5 py-3.5 font-medium">
+                                {[
+                                    'Nama',
+                                    'ID Pengguna',
+                                    'Dibuat',
+                                    'Berlaku Sampai',
+                                    'Status',
+                                ].map((h) => (
+                                    <th
+                                        key={h}
+                                        className="px-5 py-3.5 font-medium"
+                                    >
                                         {h}
                                     </th>
                                 ))}
@@ -88,9 +101,13 @@ export default function AdminActivations({ codes }: Props) {
                                                 aria-hidden="true"
                                                 className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
                                             >
-                                                {code.name.charAt(0).toUpperCase()}
+                                                {code.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
                                             </span>
-                                            <span className="font-medium">{code.name}</span>
+                                            <span className="font-medium">
+                                                {code.name}
+                                            </span>
                                         </div>
                                     </td>
                                     <td className="px-5 py-3.5">
@@ -119,14 +136,20 @@ export default function AdminActivations({ codes }: Props) {
                             ))}
                             {codes.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="px-5 py-16 text-center">
+                                    <td
+                                        colSpan={5}
+                                        className="px-5 py-16 text-center"
+                                    >
                                         <div className="flex flex-col items-center gap-3 text-muted-foreground">
                                             <span className="flex size-12 items-center justify-center rounded-full bg-muted">
                                                 <Inbox className="size-6" />
                                             </span>
-                                            <p className="font-medium text-foreground">Belum ada riwayat.</p>
+                                            <p className="font-medium text-foreground">
+                                                Belum ada riwayat.
+                                            </p>
                                             <p className="text-xs">
-                                                Kartu aktivasi muncul di sini setelah akun dibuat.
+                                                Kartu aktivasi muncul di sini
+                                                setelah akun dibuat.
                                             </p>
                                         </div>
                                     </td>
@@ -143,12 +166,18 @@ export default function AdminActivations({ codes }: Props) {
                             value={String(codes.per_page)}
                             onValueChange={handlePerPageChange}
                         >
-                            <SelectTrigger aria-label="Jumlah data per halaman" className="w-20">
+                            <SelectTrigger
+                                aria-label="Jumlah data per halaman"
+                                className="w-20"
+                            >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 {PER_PAGE_OPTIONS.map((option) => (
-                                    <SelectItem key={option} value={String(option)}>
+                                    <SelectItem
+                                        key={option}
+                                        value={String(option)}
+                                    >
                                         {option}
                                     </SelectItem>
                                 ))}
@@ -171,13 +200,23 @@ export default function AdminActivations({ codes }: Props) {
                             );
 
                             return url ? (
-                                <Button key={label} variant="outline" size="sm" asChild>
+                                <Button
+                                    key={label}
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                >
                                     <Link href={url} preserveScroll>
                                         {content}
                                     </Link>
                                 </Button>
                             ) : (
-                                <Button key={label} variant="outline" size="sm" disabled>
+                                <Button
+                                    key={label}
+                                    variant="outline"
+                                    size="sm"
+                                    disabled
+                                >
                                     {content}
                                 </Button>
                             );

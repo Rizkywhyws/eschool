@@ -1,15 +1,14 @@
-
-import { Search } from "lucide-react";
-import { panel } from "@/components/admin/panel";
-import { Input } from "@/components/ui/input";
+import { Search } from 'lucide-react';
+import { panel } from '@/components/admin/panel';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 export type CourseFilterValues = {
     search: string;
@@ -22,16 +21,13 @@ type Props = {
 };
 
 const FIELD =
-    "h-10 w-full rounded-xl border-slate-200 bg-slate-50/60 data-[size=default]:h-10 dark:border-input dark:bg-transparent";
+    'h-10 w-full rounded-xl border-slate-200 bg-slate-50/60 data-[size=default]:h-10 dark:border-input dark:bg-transparent';
 
 export function CourseFilters({ values, onChange }: Props) {
     return (
         <section
             aria-label="Filter mata pelajaran"
-            className={cn(
-                panel,
-                "grid gap-3 p-4 md:grid-cols-[3fr_1fr]",
-            )}
+            className={cn(panel, 'grid gap-3 p-4 md:grid-cols-[3fr_1fr]')}
         >
             <div className="relative">
                 <Search
@@ -42,7 +38,7 @@ export function CourseFilters({ values, onChange }: Props) {
                     type="search"
                     aria-label="Cari mata pelajaran"
                     placeholder="Cari nama atau kode mata pelajaran..."
-                    className={cn(FIELD, "pl-9")}
+                    className={cn(FIELD, 'pl-9')}
                     value={values.search}
                     onChange={(event) =>
                         onChange({
@@ -55,9 +51,7 @@ export function CourseFilters({ values, onChange }: Props) {
 
             <Select
                 value={values.sort}
-                onValueChange={(sort) =>
-                    onChange({ ...values, sort })
-                }
+                onValueChange={(sort) => onChange({ ...values, sort })}
             >
                 <SelectTrigger
                     aria-label="Urutkan mata pelajaran berdasarkan"

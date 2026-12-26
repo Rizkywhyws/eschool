@@ -7,13 +7,7 @@ type Props = {
     onClose: () => void;
 };
 
-function DetailItem({
-    label,
-    value,
-}: {
-    label: string;
-    value: string;
-}) {
+function DetailItem({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex flex-col gap-1">
             <span className="text-xs font-medium text-muted-foreground">
@@ -26,10 +20,7 @@ function DetailItem({
     );
 }
 
-export function AssignmentDetailDialog({
-    assignment,
-    onClose,
-}: Props) {
+export function AssignmentDetailDialog({ assignment, onClose }: Props) {
     if (!assignment) return null;
 
     const academicYear = assignment.academic_year.semester
@@ -99,10 +90,7 @@ export function AssignmentDetailDialog({
                         value={assignment.school_class.level}
                     />
 
-                    <DetailItem
-                        label="Tahun Ajaran"
-                        value={academicYear}
-                    />
+                    <DetailItem label="Tahun Ajaran" value={academicYear} />
                 </div>
 
                 <footer className="flex justify-end border-t bg-muted/20 px-6 py-4">

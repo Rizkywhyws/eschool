@@ -1,4 +1,3 @@
-
 import { Search } from 'lucide-react';
 
 import { panel } from '@/components/admin/panel';
@@ -27,9 +26,7 @@ type Props = {
 };
 
 function getAcademicYearLabel(year: AcademicYearOption) {
-    return year.semester
-        ? `${year.name} (${year.semester})`
-        : year.name;
+    return year.semester ? `${year.name} (${year.semester})` : year.name;
 }
 
 export function AssignmentFilters({
@@ -41,10 +38,7 @@ export function AssignmentFilters({
     return (
         <section
             aria-label="Filter penugasan guru"
-            className={cn(
-                panel,
-                'grid gap-3 p-4 md:grid-cols-12',
-            )}
+            className={cn(panel, 'grid gap-3 p-4 md:grid-cols-12')}
         >
             <div className="relative md:col-span-6">
                 <Search
@@ -81,15 +75,10 @@ export function AssignmentFilters({
                     </SelectTrigger>
 
                     <SelectContent>
-                        <SelectItem value="all">
-                            Semua Tahun Ajaran
-                        </SelectItem>
+                        <SelectItem value="all">Semua Tahun Ajaran</SelectItem>
 
                         {academicYears.map((year) => (
-                            <SelectItem
-                                key={year.id}
-                                value={String(year.id)}
-                            >
+                            <SelectItem key={year.id} value={String(year.id)}>
                                 {getAcademicYearLabel(year)}
                             </SelectItem>
                         ))}
@@ -100,9 +89,7 @@ export function AssignmentFilters({
             <div className="md:col-span-3">
                 <Select
                     value={values.level}
-                    onValueChange={(level) =>
-                        onChange({ ...values, level })
-                    }
+                    onValueChange={(level) => onChange({ ...values, level })}
                 >
                     <SelectTrigger
                         aria-label="Filter tingkat kelas"
@@ -112,9 +99,7 @@ export function AssignmentFilters({
                     </SelectTrigger>
 
                     <SelectContent>
-                        <SelectItem value="all">
-                            Semua Kelas
-                        </SelectItem>
+                        <SelectItem value="all">Semua Kelas</SelectItem>
 
                         {levels.map((level) => (
                             <SelectItem key={level} value={level}>

@@ -1,15 +1,8 @@
-import {
-    BookOpen,
-    ChevronLeft,
-    ChevronRight,
-    Eye,
-    Pencil,
-    Trash2,
-} from "lucide-react";
-import { panel } from "@/components/admin/panel";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import type { Course, PaginatedCourse } from "@/types/course";
+import { ChevronLeft, ChevronRight, Eye, Pencil, Trash2 } from 'lucide-react';
+import { panel } from '@/components/admin/panel';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import type { Course, PaginatedCourse } from '@/types/course';
 
 type Props = {
     courses: PaginatedCourse;
@@ -27,13 +20,13 @@ export function CourseTable({
     onPageChange,
 }: Props) {
     const actions = [
-        ["Lihat detail", Eye, onDetail],
-        ["Ubah", Pencil, onEdit],
-        ["Hapus", Trash2, onDelete],
+        ['Lihat detail', Eye, onDetail],
+        ['Ubah', Pencil, onEdit],
+        ['Hapus', Trash2, onDelete],
     ] as const;
 
     return (
-        <section className={cn(panel, "overflow-hidden")}>
+        <section className={cn(panel, 'overflow-hidden')}>
             <header className="flex items-center gap-3 p-5">
                 <div>
                     <h2 className="text-base font-bold tracking-tight">
@@ -49,13 +42,19 @@ export function CourseTable({
                 <table className="w-full min-w-xl text-left text-sm">
                     <thead className="bg-slate-50/80 text-[11px] tracking-wider text-muted-foreground uppercase dark:bg-muted/40">
                         <tr>
-                            <th scope="col" className="w-44 px-5 py-3 font-semibold">
+                            <th
+                                scope="col"
+                                className="w-44 px-5 py-3 font-semibold"
+                            >
                                 Kode
                             </th>
                             <th scope="col" className="px-5 py-3 font-semibold">
                                 Mata Pelajaran
                             </th>
-                            <th scope="col" className="w-40 px-5 py-3 text-right font-semibold">
+                            <th
+                                scope="col"
+                                className="w-40 px-5 py-3 text-right font-semibold"
+                            >
                                 Aksi
                             </th>
                         </tr>
@@ -76,23 +75,27 @@ export function CourseTable({
                                 </td>
                                 <td className="px-5 py-2.5">
                                     <div className="flex justify-end gap-1">
-                                        {actions.map(([label, Icon, action]) => (
-                                            <Button
-                                                key={label}
-                                                variant="ghost"
-                                                size="icon"
-                                                title={label}
-                                                aria-label={`${label} ${course.name}`}
-                                                className={cn(
-                                                    "rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-muted",
-                                                    label === "Hapus" &&
-                                                        "hover:bg-red-50 hover:text-red-600",
-                                                )}
-                                                onClick={() => action(course)}
-                                            >
-                                                <Icon />
-                                            </Button>
-                                        ))}
+                                        {actions.map(
+                                            ([label, Icon, action]) => (
+                                                <Button
+                                                    key={label}
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    title={label}
+                                                    aria-label={`${label} ${course.name}`}
+                                                    className={cn(
+                                                        'rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-muted',
+                                                        label === 'Hapus' &&
+                                                            'hover:bg-red-50 hover:text-red-600',
+                                                    )}
+                                                    onClick={() =>
+                                                        action(course)
+                                                    }
+                                                >
+                                                    <Icon />
+                                                </Button>
+                                            ),
+                                        )}
                                     </div>
                                 </td>
                             </tr>
@@ -100,7 +103,10 @@ export function CourseTable({
 
                         {courses.data.length === 0 && (
                             <tr>
-                                <td colSpan={3} className="px-5 py-14 text-center">
+                                <td
+                                    colSpan={3}
+                                    className="px-5 py-14 text-center"
+                                >
                                     <p className="font-semibold">
                                         Mata pelajaran tidak ditemukan
                                     </p>
@@ -116,7 +122,7 @@ export function CourseTable({
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-3.5 text-xs text-muted-foreground">
                 <p className="tabular-nums">
-                    Menampilkan {courses.from ?? 0}–{courses.to ?? 0} dari{" "}
+                    Menampilkan {courses.from ?? 0}–{courses.to ?? 0} dari{' '}
                     {courses.total} mata pelajaran
                 </p>
                 <div className="flex items-center gap-2">
