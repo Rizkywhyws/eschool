@@ -1,4 +1,3 @@
-
 import { Search } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
@@ -57,10 +56,7 @@ export function ClassFilters({ values, academicYears, onChange }: Props) {
                 value={values.level}
                 onValueChange={(level) => onChange({ ...values, level })}
             >
-                <SelectTrigger
-                    aria-label="Filter kelas"
-                    className={FIELD}
-                >
+                <SelectTrigger aria-label="Filter kelas" className={FIELD}>
                     <SelectValue />
                 </SelectTrigger>
 
@@ -87,9 +83,7 @@ export function ClassFilters({ values, academicYears, onChange }: Props) {
                 </SelectTrigger>
 
                 <SelectContent>
-                    <SelectItem value={ALL}>
-                        Semua Tahun Ajaran
-                    </SelectItem>
+                    <SelectItem value={ALL}>Semua Tahun Ajaran</SelectItem>
 
                     {academicYears.map((year) => (
                         <SelectItem key={year} value={year}>

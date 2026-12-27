@@ -1,4 +1,3 @@
-
 type Props = {
     total: number;
     processed: number;

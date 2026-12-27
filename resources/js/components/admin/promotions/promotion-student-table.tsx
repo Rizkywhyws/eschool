@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -25,14 +24,8 @@ type Props = {
     search: string;
     disabled?: boolean;
     onSearchChange: (value: string) => void;
-    onActionChange: (
-        studentId: number,
-        action: PromotionAction | null,
-    ) => void;
-    onTargetClassChange: (
-        studentId: number,
-        value: string,
-    ) => void;
+    onActionChange: (studentId: number, action: PromotionAction | null) => void;
+    onTargetClassChange: (studentId: number, value: string) => void;
     onBulkChange: (
         studentIds: number[],
         action: PromotionAction,
@@ -48,9 +41,10 @@ const FIELD =
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
-const ACTION_OPTIONS = Object.entries(
-    PROMOTION_ACTION_LABELS,
-) as [PromotionAction, string][];
+const ACTION_OPTIONS = Object.entries(PROMOTION_ACTION_LABELS) as [
+    PromotionAction,
+    string,
+][];
 
 const STATUS_STYLES: Record<
     PromotionStudentView['status'],
@@ -79,22 +73,16 @@ const STATUS_STYLES: Record<
 };
 
 function requiresTargetClass(action: PromotionAction) {
-    return (
-        action === 'promote' ||
-        action === 'repeat' ||
-        action === 'transfer'
-    );
+    return action === 'promote' || action === 'repeat' || action === 'transfer';
 }
 
-function StatusLabel({
-    status,
-}: {
-    status: PromotionStudentView['status'];
-}) {
+function StatusLabel({ status }: { status: PromotionStudentView['status'] }) {
     const config = STATUS_STYLES[status];
 
     return (
-        <span className={`whitespace-nowrap text-xs font-medium ${config.className}`}>
+        <span
+            className={`text-xs font-medium whitespace-nowrap ${config.className}`}
+        >
             {config.label}
         </span>
     );
@@ -115,13 +103,9 @@ export function PromotionStudentTable({
     const [pageSize, setPageSize] = useState(25);
     const [page, setPage] = useState(1);
 
-    const [selectedIds, setSelectedIds] = useState<Set<number>>(
-        new Set(),
-    );
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
-    const [bulkAction, setBulkAction] = useState<
-        PromotionAction | ''
-    >('');
+    const [bulkAction, setBulkAction] = useState<PromotionAction | ''>('');
 
     const [bulkTargetClass, setBulkTargetClass] = useState('');
 
@@ -135,8 +119,7 @@ export function PromotionStudentTable({
                 student.nis.toLocaleLowerCase('id-ID').includes(keyword);
 
             const matchesStatus =
-                statusFilter === 'all' ||
-                student.status === statusFilter;
+                statusFilter === 'all' || student.status === statusFilter;
 
             const matchesAction =
                 actionFilter === 'all' ||
@@ -160,36 +143,26 @@ export function PromotionStudentTable({
     }, [filteredStudents, page, pageSize]);
 
     const selectablePageStudents = currentPageStudents.filter(
-        (student) =>
-            !disabled && student.status !== 'processed',
+        (student) => !disabled && student.status !== 'processed',
     );
 
     const selectedStudents = students.filter(
         (student) =>
-            selectedIds.has(student.id) &&
-            student.status !== 'processed',
+            selectedIds.has(student.id) && student.status !== 'processed',
     );
 
     const allPageSelected =
         selectablePageStudents.length > 0 &&
-        selectablePageStudents.every((student) =>
-            selectedIds.has(student.id),
-        );
+        selectablePageStudents.every((student) => selectedIds.has(student.id));
 
-    const somePageSelected =
-        selectablePageStudents.some((student) =>
-            selectedIds.has(student.id),
-        );
+    const somePageSelected = selectablePageStudents.some((student) =>
+        selectedIds.has(student.id),
+    );
 
     const firstItem =
-        filteredStudents.length === 0
-            ? 0
-            : (page - 1) * pageSize + 1;
+        filteredStudents.length === 0 ? 0 : (page - 1) * pageSize + 1;
 
-    const lastItem = Math.min(
-        page * pageSize,
-        filteredStudents.length,
-    );
+    const lastItem = Math.min(page * pageSize, filteredStudents.length);
 
     const needsBulkTarget =
         bulkAction !== '' && requiresTargetClass(bulkAction);
@@ -368,7 +341,8 @@ export function PromotionStudentTable({
                             </p>
 
                             <p className="text-xs text-slate-500">
-                                Tindakan akan diterapkan pada seluruh murid yang dipilih.
+                                Tindakan akan diterapkan pada seluruh murid yang
+                                dipilih.
                             </p>
                         </div>
 
@@ -381,7 +355,9 @@ export function PromotionStudentTable({
                                 }}
                                 disabled={disabled}
                             >
-                                <SelectTrigger className={`${FIELD} sm:w-[180px]`}>
+                                <SelectTrigger
+                                    className={`${FIELD} sm:w-[180px]`}
+                                >
                                     <SelectValue placeholder="Pilih tindakan" />
                                 </SelectTrigger>
 
@@ -404,7 +380,9 @@ export function PromotionStudentTable({
                                     }
                                     disabled={disabled}
                                 >
-                                    <SelectTrigger className={`${FIELD} sm:w-[180px]`}>
+                                    <SelectTrigger
+                                        className={`${FIELD} sm:w-[180px]`}
+                                    >
                                         <SelectValue placeholder="Pilih rombel tujuan" />
                                     </SelectTrigger>
 
@@ -500,7 +478,9 @@ export function PromotionStudentTable({
                                     <tr key={student.id}>
                                         <td className="px-5 py-3.5 align-middle">
                                             <Checkbox
-                                                checked={selectedIds.has(student.id)}
+                                                checked={selectedIds.has(
+                                                    student.id,
+                                                )}
                                                 onCheckedChange={(checked) =>
                                                     toggleStudent(
                                                         student.id,
@@ -525,7 +505,8 @@ export function PromotionStudentTable({
                                         <td className="px-4 py-3.5 align-middle">
                                             <Select
                                                 value={
-                                                    student.action ?? EMPTY_VALUE
+                                                    student.action ??
+                                                    EMPTY_VALUE
                                                 }
                                                 onValueChange={(value) =>
                                                     onActionChange(
@@ -537,12 +518,16 @@ export function PromotionStudentTable({
                                                 }
                                                 disabled={rowDisabled}
                                             >
-                                                <SelectTrigger className={FIELD}>
+                                                <SelectTrigger
+                                                    className={FIELD}
+                                                >
                                                     <SelectValue placeholder="Pilih tindakan" />
                                                 </SelectTrigger>
 
                                                 <SelectContent>
-                                                    <SelectItem value={EMPTY_VALUE}>
+                                                    <SelectItem
+                                                        value={EMPTY_VALUE}
+                                                    >
                                                         Pilih Tindakan
                                                     </SelectItem>
 
@@ -570,27 +555,36 @@ export function PromotionStudentTable({
                                                     onValueChange={(value) =>
                                                         onTargetClassChange(
                                                             student.id,
-                                                            value === EMPTY_VALUE
+                                                            value ===
+                                                                EMPTY_VALUE
                                                                 ? ''
                                                                 : value,
                                                         )
                                                     }
                                                     disabled={rowDisabled}
                                                 >
-                                                    <SelectTrigger className={FIELD}>
+                                                    <SelectTrigger
+                                                        className={FIELD}
+                                                    >
                                                         <SelectValue placeholder="Pilih rombel" />
                                                     </SelectTrigger>
 
                                                     <SelectContent>
-                                                        <SelectItem value={EMPTY_VALUE}>
+                                                        <SelectItem
+                                                            value={EMPTY_VALUE}
+                                                        >
                                                             Pilih Rombel
                                                         </SelectItem>
 
                                                         {targetClasses.map(
                                                             (className) => (
                                                                 <SelectItem
-                                                                    key={className}
-                                                                    value={className}
+                                                                    key={
+                                                                        className
+                                                                    }
+                                                                    value={
+                                                                        className
+                                                                    }
                                                                 >
                                                                     {className}
                                                                 </SelectItem>
@@ -600,7 +594,8 @@ export function PromotionStudentTable({
                                                 </Select>
                                             ) : (
                                                 <span className="text-xs text-slate-400">
-                                                    {student.action === 'graduate' ||
+                                                    {student.action ===
+                                                        'graduate' ||
                                                     student.action === 'exclude'
                                                         ? 'Tidak diperlukan'
                                                         : '—'}
@@ -609,7 +604,9 @@ export function PromotionStudentTable({
                                         </td>
 
                                         <td className="px-4 py-3.5 align-middle">
-                                            <StatusLabel status={student.status} />
+                                            <StatusLabel
+                                                status={student.status}
+                                            />
                                         </td>
                                     </tr>
                                 );
@@ -620,7 +617,8 @@ export function PromotionStudentTable({
                                     colSpan={5}
                                     className="px-5 py-12 text-center text-sm text-slate-500"
                                 >
-                                    Tidak ada murid yang sesuai dengan pencarian atau filter.
+                                    Tidak ada murid yang sesuai dengan pencarian
+                                    atau filter.
                                 </td>
                             </tr>
                         )}

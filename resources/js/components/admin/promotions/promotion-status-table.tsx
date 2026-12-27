@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 
 import { Input } from '@/components/ui/input';
@@ -95,14 +94,9 @@ export function PromotionStatusTable({ students }: Props) {
     }, [pageCount]);
 
     const firstItem =
-        filteredStudents.length === 0
-            ? 0
-            : (page - 1) * pageSize + 1;
+        filteredStudents.length === 0 ? 0 : (page - 1) * pageSize + 1;
 
-    const lastItem = Math.min(
-        page * pageSize,
-        filteredStudents.length,
-    );
+    const lastItem = Math.min(page * pageSize, filteredStudents.length);
 
     return (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -138,9 +132,7 @@ export function PromotionStatusTable({ students }: Props) {
                         </SelectTrigger>
 
                         <SelectContent>
-                            <SelectItem value="all">
-                                Semua Status
-                            </SelectItem>
+                            <SelectItem value="all">Semua Status</SelectItem>
                             <SelectItem value="pending">
                                 Belum Diproses
                             </SelectItem>
@@ -187,9 +179,7 @@ export function PromotionStatusTable({ students }: Props) {
                     <tbody className="divide-y divide-slate-100">
                         {currentPageStudents.length > 0 ? (
                             currentPageStudents.map((student) => {
-                                const status = getStatusDisplay(
-                                    student.status,
-                                );
+                                const status = getStatusDisplay(student.status);
 
                                 return (
                                     <tr key={student.id}>
@@ -217,7 +207,7 @@ export function PromotionStatusTable({ students }: Props) {
 
                                         <td className="px-4 py-3.5">
                                             <span
-                                                className={`whitespace-nowrap text-xs font-medium ${status.className}`}
+                                                className={`text-xs font-medium whitespace-nowrap ${status.className}`}
                                             >
                                                 {status.label}
                                             </span>
@@ -277,7 +267,7 @@ export function PromotionStatusTable({ students }: Props) {
                         Sebelumnya
                     </button>
 
-                    <span className="text-xs tabular-nums text-slate-500">
+                    <span className="text-xs text-slate-500 tabular-nums">
                         {page} / {pageCount}
                     </span>
 

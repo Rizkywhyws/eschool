@@ -1,4 +1,3 @@
-
 import { router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -21,9 +20,7 @@ import type {
 type Props = {
     schedules: PaginatedSchedules;
     assignments: AssignmentOption[];
-    filters: Partial<
-        Record<keyof ScheduleFilterValues, string | number>
-    >;
+    filters: Partial<Record<keyof ScheduleFilterValues, string | number>>;
 };
 
 const URL = '/admin/schedules';
@@ -81,8 +78,7 @@ export default function AdminSchedules({
                 description: 'Jadwal telah dihapus.',
                 tone: 'danger',
             },
-            onConfirm: (callbacks) =>
-                router.delete(`${URL}/${id}`, callbacks),
+            onConfirm: (callbacks) => router.delete(`${URL}/${id}`, callbacks),
         });
     }
 
@@ -90,7 +86,7 @@ export default function AdminSchedules({
         <>
             <AdminPage
                 title="Jadwal Pelajaran"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Atur jadwal tatap muka mingguan per kelas, jam pelajaran, guru pengampu, dan ruang belajar."
                 headerVariant="plain"
                 actions={

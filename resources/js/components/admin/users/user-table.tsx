@@ -1,4 +1,3 @@
-
 import {
     ChevronLeft,
     ChevronRight,
@@ -29,17 +28,9 @@ import type { ManagedUser, PaginatedUsers } from '@/types/managed-user';
 
 export type UserAction = 'detail' | 'edit' | 'status' | 'delete';
 
-const COLUMNS = [
-    'Pengguna',
-    'ID Pengguna',
-    'Email',
-    'Peran',
-    'Status',
-    'Aksi',
-];
+const COLUMNS = ['Pengguna', 'ID Pengguna', 'Email', 'Peran', 'Status', 'Aksi'];
 
-const STATUS_PILL =
-    'inline-flex rounded-md px-2 py-1 text-[11px] font-medium';
+const STATUS_PILL = 'inline-flex rounded-md px-2 py-1 text-[11px] font-medium';
 
 type Props = {
     users: PaginatedUsers;
@@ -51,10 +42,7 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
     const currentPage = users.current_page;
     const lastPage = Math.max(users.last_page, 1);
 
-    const pageStart = Math.max(
-        1,
-        Math.min(currentPage - 2, lastPage - 4),
-    );
+    const pageStart = Math.max(1, Math.min(currentPage - 2, lastPage - 4));
 
     const visiblePages = Array.from(
         { length: Math.min(lastPage, 5) },
@@ -305,9 +293,7 @@ export function UserTable({ users, onAction, onPageChange }: Props) {
                     ))}
 
                     {showTrailingEllipsis && (
-                        <span className="px-1 text-xs text-slate-400">
-                            …
-                        </span>
+                        <span className="px-1 text-xs text-slate-400">…</span>
                     )}
 
                     {lastVisiblePage < lastPage && (

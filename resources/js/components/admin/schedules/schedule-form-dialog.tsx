@@ -7,7 +7,13 @@ import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { showSuccess } from '@/lib/success';
 import { DAYS } from '@/types/schedule';
 import type { AssignmentOption, Schedule } from '@/types/schedule';
@@ -19,7 +25,9 @@ type Props = {
 };
 
 export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
-    const [classId, setClassId] = useState(String(schedule?.assignment.class_id ?? ''));
+    const [classId, setClassId] = useState(
+        String(schedule?.assignment.class_id ?? ''),
+    );
     const form = useForm({
         teaching_assignment_id: String(schedule?.assignment.id ?? ''),
         day: String(schedule?.day ?? 1),
@@ -28,20 +36,31 @@ export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
         room: schedule?.room ?? '',
     });
 
-    const classes = [...new Map(assignments.map((a) => [a.class_id, `${a.class_name} · ${a.academic_year}`]))];
+    const classes = [
+        ...new Map(
+            assignments.map((a) => [
+                a.class_id,
+                `${a.class_name} · ${a.academic_year}`,
+            ]),
+        ),
+    ];
     const subjects = assignments.filter((a) => String(a.class_id) === classId);
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const url = schedule ? `/admin/schedules/${schedule.id}` : '/admin/schedules';
+        const url = schedule
+            ? `/admin/schedules/${schedule.id}`
+            : '/admin/schedules';
 
         form.submit(schedule ? 'put' : 'post', url, {
             preserveScroll: true,
             onSuccess: () => {
                 onClose();
                 showSuccess({
-                    title: schedule ? 'Perubahan Disimpan!' : 'Jadwal Ditambahkan!',
+                    title: schedule
+                        ? 'Perubahan Disimpan!'
+                        : 'Jadwal Ditambahkan!',
                     description: 'Jadwal pelajaran berhasil disimpan.',
                 });
             },
@@ -71,7 +90,9 @@ export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
                         </SelectTrigger>
                         <SelectContent>
                             {classes.map(([id, label]) => (
-                                <SelectItem key={id} value={String(id)}>{label}</SelectItem>
+                                <SelectItem key={id} value={String(id)}>
+                                    {label}
+                                </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
@@ -81,7 +102,9 @@ export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
                     <Label htmlFor="assignment">Mata pelajaran dan guru</Label>
                     <Select
                         value={form.data.teaching_assignment_id}
-                        onValueChange={(value) => form.setData('teaching_assignment_id', value)}
+                        onValueChange={(value) =>
+                            form.setData('teaching_assignment_id', value)
+                        }
                         disabled={!classId}
                         required
                     >
@@ -101,13 +124,18 @@ export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
 
                 <div className="grid gap-1.5">
                     <Label htmlFor="day">Hari</Label>
-                    <Select value={form.data.day} onValueChange={(value) => form.setData('day', value)}>
+                    <Select
+                        value={form.data.day}
+                        onValueChange={(value) => form.setData('day', value)}
+                    >
                         <SelectTrigger id="day" className="w-full">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             {DAYS.map((day, i) => (
-                                <SelectItem key={day} value={String(i + 1)}>{day}</SelectItem>
+                                <SelectItem key={day} value={String(i + 1)}>
+                                    {day}
+                                </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
@@ -115,10 +143,23 @@ export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                    {([['start_time', 'Jam mulai'], ['end_time', 'Jam selesai']] as const).map(([key, label]) => (
+                    {(
+                        [
+                            ['start_time', 'Jam mulai'],
+                            ['end_time', 'Jam selesai'],
+                        ] as const
+                    ).map(([key, label]) => (
                         <div key={key} className="grid content-start gap-1.5">
                             <Label htmlFor={key}>{label}</Label>
-                            <Input id={key} type="time" required value={form.data[key]} onChange={(e) => form.setData(key, e.target.value)} />
+                            <Input
+                                id={key}
+                                type="time"
+                                required
+                                value={form.data[key]}
+                                onChange={(e) =>
+                                    form.setData(key, e.target.value)
+                                }
+                            />
                             <InputError message={form.errors[key]} />
                         </div>
                     ))}
@@ -126,12 +167,24 @@ export function ScheduleFormDialog({ schedule, assignments, onClose }: Props) {
 
                 <div className="grid gap-1.5">
                     <Label htmlFor="room">Ruang (opsional)</Label>
-                    <Input id="room" maxLength={50} value={form.data.room} onChange={(e) => form.setData('room', e.target.value)} />
+                    <Input
+                        id="room"
+                        maxLength={50}
+                        value={form.data.room}
+                        onChange={(e) => form.setData('room', e.target.value)}
+                    />
                     <InputError message={form.errors.room} />
                 </div>
 
                 <DialogFooter>
-                    <Button type="button" variant="outline" onClick={onClose} disabled={form.processing}>Batal</Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onClose}
+                        disabled={form.processing}
+                    >
+                        Batal
+                    </Button>
                     <Button type="submit" disabled={form.processing}>
                         {form.processing ? 'Menyimpan…' : 'Simpan'}
                     </Button>

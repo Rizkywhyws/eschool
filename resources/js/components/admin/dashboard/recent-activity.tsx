@@ -9,11 +9,7 @@ export type ActivityItem = {
     meta: string;
 };
 
-export function RecentActivity({
-    activities,
-}: {
-    activities: ActivityItem[];
-}) {
+export function RecentActivity({ activities }: { activities: ActivityItem[] }) {
     return (
         <section
             aria-labelledby="recent-activity-title"

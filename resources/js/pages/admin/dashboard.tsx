@@ -1,4 +1,3 @@
-
 import { Head, usePage } from '@inertiajs/react';
 import {
     BookOpen,

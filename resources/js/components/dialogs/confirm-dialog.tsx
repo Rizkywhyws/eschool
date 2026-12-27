@@ -1,4 +1,3 @@
-
 import { LoaderCircle, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';

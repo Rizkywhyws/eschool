@@ -1,4 +1,3 @@
-
 import { Pencil, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -11,11 +10,7 @@ type Props = {
     onDelete: (schedule: Schedule) => void;
 };
 
-export function ScheduleWeekView({
-    schedules,
-    onEdit,
-    onDelete,
-}: Props) {
+export function ScheduleWeekView({ schedules, onEdit, onDelete }: Props) {
     const days = DAYS.map((day, index) => ({
         day,
         schedules: schedules
@@ -41,13 +36,13 @@ export function ScheduleWeekView({
                         {daySchedules.map((schedule) => (
                             <article
                                 key={schedule.id}
-                                className="rounded-lg border border-slate-200 border-l-[3px] border-l-blue-400 bg-white px-3 py-3 transition-colors hover:bg-slate-50/60"
+                                className="rounded-lg border border-l-[3px] border-slate-200 border-l-blue-400 bg-white px-3 py-3 transition-colors hover:bg-slate-50/60"
                             >
                                 <p className="text-[11px] font-semibold text-blue-700 tabular-nums">
                                     {schedule.start_time} – {schedule.end_time}
                                 </p>
 
-                                <h4 className="mt-1.5 break-words text-sm font-semibold leading-5 text-slate-800">
+                                <h4 className="mt-1.5 text-sm leading-5 font-semibold break-words text-slate-800">
                                     {schedule.assignment.course_name}
                                 </h4>
 

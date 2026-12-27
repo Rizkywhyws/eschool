@@ -1,4 +1,3 @@
-
 import { router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -83,7 +82,7 @@ export default function AdminCourses({ courses, filters }: Props) {
         <>
             <AdminPage
                 title="Mata Pelajaran"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Kelola daftar mata pelajaran sekolah."
                 headerVariant="plain"
                 actions={
@@ -100,19 +99,14 @@ export default function AdminCourses({ courses, filters }: Props) {
                         </h2>
                     </header>
 
-                    <CourseFilters
-                        values={values}
-                        onChange={setValues}
-                    />
+                    <CourseFilters values={values} onChange={setValues} />
 
                     <CourseTable
                         courses={courses}
                         onDetail={(course) =>
                             setDialog({ type: 'detail', course })
                         }
-                        onEdit={(course) =>
-                            setDialog({ type: 'edit', course })
-                        }
+                        onEdit={(course) => setDialog({ type: 'edit', course })}
                         onDelete={confirmDelete}
                         onPageChange={goToPage}
                     />

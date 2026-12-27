@@ -73,10 +73,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 </Label>
 
                                 <div className="relative">
-                                    <Mail
-                                        className={fieldIcon}
-                                        aria-hidden
-                                    />
+                                    <Mail className={fieldIcon} aria-hidden />
 
                                     <Input
                                         id="email"

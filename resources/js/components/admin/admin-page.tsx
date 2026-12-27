@@ -1,4 +1,3 @@
-
 import { Head } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -25,7 +24,7 @@ export function AdminPage({
     titleWeight = 'semibold',
 }: Props) {
     return (
-        <div className="theme-biru font-sans -m-4 flex min-h-[calc(100svh-5rem)] min-w-0 flex-1 flex-col gap-4 bg-[#F8FAFC] p-4 text-foreground md:-m-6 md:gap-5 md:p-6">
+        <div className="theme-biru -m-4 flex min-h-[calc(100svh-5rem)] min-w-0 flex-1 flex-col gap-4 bg-[#F8FAFC] p-4 font-sans text-foreground md:-m-6 md:gap-5 md:p-6">
             <Head title={title} />
 
             <section

@@ -1,4 +1,3 @@
-
 export type PromotionAction =
     | 'promote'
     | 'repeat'
@@ -25,10 +24,7 @@ export type PromotionStudentView = PromotionStudent & {
     status: PromotionStatus;
 };
 
-export const PROMOTION_ACTION_LABELS: Record<
-    PromotionAction,
-    string
-> = {
+export const PROMOTION_ACTION_LABELS: Record<PromotionAction, string> = {
     promote: 'Naik Kelas',
     repeat: 'Tinggal Kelas',
     transfer: 'Pindah Kelas',

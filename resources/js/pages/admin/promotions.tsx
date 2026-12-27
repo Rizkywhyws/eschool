@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from 'react';
 import { AdminPage } from '@/components/admin/admin-page';
 
@@ -16,16 +15,9 @@ import type {
     PromotionStudentView,
 } from '@/types/promotion';
 
-const ACADEMIC_YEARS = [
-    '2024/2025',
-    '2025/2026',
-    '2026/2027',
-];
+const ACADEMIC_YEARS = ['2024/2025', '2025/2026', '2026/2027'];
 
-const SOURCE_CLASSES = [
-    'X RPL 1',
-    'X RPL 2',
-];
+const SOURCE_CLASSES = ['X RPL 1', 'X RPL 2'];
 
 const TARGET_CLASSES = [
     'X RPL 1',
@@ -135,11 +127,7 @@ const MOCK_ROSTERS: Record<string, PromotionStudent[]> = {
 };
 
 function requiresTargetClass(action: PromotionAction) {
-    return (
-        action === 'promote' ||
-        action === 'repeat' ||
-        action === 'transfer'
-    );
+    return action === 'promote' || action === 'repeat' || action === 'transfer';
 }
 
 function getStudentStatus(
@@ -158,10 +146,7 @@ function getStudentStatus(
         return 'unassigned';
     }
 
-    if (
-        requiresTargetClass(student.action) &&
-        !student.targetClass
-    ) {
+    if (requiresTargetClass(student.action) && !student.targetClass) {
         return 'incomplete';
     }
 
@@ -209,9 +194,9 @@ export default function AdminPromotions() {
         MOCK_ROSTERS['X RPL 1'].map((student) => ({ ...student })),
     );
 
-    const [processedStudentIds, setProcessedStudentIds] = useState<
-        Set<number>
-    >(new Set());
+    const [processedStudentIds, setProcessedStudentIds] = useState<Set<number>>(
+        new Set(),
+    );
 
     const [managementOpen, setManagementOpen] = useState(false);
 
@@ -219,10 +204,7 @@ export default function AdminPromotions() {
         () =>
             students.map((student) => ({
                 ...student,
-                status: getStudentStatus(
-                    student,
-                    processedStudentIds,
-                ),
+                status: getStudentStatus(student, processedStudentIds),
             })),
         [students, processedStudentIds],
     );
@@ -232,13 +214,10 @@ export default function AdminPromotions() {
         [studentsWithStatus],
     );
 
-    const unresolvedCount =
-        summary.unassigned + summary.incomplete;
+    const unresolvedCount = summary.unassigned + summary.incomplete;
 
     const canConfirm =
-        summary.ready > 0 &&
-        unresolvedCount === 0 &&
-        sourceYear !== targetYear;
+        summary.ready > 0 && unresolvedCount === 0 && sourceYear !== targetYear;
 
     function resetProcessedStatus() {
         setProcessedStudentIds(new Set());
@@ -247,9 +226,7 @@ export default function AdminPromotions() {
     function handleSourceClassChange(value: string) {
         setSourceClass(value);
 
-        setStudents(
-            MOCK_ROSTERS[value].map((student) => ({ ...student })),
-        );
+        setStudents(MOCK_ROSTERS[value].map((student) => ({ ...student })));
 
         resetProcessedStatus();
     }
@@ -258,9 +235,7 @@ export default function AdminPromotions() {
         setSourceYear(value);
 
         if (value === targetYear) {
-            const nextYear = ACADEMIC_YEARS.find(
-                (year) => year !== value,
-            );
+            const nextYear = ACADEMIC_YEARS.find((year) => year !== value);
 
             if (nextYear) {
                 setTargetYear(nextYear);
@@ -296,10 +271,7 @@ export default function AdminPromotions() {
         );
     }
 
-    function handleTargetClassChange(
-        studentId: number,
-        targetClass: string,
-    ) {
+    function handleTargetClassChange(studentId: number, targetClass: string) {
         if (processedStudentIds.has(studentId)) {
             return;
         }
@@ -326,18 +298,14 @@ export default function AdminPromotions() {
         }
 
         const selectedIds = new Set(
-            studentIds.filter(
-                (id) => !processedStudentIds.has(id),
-            ),
+            studentIds.filter((id) => !processedStudentIds.has(id)),
         );
 
         if (selectedIds.size === 0) {
             return;
         }
 
-        const target = requiresTargetClass(action)
-            ? targetClass
-            : '';
+        const target = requiresTargetClass(action) ? targetClass : '';
 
         setStudents((current) =>
             current.map((student) => {
@@ -380,13 +348,11 @@ export default function AdminPromotions() {
         <>
             <AdminPage
                 title="Kenaikan Kelas"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Kelola keputusan kenaikan kelas dan pemetaan murid ke rombongan belajar pada tahun ajaran berikutnya."
                 headerVariant="plain"
                 actions={
-                    <Button
-                        onClick={() => setManagementOpen(true)}
-                    >
+                    <Button onClick={() => setManagementOpen(true)}>
                         Kelola Kenaikan Kelas
                     </Button>
                 }
@@ -410,9 +376,7 @@ export default function AdminPromotions() {
                         excluded={summary.excluded}
                     />
 
-                    <PromotionStatusTable
-                        students={studentsWithStatus}
-                    />
+                    <PromotionStatusTable students={studentsWithStatus} />
                 </div>
             </AdminPage>
 

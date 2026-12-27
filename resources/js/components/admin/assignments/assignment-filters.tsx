@@ -75,9 +75,7 @@ export function AssignmentFilters({
                     </SelectTrigger>
 
                     <SelectContent>
-                        <SelectItem value="all">
-                            Semua Tahun Ajaran
-                        </SelectItem>
+                        <SelectItem value="all">Semua Tahun Ajaran</SelectItem>
 
                         {academicYears.map((year) => (
                             <SelectItem key={year.id} value={String(year.id)}>

@@ -1,4 +1,3 @@
-
 import { Info } from 'lucide-react';
 
 import {
@@ -35,9 +34,7 @@ export function PromotionPeriodForm({
     onTargetYearChange,
     onSourceClassChange,
 }: Props) {
-    const targetYears = academicYears.filter(
-        (year) => year !== sourceYear,
-    );
+    const targetYears = academicYears.filter((year) => year !== sourceYear);
 
     return (
         <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 md:p-6">
@@ -47,7 +44,8 @@ export function PromotionPeriodForm({
                 </h2>
 
                 <p className="text-xs text-slate-500">
-                    Tentukan periode asal dan tujuan serta rombel yang akan diproses.
+                    Tentukan periode asal dan tujuan serta rombel yang akan
+                    diproses.
                 </p>
             </div>
 
@@ -122,10 +120,7 @@ export function PromotionPeriodForm({
 
                         <SelectContent>
                             {sourceClasses.map((className) => (
-                                <SelectItem
-                                    key={className}
-                                    value={className}
-                                >
+                                <SelectItem key={className} value={className}>
                                     {className}
                                 </SelectItem>
                             ))}

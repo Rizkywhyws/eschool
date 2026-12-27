@@ -1,12 +1,7 @@
-
 import { Link } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, UserX } from 'lucide-react';
 
-export function AttentionList({
-    inactiveCount,
-}: {
-    inactiveCount: number;
-}) {
+export function AttentionList({ inactiveCount }: { inactiveCount: number }) {
     return (
         <section className="flex flex-col gap-3 border-y border-slate-200 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -27,7 +22,7 @@ export function AttentionList({
             ) : (
                 <Link
                     href="/admin/users?status=inactive"
-                    className="group inline-flex items-center gap-2 self-start rounded-md text-sm font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:self-auto"
+                    className="group inline-flex items-center gap-2 self-start rounded-md text-sm font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
                 >
                     <UserX className="size-4 text-amber-600" />
 

@@ -58,7 +58,9 @@ export function AssignmentFormDialog({
             onSuccess: () => {
                 onClose();
                 showSuccess({
-                    title: assignment ? 'Perubahan Disimpan!' : 'Penugasan Ditambahkan!',
+                    title: assignment
+                        ? 'Perubahan Disimpan!'
+                        : 'Penugasan Ditambahkan!',
                     description: 'Data penugasan guru berhasil disimpan.',
                 });
             },
@@ -74,7 +76,10 @@ export function AssignmentFormDialog({
         {
             key: 'course_id',
             label: 'Mata pelajaran',
-            options: courses.map((c) => ({ id: c.id, text: `${c.name} (${c.code})` })),
+            options: courses.map((c) => ({
+                id: c.id,
+                text: `${c.name} (${c.code})`,
+            })),
         },
         {
             key: 'academic_year_id',
@@ -85,7 +90,9 @@ export function AssignmentFormDialog({
             key: 'class_id',
             label: 'Kelas',
             options: classes
-                .filter((c) => c.academic_year_id === form.data.academic_year_id)
+                .filter(
+                    (c) => c.academic_year_id === form.data.academic_year_id,
+                )
                 .map((c) => ({ id: c.id, text: c.name })),
         },
     ] as const;
@@ -112,8 +119,13 @@ export function AssignmentFormDialog({
                         <Label htmlFor={key}>{label}</Label>
                         <Select
                             value={form.data[key].toString()}
-                            onValueChange={(value) => handleChange(key, Number(value))}
-                            disabled={key === 'class_id' && !form.data.academic_year_id}
+                            onValueChange={(value) =>
+                                handleChange(key, Number(value))
+                            }
+                            disabled={
+                                key === 'class_id' &&
+                                !form.data.academic_year_id
+                            }
                             required
                         >
                             <SelectTrigger
@@ -121,11 +133,16 @@ export function AssignmentFormDialog({
                                 className="w-full"
                                 aria-invalid={Boolean(form.errors[key])}
                             >
-                                <SelectValue placeholder={`Pilih ${label.toLowerCase()}`} />
+                                <SelectValue
+                                    placeholder={`Pilih ${label.toLowerCase()}`}
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 {options.map((option) => (
-                                    <SelectItem key={option.id} value={option.id.toString()}>
+                                    <SelectItem
+                                        key={option.id}
+                                        value={option.id.toString()}
+                                    >
                                         {option.text}
                                     </SelectItem>
                                 ))}
@@ -136,7 +153,12 @@ export function AssignmentFormDialog({
                 ))}
 
                 <DialogFooter className="border-t border-border pt-3">
-                    <Button type="button" variant="outline" onClick={onClose} disabled={form.processing}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onClose}
+                        disabled={form.processing}
+                    >
                         Batal
                     </Button>
                     <Button type="submit" disabled={form.processing}>
