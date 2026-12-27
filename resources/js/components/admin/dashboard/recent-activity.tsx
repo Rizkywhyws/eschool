@@ -1,5 +1,3 @@
-import { Activity } from 'lucide-react';
-
 import { panel } from '@/components/admin/dashboard/panel';
 
 export type ActivityItem = {
