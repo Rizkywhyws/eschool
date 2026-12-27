@@ -1,21 +1,22 @@
-import { router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { router } from "@inertiajs/react";
+import { Plus } from "lucide-react";
+import type { ComponentProps } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { AdminPage } from '@/components/admin/admin-page';
-import { ScheduleFilters } from '@/components/admin/schedules/schedule-filters';
-import { ScheduleFormDialog } from '@/components/admin/schedules/schedule-form-dialog';
-import { ScheduleTable } from '@/components/admin/schedules/schedule-table';
+import { AdminPage } from "@/components/admin/admin-page";
+import { ScheduleFilters } from "@/components/admin/schedules/schedule-filters";
+import { ScheduleFormDialog } from "@/components/admin/schedules/schedule-form-dialog";
+import { ScheduleTable } from "@/components/admin/schedules/schedule-table";
 
-import { Button } from '@/components/ui/button';
-import { confirmAction } from '@/lib/confirm';
+import { Button } from "@/components/ui/button";
+import { confirmAction } from "@/lib/confirm";
 
 import type {
     AssignmentOption,
     PaginatedSchedules,
     Schedule,
     ScheduleFilterValues,
-} from '@/types/schedule';
+} from "@/types/schedule";
 
 type Props = {
     schedules: PaginatedSchedules;
@@ -23,12 +24,13 @@ type Props = {
     filters: Partial<Record<keyof ScheduleFilterValues, string | number>>;
 };
 
-const URL = '/admin/schedules';
+const URL = "/admin/schedules";
+type ScheduleTableProps = ComponentProps<typeof ScheduleTable>;
 
 const toQuery = (values: ScheduleFilterValues) =>
     Object.fromEntries(
         Object.entries(values).filter(
-            ([, value]) => value !== '' && value !== 'all',
+            ([, value]) => value !== "" && value !== "all",
         ),
     );
 
@@ -38,16 +40,20 @@ export default function AdminSchedules({
     filters,
 }: Props) {
     const [values, setValues] = useState<ScheduleFilterValues>({
-        search: String(filters.search ?? ''),
-        class_id: String(filters.class_id ?? 'all'),
-        teacher_id: String(filters.teacher_id ?? 'all'),
-        course_id: String(filters.course_id ?? 'all'),
-        day: String(filters.day ?? 'all'),
+        search: String(filters.search ?? ""),
+        class_id: String(filters.class_id ?? "all"),
+        teacher_id: String(filters.teacher_id ?? "all"),
+        course_id: String(filters.course_id ?? "all"),
+        day: String(filters.day ?? "all"),
     });
 
     const [editing, setEditing] = useState<Schedule | null | undefined>(
         undefined,
     );
+    const [view, setView] = useState<ScheduleTableProps["view"]>(
+        "table" as ScheduleTableProps["view"],
+    );
+    const [perPage, setPerPage] = useState<ScheduleTableProps["perPage"]>(10);
 
     const firstRender = useRef(true);
 
@@ -70,13 +76,13 @@ export default function AdminSchedules({
 
     function confirmDelete({ id, assignment }: Schedule) {
         confirmAction({
-            title: 'Hapus Jadwal?',
+            title: "Hapus Jadwal?",
             description: `Jadwal ${assignment.course_name} di ${assignment.class_name} akan dihapus.`,
-            confirmText: 'Ya, Hapus',
+            confirmText: "Ya, Hapus",
             success: {
-                title: 'Jadwal Dihapus!',
-                description: 'Jadwal telah dihapus.',
-                tone: 'danger',
+                title: "Jadwal Dihapus!",
+                description: "Jadwal telah dihapus.",
+                tone: "danger",
             },
             onConfirm: (callbacks) => router.delete(`${URL}/${id}`, callbacks),
         });
@@ -98,6 +104,10 @@ export default function AdminSchedules({
             >
                 <ScheduleTable
                     schedules={schedules}
+                    view={view}
+                    perPage={perPage}
+                    onViewChange={setView}
+                    onPerPageChange={setPerPage}
                     filters={
                         <ScheduleFilters
                             values={values}
@@ -133,7 +143,7 @@ export default function AdminSchedules({
 
 AdminSchedules.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: '/admin/dashboard' },
-        { title: 'Jadwal Pelajaran', href: '/admin/schedules' },
+        { title: "Dashboard", href: "/admin/dashboard" },
+        { title: "Jadwal Pelajaran", href: "/admin/schedules" },
     ],
 };
