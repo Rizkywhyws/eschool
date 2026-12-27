@@ -1,3 +1,4 @@
+
 import { AdminDialog } from '@/components/admin/admin-dialog';
 import type { Course } from '@/types/course';
 
@@ -7,29 +8,32 @@ type Props = {
 };
 
 export function CourseDetailDialog({ course, onClose }: Props) {
-    const details = [
-        ['Nama', course.name],
-        ['Kode', course.code],
-    ];
-
     return (
         <AdminDialog
             title="Detail Mata Pelajaran"
-            description="Informasi mata pelajaran."
+            description="Informasi mata pelajaran yang terdaftar."
             onClose={onClose}
         >
-            <dl className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-muted/30 text-sm">
-                {details.map(([label, value]) => (
-                    <div
-                        key={label}
-                        className="flex items-center justify-between gap-4 px-4 py-3"
-                    >
-                        <dt className="text-xs text-muted-foreground">
-                            {label}
-                        </dt>
-                        <dd className="text-right font-semibold">{value}</dd>
-                    </div>
-                ))}
+            <dl className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+                    <dt className="shrink-0 text-xs font-medium text-slate-500">
+                        Nama Mata Pelajaran
+                    </dt>
+
+                    <dd className="min-w-0 break-words text-sm font-semibold tracking-tight text-slate-900 sm:text-right">
+                        {course.name}
+                    </dd>
+                </div>
+
+                <div className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+                    <dt className="shrink-0 text-xs font-medium text-slate-500">
+                        Kode Mata Pelajaran
+                    </dt>
+
+                    <dd className="min-w-0 break-words font-mono text-[13px] font-semibold tracking-wide text-blue-700 sm:text-right">
+                        {course.code}
+                    </dd>
+                </div>
             </dl>
         </AdminDialog>
     );

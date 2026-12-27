@@ -26,7 +26,10 @@ class FortifyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
+        $this->app->singleton(
+            LogoutResponseContract::class,
+            LogoutResponse::class,
+        );
 
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::query()
@@ -44,6 +47,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             return null;
         });
+
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
         $this->configureViews();
@@ -73,12 +77,20 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login', function (Request $request) {
-            $email = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
+            $email = Str::transliterate(
+                Str::lower((string) $request->input(Fortify::username()))
+            );
+
             $response = $this->throttleResponse(Fortify::username());
 
             return [
-                Limit::perMinute(5)->by('login:'.$email.'|'.$request->ip())->response($response),
-                Limit::perMinute(60)->by('login-ip:'.$request->ip())->response($response),
+                Limit::perMinute(5)
+                    ->by('login:'.$email.'|'.$request->ip())
+                    ->response($response),
+
+                Limit::perMinute(60)
+                    ->by('login-ip:'.$request->ip())
+                    ->response($response),
             ];
         });
 
@@ -87,8 +99,49 @@ class FortifyServiceProvider extends ServiceProvider
             $response = $this->throttleResponse('activation_code');
 
             return [
-                Limit::perMinute(5)->by('activation:'.$userCode.'|'.$request->ip())->response($response),
-                Limit::perMinute(60)->by('activation-ip:'.$request->ip())->response($response),
+                Limit::perMinute(5)
+                    ->by('activation:'.$userCode.'|'.$request->ip())
+                    ->response($response),
+
+                Limit::perMinute(60)
+                    ->by('activation-ip:'.$request->ip())
+                    ->response($response),
+            ];
+        });
+
+        RateLimiter::for('password-reset-link', function (Request $request) {
+            $email = Str::transliterate(
+                Str::lower((string) $request->input(Fortify::email()))
+            );
+
+            $response = $this->throttleResponse(Fortify::email());
+
+            return [
+                Limit::perMinute(5)
+                    ->by('password-reset-link:'.$email.'|'.$request->ip())
+                    ->response($response),
+
+                Limit::perMinute(60)
+                    ->by('password-reset-link-ip:'.$request->ip())
+                    ->response($response),
+            ];
+        });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            $email = Str::transliterate(
+                Str::lower((string) $request->input(Fortify::email()))
+            );
+
+            $response = $this->throttleResponse(Fortify::email());
+
+            return [
+                Limit::perMinute(10)
+                    ->by('password-reset:'.$email.'|'.$request->ip())
+                    ->response($response),
+
+                Limit::perMinute(60)
+                    ->by('password-reset-ip:'.$request->ip())
+                    ->response($response),
             ];
         });
     }
@@ -96,7 +149,9 @@ class FortifyServiceProvider extends ServiceProvider
     private function throttleResponse(string $field): \Closure
     {
         return function (Request $request, array $headers) use ($field) {
-            $message = __('auth.throttle', ['seconds' => $headers['Retry-After']]);
+            $message = __('auth.throttle', [
+                'seconds' => $headers['Retry-After'],
+            ]);
 
             return $request->header('X-Inertia')
                 ? back()->withErrors([$field => $message])

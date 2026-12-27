@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => to_route(Auth::check() ? 'dashboard' : 'login'))
+Route::get('/', fn() => to_route(Auth::check() ? 'dashboard' : 'login'))
     ->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -26,7 +26,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('dashboard', fn (Request $request) => to_route(
+    Route::get('dashboard', fn(Request $request) => to_route(
         $request->user()->role->dashboardRoute()
     ))->name('dashboard');
 
@@ -35,6 +35,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('admin.')
         ->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
+
             Route::controller(SchoolClassController::class)
                 ->prefix('classes')
                 ->name('classes.')
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                     Route::put('{schoolClass}', 'update')->name('update');
                     Route::delete('{schoolClass}', 'destroy')->name('destroy');
                 });
+
             Route::controller(ClassMemberController::class)
                 ->prefix('classes/{schoolClass}/members')
                 ->name('classes.members.')
@@ -51,10 +53,15 @@ Route::middleware(['auth', 'active'])->group(function () {
                     Route::post('/', 'store')->name('store');
                     Route::delete('{student}', 'destroy')->name('destroy');
                 });
+
             Route::resource('courses', CourseController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
             Route::resource('assignments', TeacherAssignmentController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
+            Route::resource('schedules', \App\Http\Controllers\Admin\ScheduleController::class)
+                ->only(['index', 'store', 'update', 'destroy']);
+            Route::inertia('promotions', 'admin/promotions')
+                ->name('promotions.index');
             Route::get('users', [UserController::class, 'index'])
                 ->name('users.index');
             Route::post('users', [UserController::class, 'store'])
@@ -65,9 +72,12 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->name('users.status');
             Route::delete('users/{user}', [UserController::class, 'destroy'])
                 ->name('users.destroy');
+
             Route::get('users/import/template/{role}', [UserImportController::class, 'template']);
-            Route::post('users/import/preview', [UserImportController::class, 'preview']);
-            Route::post('users/import', [UserImportController::class, 'store']);
+            Route::post('users/import/preview', [UserImportController::class, 'preview'])
+                ->middleware('throttle:user-import');
+            Route::post('users/import', [UserImportController::class, 'store'])
+                ->middleware('throttle:user-import');
             Route::get('activations', ActivationHistoryController::class);
         });
 
@@ -86,4 +96,4 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 });
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

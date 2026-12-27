@@ -1,5 +1,6 @@
+
 import { Link, router, usePage } from '@inertiajs/react';
-import { Plus, Power, Trash2, UserCheck, Users } from 'lucide-react';
+import { Plus, Power, Trash2, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 
 import { AdminPage } from '@/components/admin/admin-page';
@@ -16,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { useUserFilters } from '@/hooks/use-user-filters';
 import type { UserFilterValues } from '@/hooks/use-user-filters';
 import { confirmAction } from '@/lib/confirm';
+import { cn } from '@/lib/utils';
+import { panel } from '@/components/admin/panel';
 
 import type {
     ActivationCard,
@@ -109,9 +112,9 @@ export default function AdminUsers() {
         <>
             <AdminPage
                 title="Manajemen Pengguna"
+                titleWeight='bold'
                 description="Kelola akun Guru dan Murid yang memiliki akses ke platform SiSekolah."
-                eyebrow="Administrasi"
-                icon={Users}
+                headerVariant="plain"
                 actions={
                     <>
                         <Button variant="outline" asChild>
@@ -137,13 +140,25 @@ export default function AdminUsers() {
 
                 <UserStats stats={stats} />
 
-                <UserFilters values={values} onChange={setValues} />
+                <section className={cn(panel, 'overflow-hidden bg-white')}>
+                    <header className="px-5 py-4">
+                        <h2 className="text-base font-semibold tracking-tight text-slate-900">
+                            Daftar Pengguna
+                        </h2>
 
-                <UserTable
-                    users={users}
-                    onAction={handleAction}
-                    onPageChange={goToPage}
-                />
+                        <p className="mt-1 text-xs text-slate-500">
+                            Kelola informasi dan hak akses setiap akun.
+                        </p>
+                    </header>
+
+                    <UserFilters values={values} onChange={setValues} />
+
+                    <UserTable
+                        users={users}
+                        onAction={handleAction}
+                        onPageChange={goToPage}
+                    />
+                </section>
             </AdminPage>
 
             {(dialog?.type === 'create' || dialog?.type === 'edit') && (

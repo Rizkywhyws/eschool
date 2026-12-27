@@ -13,6 +13,7 @@ export type SchoolClassOption = {
     id: number;
     name: string;
     level: string;
+    academic_year_id: number;
 };
 
 export type AcademicYearOption = {

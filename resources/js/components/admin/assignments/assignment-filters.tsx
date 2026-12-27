@@ -1,6 +1,5 @@
 import { Search } from 'lucide-react';
 
-import { panel } from '@/components/admin/panel';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -9,14 +8,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 import type {
     AcademicYearOption,
     AssignmentFilterValues,
 } from '@/types/teacher-assignment';
 
 const FIELD =
-    'h-10 w-full rounded-xl border-slate-200 bg-slate-50/60 data-[size=default]:h-10 dark:border-input dark:bg-transparent';
+    'h-10 w-full rounded-lg border-slate-200 bg-white shadow-none transition-colors data-[size=default]:h-10 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/10';
 
 type Props = {
     values: AssignmentFilterValues;
@@ -36,20 +34,22 @@ export function AssignmentFilters({
     onChange,
 }: Props) {
     return (
-        <section
+        <div
+            role="group"
             aria-label="Filter penugasan guru"
-            className={cn(panel, 'grid gap-3 p-4 md:grid-cols-12')}
+            className="grid gap-3 border-y border-slate-200 bg-slate-50/40 px-5 py-4 md:grid-cols-12"
         >
             <div className="relative md:col-span-6">
                 <Search
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 />
+
                 <Input
                     type="search"
                     aria-label="Cari penugasan"
                     placeholder="Cari nama guru, mata pelajaran, atau kelas..."
-                    className={cn(FIELD, 'pl-9')}
+                    className={`${FIELD} pl-9`}
                     value={values.search}
                     onChange={(event) =>
                         onChange({
@@ -75,7 +75,9 @@ export function AssignmentFilters({
                     </SelectTrigger>
 
                     <SelectContent>
-                        <SelectItem value="all">Semua Tahun Ajaran</SelectItem>
+                        <SelectItem value="all">
+                            Semua Tahun Ajaran
+                        </SelectItem>
 
                         {academicYears.map((year) => (
                             <SelectItem key={year.id} value={String(year.id)}>
@@ -109,6 +111,6 @@ export function AssignmentFilters({
                     </SelectContent>
                 </Select>
             </div>
-        </section>
+        </div>
     );
 }

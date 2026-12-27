@@ -1,7 +1,9 @@
+
 import { LoaderCircle, Trash2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+
 import {
     AlertDialog,
     AlertDialogAction,
@@ -19,19 +21,11 @@ import { cn } from '@/lib/utils';
 
 const TONES = {
     danger: {
-        badge: 'Perlu konfirmasi',
-        bar: 'from-red-400 via-rose-500 to-orange-400',
-        halo: 'bg-red-50 ring-red-50/70',
-        circle: 'bg-red-500 shadow-red-500/25',
-        label: 'bg-red-50 text-red-700',
+        circle: 'bg-red-500',
         button: 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-600',
     },
     success: {
-        badge: 'Perlu konfirmasi',
-        bar: 'from-emerald-400 via-teal-500 to-blue-500',
-        halo: 'bg-emerald-50 ring-emerald-50/70',
-        circle: 'bg-emerald-500 shadow-emerald-500/25',
-        label: 'bg-emerald-50 text-emerald-700',
+        circle: 'bg-emerald-500',
         button: 'bg-emerald-600 hover:bg-emerald-700 focus-visible:ring-emerald-600',
     },
 };
@@ -68,35 +62,17 @@ export default function ConfirmDialog({
             open={open}
             onOpenChange={(value) => !isLoading && onOpenChange(value)}
         >
-            <AlertDialogContent className="gap-0 overflow-hidden rounded-3xl border-slate-200 bg-white p-0 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.18)] sm:max-w-100">
-                <div className={cn('h-1.5 bg-linear-to-r', style.bar)} />
-
+            <AlertDialogContent className="gap-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.14)] ring-1 ring-slate-950/[0.02] sm:max-w-100">
                 <div className="px-8 pt-8 pb-7">
                     <AlertDialogHeader className="items-center gap-2 text-center sm:text-center">
                         <div
                             className={cn(
-                                'mb-4 grid size-20 place-items-center rounded-full ring-8 motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50',
-                                style.halo,
+                                'mb-4 grid size-16 place-items-center rounded-full text-white motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50',
+                                style.circle,
                             )}
                         >
-                            <div
-                                className={cn(
-                                    'grid size-14 place-items-center rounded-full text-white shadow-lg',
-                                    style.circle,
-                                )}
-                            >
-                                <Icon className="size-7" />
-                            </div>
+                            <Icon className="size-7" />
                         </div>
-
-                        <span
-                            className={cn(
-                                'rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.16em] uppercase',
-                                style.label,
-                            )}
-                        >
-                            {style.badge}
-                        </span>
 
                         <AlertDialogTitle className="text-[23px] font-bold tracking-tight">
                             {title}

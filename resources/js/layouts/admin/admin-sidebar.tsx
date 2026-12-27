@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ArrowUpCircle,
     BookOpen,
     Calendar,
     ClipboardList,
@@ -36,22 +37,40 @@ const navGroups: { label?: string; items: AdminNavItem[] }[] = [
                 icon: LayoutDashboard,
                 href: '/admin/dashboard',
             },
+        ],
+    },
+    {
+        label: 'Manajemen',
+        items: [
             {
                 title: 'Manajemen Pengguna',
                 icon: Users,
                 href: '/admin/users',
+            },
+            {
+                title: 'Manajemen Kelas',
+                icon: School,
+                href: '/admin/classes',
+            },
+            {
+                title: 'Mata Pelajaran',
+                icon: BookOpen,
+                href: '/admin/courses',
+            },
+            {
+                title: 'Penugasan Guru',
+                icon: ClipboardList,
+                href: '/admin/assignments',
             },
         ],
     },
     {
         label: 'Akademik',
         items: [
-            { title: 'Manajemen Kelas', icon: School, href: '/admin/classes' },
-            { title: 'Mata Pelajaran', icon: BookOpen, href: '/admin/courses' },
             {
-                title: 'Penugasan Guru',
-                icon: ClipboardList,
-                href: '/admin/assignments',
+                title: 'Kenaikan Kelas',
+                icon: ArrowUpCircle,
+                href: '/admin/promotions',
             },
             {
                 title: 'Jadwal Pelajaran',
@@ -68,20 +87,14 @@ const itemClass =
 export function AdminSidebar() {
     const { url } = usePage();
     const { setOpenMobile } = useSidebar();
-
     const currentPath = url.split('?')[0];
     const currentParams = new URLSearchParams(url.split('?')[1] ?? '');
-
     const isActive = (href: string) => {
         const [path, query = ''] = href.split('?');
-
         const matchesPath =
             currentPath === path || currentPath.startsWith(`${path}/`);
-
         if (!matchesPath) return false;
-
         const expectedRole = new URLSearchParams(query).get('role');
-
         if (expectedRole) {
             return currentParams.get('role') === expectedRole;
         }
@@ -93,8 +106,7 @@ export function AdminSidebar() {
         <Sidebar
             collapsible="icon"
             variant="inset"
-            className="**:data-[sidebar=sidebar]:overflow-hidden **:data-[sidebar=sidebar]:rounded-xl **:data-[sidebar=sidebar]:border **:data-[sidebar=sidebar]:border-sidebar-border"
-        >
+            className="**:data-[sidebar=sidebar]:overflow-hidden **:data-[sidebar=sidebar]:rounded-xl **:data-[sidebar=sidebar]:border **:data-[sidebar=sidebar]:border-sidebar-border">
             <SidebarHeader className="border-b border-slate-100 px-3 py-4 group-data-[collapsible=icon]:px-0">
                 <SidebarMenu>
                     <SidebarMenuItem className="flex justify-center">
@@ -110,7 +122,7 @@ export function AdminSidebar() {
 
                                 <span className="grid leading-tight group-data-[collapsible=icon]:hidden">
                                     <span className="text-sm font-bold tracking-tight text-slate-900">
-                                        SiSekolah
+                                        E-School
                                     </span>
                                     <span className="text-[11px] text-slate-500">
                                         Administrasi
@@ -151,8 +163,7 @@ export function AdminSidebar() {
                                                         tooltip={{
                                                             children: title,
                                                         }}
-                                                        className={itemClass}
-                                                    >
+                                                        className={itemClass}>
                                                         <Link
                                                             href={href}
                                                             prefetch
@@ -165,8 +176,7 @@ export function AdminSidebar() {
                                                                 setOpenMobile(
                                                                     false,
                                                                 )
-                                                            }
-                                                        >
+                                                            }>
                                                             <Icon />
                                                             <span>{title}</span>
                                                         </Link>
@@ -175,8 +185,7 @@ export function AdminSidebar() {
                                                     <>
                                                         <SidebarMenuButton
                                                             disabled
-                                                            className="h-10 rounded-lg px-3 text-[13px] text-slate-500"
-                                                        >
+                                                            className="h-10 rounded-lg px-3 text-[13px] text-slate-500">
                                                             <Icon />
                                                             <span>{title}</span>
                                                         </SidebarMenuButton>

@@ -1,5 +1,17 @@
-import { BookOpen, ClipboardCheck, School, UsersRound } from 'lucide-react';
+
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    LabelList,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
+
 import { panel } from '@/components/admin/dashboard/panel';
+import { cn } from '@/lib/utils';
 
 export type Grade = {
     name: string;
@@ -14,6 +26,12 @@ type Props = {
     materialCount: number;
 };
 
+const numberFormatter = new Intl.NumberFormat('id-ID', {
+    maximumFractionDigits: 1,
+});
+
+const chartFont = 'Poppins, sans-serif';
+
 export function ClassDistribution({
     academicYear,
     grades,
@@ -24,143 +42,262 @@ export function ClassDistribution({
         (sum, grade) => sum + grade.students,
         0,
     );
-    const totalGroups = grades.reduce((sum, grade) => sum + grade.groups, 0);
-    const average = (
-        totalGroups > 0 ? totalStudents / totalGroups : 0
-    ).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+
+    const totalGroups = grades.reduce(
+        (sum, grade) => sum + grade.groups,
+        0,
+    );
+
+    const average =
+        totalGroups > 0
+            ? numberFormatter.format(totalStudents / totalGroups)
+            : '0';
+
+    const maxStudents = Math.max(0, ...grades.map((grade) => grade.students));
+
+    const chartMax = Math.max(
+        10,
+        Math.ceil((maxStudents * 1.15) / 10) * 10,
+    );
+
+    const chartHeight = Math.max(190, grades.length * 64 + 32);
 
     const summary = [
         {
-            label: 'Rata-rata murid / kelas',
+            label: 'Rata-rata murid per kelas',
             value: average,
             suffix: 'Murid',
-            icon: UsersRound,
         },
         {
             label: 'Penugasan guru',
-            value: String(assignmentCoverage),
+            value: numberFormatter.format(assignmentCoverage),
             suffix: '% Terisi',
-            icon: ClipboardCheck,
         },
         {
             label: 'Materi terunggah',
-            value: String(materialCount),
+            value: numberFormatter.format(materialCount),
             suffix: 'Dokumen',
-            icon: BookOpen,
         },
     ];
 
     return (
-        <section className={`${panel} flex flex-col gap-5 p-5 xl:col-span-7`}>
-            <header className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
-                        <School className="size-5" />
-                    </span>
+        <section
+            aria-labelledby="class-distribution-title"
+            className={cn(
+                panel,
+                'flex min-w-0 flex-col gap-5 p-5',
+                'xl:col-span-7',
+            )}
+        >
+            <header className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2
+                        id="class-distribution-title"
+                        className="text-base font-semibold tracking-tight text-slate-900"
+                    >
+                        Distribusi Kelas
+                    </h2>
 
-                    <div>
-                        <span className="text-[10px] font-semibold tracking-wider text-blue-700 uppercase">
-                            Data Akademik
-                        </span>
-
-                        <h2 className="text-base font-bold tracking-tight text-slate-900">
-                            Distribusi Kelas
-                        </h2>
-
-                        <p className="text-xs text-slate-500">
-                            Sebaran murid berdasarkan tingkat kelas.
-                        </p>
-                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                        Sebaran murid berdasarkan tingkat kelas.
+                    </p>
                 </div>
 
-                <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-blue-700">
-                    TA {academicYear}
+                <span className="rounded-md border border-violet-100 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 tabular-nums">
+                    {academicYear}
                 </span>
             </header>
 
-            <div className="flex flex-col gap-3">
-                {grades.map(({ name, groups, students }) => {
-                    const percentage =
-                        totalStudents > 0
-                            ? (students / totalStudents) * 100
-                            : 0;
+            {grades.length > 0 ? (
+                <div className="border-y border-slate-100 py-3">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-slate-600">
+                            Jumlah murid per tingkat
+                        </p>
 
-                    return (
-                        <div
-                            key={name}
-                            className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 transition-colors hover:border-blue-200 hover:bg-blue-50/40"
-                        >
-                            <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-white text-sm font-bold text-blue-700">
-                                    {name.replace('Kelas ', '')}
-                                </span>
+                        <p className="text-xs text-slate-500 tabular-nums">
+                            {numberFormatter.format(totalStudents)} murid
+                            <span className="mx-1.5 text-slate-300">·</span>
+                            {numberFormatter.format(totalGroups)} rombel
+                        </p>
+                    </div>
 
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-semibold text-slate-800">
-                                        {name}
-                                    </p>
+                    <div
+                        className="w-full"
+                        style={{
+                            height: chartHeight,
+                            fontFamily: chartFont,
+                        }}
+                        role="img"
+                        aria-label="Grafik jumlah murid berdasarkan tingkat kelas"
+                    >
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                                data={grades}
+                                layout="vertical"
+                                margin={{
+                                    top: 8,
+                                    right: 32,
+                                    bottom: 0,
+                                    left: 0,
+                                }}
+                                barCategoryGap="38%"
+                            >
+                                <CartesianGrid
+                                    horizontal={false}
+                                    vertical
+                                    stroke="#E9EEF5"
+                                    strokeDasharray="3 5"
+                                />
 
-                                    <p className="text-xs text-slate-500">
-                                        {groups} rombongan belajar
-                                    </p>
-                                </div>
+                                <XAxis
+                                    type="number"
+                                    domain={[0, chartMax]}
+                                    tickCount={5}
+                                    allowDecimals={false}
+                                    tick={{
+                                        fill: '#94A3B8',
+                                        fontSize: 11,
+                                        fontFamily: chartFont,
+                                        fontWeight: 400,
+                                    }}
+                                    tickFormatter={(value) =>
+                                        numberFormatter.format(Number(value))
+                                    }
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tickMargin={10}
+                                />
 
-                                <div className="text-right">
-                                    <p className="text-lg leading-tight font-bold text-slate-900 tabular-nums">
-                                        {students.toLocaleString('id-ID')}
-                                    </p>
+                                <YAxis
+                                    type="category"
+                                    dataKey="name"
+                                    width={105}
+                                    interval={0}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tickMargin={8}
+                                    tick={({ x, y, payload }) => {
+                                        const grade = grades.find(
+                                            (item) =>
+                                                item.name === payload.value,
+                                        );
 
-                                    <p className="text-[11px] text-slate-500">
-                                        Murid
-                                    </p>
-                                </div>
-                            </div>
+                                        return (
+                                            <g fontFamily={chartFont}>
+                                                <text
+                                                    x={Number(x) - 8}
+                                                    y={Number(y) - 3}
+                                                    textAnchor="end"
+                                                    fill="#334155"
+                                                    fontSize={11}
+                                                    fontWeight={600}
+                                                >
+                                                    {payload.value}
+                                                </text>
 
-                            <div className="mt-3 flex items-center gap-3">
-                                <div
-                                    role="progressbar"
-                                    aria-label={`Proporsi murid ${name}`}
-                                    aria-valuenow={Math.round(percentage)}
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                    className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200/70"
+                                                <text
+                                                    x={Number(x) - 8}
+                                                    y={Number(y) + 12}
+                                                    textAnchor="end"
+                                                    fill="#94A3B8"
+                                                    fontSize={11}
+                                                    fontWeight={400}
+                                                >
+                                                    {grade
+                                                        ? `${grade.groups} rombel`
+                                                        : ''}
+                                                </text>
+                                            </g>
+                                        );
+                                    }}
+                                />
+
+                                <Tooltip
+                                    cursor={{ fill: '#F8FAFC' }}
+                                    contentStyle={{
+                                        border: '1px solid #E2E8F0',
+                                        borderRadius: '10px',
+                                        boxShadow:
+                                            '0 4px 16px rgba(15, 23, 42, 0.06)',
+                                        padding: '10px 12px',
+                                        fontFamily: chartFont,
+                                    }}
+                                    labelStyle={{
+                                        color: '#0F172A',
+                                        fontSize: 12,
+                                        fontWeight: 600,
+                                        marginBottom: 4,
+                                        fontFamily: chartFont,
+                                    }}
+                                    itemStyle={{
+                                        color: '#475569',
+                                        fontSize: 12,
+                                        fontWeight: 400,
+                                        fontFamily: chartFont,
+                                    }}
+                                    formatter={(value) => [
+                                        `${numberFormatter.format(Number(value ?? 0))} murid`,
+                                        'Jumlah murid',
+                                    ]}
+                                />
+
+                                <Bar
+                                    dataKey="students"
+                                    fill="#2F5FB3"
+                                    background={{
+                                        fill: '#F1F5F9',
+                                        radius: 6,
+                                    }}
+                                    radius={[6, 6, 6, 6]}
+                                    barSize={22}
+                                    isAnimationActive
+                                    animationDuration={500}
                                 >
-                                    <div
-                                        className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600"
-                                        style={{ width: `${percentage}%` }}
+                                    <LabelList
+                                        dataKey="students"
+                                        position="right"
+                                        formatter={(value) =>
+                                            numberFormatter.format(
+                                                Number(value ?? 0),
+                                            )
+                                        }
+                                        style={{
+                                            fill: '#334155',
+                                            fontSize: 11,
+                                            fontWeight: 500,
+                                            fontFamily: chartFont,
+                                        }}
                                     />
-                                </div>
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            ) : (
+                <div className="flex flex-1 items-center justify-center border-y border-slate-100 py-10">
+                    <p className="text-sm text-slate-500">
+                        Belum ada data distribusi kelas.
+                    </p>
+                </div>
+            )}
 
-                                <span className="w-12 text-right text-[11px] font-semibold text-blue-700 tabular-nums">
-                                    {percentage.toLocaleString('id-ID', {
-                                        maximumFractionDigits: 1,
-                                    })}
-                                    %
-                                </span>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {summary.map(({ label, value, suffix, icon: Icon }) => (
+            <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {summary.map(({ label, value, suffix }) => (
                     <div
                         key={label}
-                        className="rounded-xl border border-slate-100 p-3.5"
+                        className="py-3 first:pt-0 last:pb-0 sm:px-3 sm:py-1 sm:first:pl-0 sm:last:pr-0"
                     >
-                        <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            <Icon className="size-4" />
-                        </span>
-
-                        <p className="mt-3 text-xl font-bold text-slate-900 tabular-nums">
+                        <p className="text-lg leading-tight font-semibold text-slate-900 tabular-nums">
                             {value}{' '}
-                            <span className="text-[11px] font-medium text-slate-500">
+                            <span className="text-xs font-medium text-slate-500">
                                 {suffix}
                             </span>
                         </p>
 
-                        <p className="text-[11px] text-slate-500">{label}</p>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                            {label}
+                        </p>
                     </div>
                 ))}
             </div>

@@ -1,5 +1,6 @@
-import { X } from 'lucide-react';
 
+import { AdminDialog } from '@/components/admin/admin-dialog';
+import { cn } from '@/lib/utils';
 import type { TeacherAssignment } from '@/types/teacher-assignment';
 
 type Props = {
@@ -7,102 +8,82 @@ type Props = {
     onClose: () => void;
 };
 
-function DetailItem({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-muted-foreground">
-                {label}
-            </span>
-            <span className="text-sm font-medium text-foreground">
-                {value || '-'}
-            </span>
-        </div>
-    );
-}
+type DetailItem = {
+    label: string;
+    value: string;
+    type?: 'code' | 'academic-year';
+};
 
 export function AssignmentDetailDialog({ assignment, onClose }: Props) {
-    if (!assignment) return null;
+    if (!assignment) {
+        return null;
+    }
 
     const academicYear = assignment.academic_year.semester
         ? `${assignment.academic_year.name} (${assignment.academic_year.semester})`
         : assignment.academic_year.name;
 
+    const details: DetailItem[] = [
+        {
+            label: 'Nama Guru',
+            value: assignment.teacher.name,
+        },
+        {
+            label: 'Mata Pelajaran',
+            value: assignment.course.name,
+        },
+        {
+            label: 'Kode Mata Pelajaran',
+            value: assignment.course.code,
+            type: 'code',
+        },
+        {
+            label: 'Kelas',
+            value: assignment.school_class.name,
+        },
+        {
+            label: 'Jenjang Kelas',
+            value: assignment.school_class.level,
+        },
+        {
+            label: 'Tahun Ajaran',
+            value: academicYear,
+            type: 'academic-year',
+        },
+    ];
+
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
-            role="presentation"
-            onMouseDown={(event) => {
-                if (event.target === event.currentTarget) onClose();
-            }}
+        <AdminDialog
+            title="Detail Penugasan"
+            description="Informasi penugasan guru pada kelas dan mata pelajaran."
+            onClose={onClose}
+            className="max-w-md"
         >
-            <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="assignment-detail-title"
-                className="w-full max-w-md overflow-hidden rounded-xl border bg-card shadow-xl"
-            >
-                <header className="flex items-center justify-between border-b px-6 py-4">
-                    <div>
-                        <h2
-                            id="assignment-detail-title"
-                            className="text-lg font-semibold"
+            <dl className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                {details.map((detail) => (
+                    <div
+                        key={detail.label}
+                        className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+                    >
+                        <dt className="shrink-0 text-xs font-medium text-slate-500">
+                            {detail.label}
+                        </dt>
+
+                        <dd
+                            className={cn(
+                                'min-w-0 break-words text-left text-sm sm:text-right',
+                                detail.type === 'code'
+                                    ? 'font-mono text-[13px] font-semibold tracking-wide text-blue-700'
+                                    : detail.type === 'academic-year'
+                                      ? 'font-sans text-sm font-semibold tracking-tight text-violet-700 tabular-nums'
+                                      : 'font-medium text-slate-900',
+                            )}
                         >
-                            Detail Penugasan
-                        </h2>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Informasi penugasan Guru.
-                        </p>
+                            {detail.value}
+                        </dd>
                     </div>
-
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Tutup dialog"
-                        className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    >
-                        <X className="size-5" />
-                    </button>
-                </header>
-
-                <div className="grid gap-5 px-6 py-5">
-                    <DetailItem
-                        label="Nama Guru"
-                        value={assignment.teacher.name}
-                    />
-
-                    <DetailItem
-                        label="Mata Pelajaran"
-                        value={assignment.course.name}
-                    />
-
-                    <DetailItem
-                        label="Kode Mata Pelajaran"
-                        value={assignment.course.code}
-                    />
-
-                    <DetailItem
-                        label="Kelas"
-                        value={assignment.school_class.name}
-                    />
-
-                    <DetailItem
-                        label="Tingkat"
-                        value={assignment.school_class.level}
-                    />
-
-                    <DetailItem label="Tahun Ajaran" value={academicYear} />
-                </div>
-
-                <footer className="flex justify-end border-t bg-muted/20 px-6 py-4">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
-                    >
-                        Tutup
-                    </button>
-                </footer>
-            </section>
-        </div>
+                ))}
+            </dl>
+        </AdminDialog>
     );
 }
