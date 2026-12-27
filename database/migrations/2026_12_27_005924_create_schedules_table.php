@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('teacher_assignment_id')->constrained('teacher_assignments')->restrictOnDelete();
-            $table->unsignedTinyInteger('day'); 
+            $table->unsignedTinyInteger('day');
             $table->time('start_time');
             $table->time('end_time');
             $table->string('room', 50)->nullable();

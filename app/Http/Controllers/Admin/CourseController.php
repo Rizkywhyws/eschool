@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CourseRequest;
 use App\Models\Course;
+use App\Models\TeacherAssignment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -36,8 +37,8 @@ class CourseController extends Controller
         return Inertia::render('admin/courses', [
             'courses' => Course::query()
                 ->select(['id', 'code', 'name'])
-                ->when($search !== '', fn($query) => $query->where(
-                    fn($query) => $query
+                ->when($search !== '', fn ($query) => $query->where(
+                    fn ($query) => $query
                         ->where('name', 'like', "%{$search}%")
                         ->orWhere('code', 'like', "%{$search}%"),
                 ))
@@ -65,7 +66,7 @@ class CourseController extends Controller
     public function destroy(Course $course): RedirectResponse
     {
         Gate::authorize('delete', $course);
-        if (\App\Models\TeacherAssignment::where('course_id', $course->id)->exists()) {
+        if (TeacherAssignment::where('course_id', $course->id)->exists()) {
             return back()->withErrors(['course' => 'Mata pelajaran sudah dipakai dalam penugasan.']);
         }
         $course->delete();

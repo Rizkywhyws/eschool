@@ -67,7 +67,7 @@ class ScheduleController extends Controller
 
     public function store(ScheduleRequest $request): RedirectResponse
     {
-        $this->save(new Schedule(), $request->validated());
+        $this->save(new Schedule, $request->validated());
 
         return back();
     }
