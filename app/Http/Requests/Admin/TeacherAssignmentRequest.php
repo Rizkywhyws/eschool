@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\TeacherAssignment;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class TeacherAssignmentRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<\Illuminate\Contracts\Validation\ValidationRule|string>|string>
+     * @return array<string, array<ValidationRule|string>|string>
      */
     public function rules(): array
     {
