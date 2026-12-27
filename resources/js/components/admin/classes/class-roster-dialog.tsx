@@ -1,4 +1,3 @@
-
 import { router, useForm } from '@inertiajs/react';
 import { UserMinus } from 'lucide-react';
 import { useState } from 'react';
@@ -86,8 +85,7 @@ export function ClassRosterDialog({ schoolClass, options, onClose }: Props) {
                 description: `${name} tidak lagi berada di kelas ini.`,
                 tone: 'danger',
             },
-            onConfirm: (callbacks) =>
-                router.delete(remove_url, callbacks),
+            onConfirm: (callbacks) => router.delete(remove_url, callbacks),
         });
     }
 

@@ -67,14 +67,14 @@ class ScheduleController extends Controller
 
     public function store(ScheduleRequest $request): RedirectResponse
     {
-        $this->save(new Schedule(), $request->validated());
+        $this->save(new Schedule, $request->attributesForSave());
 
         return back();
     }
 
     public function update(ScheduleRequest $request, Schedule $schedule): RedirectResponse
     {
-        $this->save($schedule, $request->validated());
+        $this->save($schedule, $request->attributesForSave());
 
         return back();
     }

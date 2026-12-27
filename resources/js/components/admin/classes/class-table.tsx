@@ -1,4 +1,3 @@
-
 import { Ellipsis, Pencil, Trash2, Users } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -90,7 +89,10 @@ export function ClassTable({ classes, hasAnyClass, onAction }: Props) {
                                     <td className="px-5 py-4 text-sm">
                                         {schoolClass.homeroom_teacher ? (
                                             <span className="text-slate-600">
-                                                {schoolClass.homeroom_teacher.name}
+                                                {
+                                                    schoolClass.homeroom_teacher
+                                                        .name
+                                                }
                                             </span>
                                         ) : (
                                             <span className="text-slate-400">

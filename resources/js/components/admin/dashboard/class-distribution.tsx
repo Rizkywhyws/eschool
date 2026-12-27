@@ -1,4 +1,3 @@
-
 import {
     Bar,
     BarChart,
@@ -43,10 +42,7 @@ export function ClassDistribution({
         0,
     );
 
-    const totalGroups = grades.reduce(
-        (sum, grade) => sum + grade.groups,
-        0,
-    );
+    const totalGroups = grades.reduce((sum, grade) => sum + grade.groups, 0);
 
     const average =
         totalGroups > 0
@@ -55,10 +51,7 @@ export function ClassDistribution({
 
     const maxStudents = Math.max(0, ...grades.map((grade) => grade.students));
 
-    const chartMax = Math.max(
-        10,
-        Math.ceil((maxStudents * 1.15) / 10) * 10,
-    );
+    const chartMax = Math.max(10, Math.ceil((maxStudents * 1.15) / 10) * 10);
 
     const chartHeight = Math.max(190, grades.length * 64 + 32);
 

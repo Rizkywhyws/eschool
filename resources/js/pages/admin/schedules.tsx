@@ -1,6 +1,6 @@
-
 import { router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { AdminPage } from '@/components/admin/admin-page';
@@ -21,12 +21,11 @@ import type {
 type Props = {
     schedules: PaginatedSchedules;
     assignments: AssignmentOption[];
-    filters: Partial<
-        Record<keyof ScheduleFilterValues, string | number>
-    >;
+    filters: Partial<Record<keyof ScheduleFilterValues, string | number>>;
 };
 
 const URL = '/admin/schedules';
+type ScheduleTableProps = ComponentProps<typeof ScheduleTable>;
 
 const toQuery = (values: ScheduleFilterValues) =>
     Object.fromEntries(
@@ -51,6 +50,10 @@ export default function AdminSchedules({
     const [editing, setEditing] = useState<Schedule | null | undefined>(
         undefined,
     );
+    const [view, setView] = useState<ScheduleTableProps['view']>(
+        'table' as ScheduleTableProps['view'],
+    );
+    const [perPage, setPerPage] = useState<ScheduleTableProps['perPage']>(10);
 
     const firstRender = useRef(true);
 
@@ -81,8 +84,7 @@ export default function AdminSchedules({
                 description: 'Jadwal telah dihapus.',
                 tone: 'danger',
             },
-            onConfirm: (callbacks) =>
-                router.delete(`${URL}/${id}`, callbacks),
+            onConfirm: (callbacks) => router.delete(`${URL}/${id}`, callbacks),
         });
     }
 
@@ -90,7 +92,7 @@ export default function AdminSchedules({
         <>
             <AdminPage
                 title="Jadwal Pelajaran"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Atur jadwal tatap muka mingguan per kelas, jam pelajaran, guru pengampu, dan ruang belajar."
                 headerVariant="plain"
                 actions={
@@ -102,6 +104,10 @@ export default function AdminSchedules({
             >
                 <ScheduleTable
                     schedules={schedules}
+                    view={view}
+                    perPage={perPage}
+                    onViewChange={setView}
+                    onPerPageChange={setPerPage}
                     filters={
                         <ScheduleFilters
                             values={values}

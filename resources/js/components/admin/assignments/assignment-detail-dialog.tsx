@@ -1,4 +1,3 @@
-
 import { AdminDialog } from '@/components/admin/admin-dialog';
 import { cn } from '@/lib/utils';
 import type { TeacherAssignment } from '@/types/teacher-assignment';
@@ -71,7 +70,7 @@ export function AssignmentDetailDialog({ assignment, onClose }: Props) {
 
                         <dd
                             className={cn(
-                                'min-w-0 break-words text-left text-sm sm:text-right',
+                                'min-w-0 text-left text-sm break-words sm:text-right',
                                 detail.type === 'code'
                                     ? 'font-mono text-[13px] font-semibold tracking-wide text-blue-700'
                                     : detail.type === 'academic-year'

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SchoolClassRequest;
 use App\Models\AcademicYear;
 use App\Models\SchoolClass;
+use App\Models\TeacherAssignment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -25,14 +26,14 @@ class SchoolClassController extends Controller
             ->orderByDesc('academic_year_id')
             ->orderBy('name')
             ->get()
-            ->map(fn(SchoolClass $class) => [
+            ->map(fn (SchoolClass $class) => [
                 'id' => $class->id,
                 'name' => $class->name,
                 'level' => $class->level,
                 'academic_year' => $class->academicYear->name,
                 'homeroom_teacher' => $class->homeroomTeacher?->only(['id', 'name']),
                 'students_count' => $class->activeStudents->count(),
-                'students' => $class->activeStudents->map(fn(User $student) => [
+                'students' => $class->activeStudents->map(fn (User $student) => [
                     'id' => $student->id,
                     'name' => $student->name,
                     'identifier' => $student->studentProfile?->nis,
@@ -57,7 +58,7 @@ class SchoolClassController extends Controller
                 ->with('studentProfile')
                 ->orderBy('name')
                 ->get()
-                ->map(fn(User $student) => [
+                ->map(fn (User $student) => [
                     'id' => $student->id,
                     'name' => $student->name,
                     'identifier' => $student->studentProfile?->nis,
@@ -74,14 +75,14 @@ class SchoolClassController extends Controller
 
     public function store(SchoolClassRequest $request): RedirectResponse
     {
-        DB::transaction(fn() => SchoolClass::create($this->attributes($request)));
+        DB::transaction(fn () => SchoolClass::create($this->attributes($request)));
 
         return to_route('admin.classes.index');
     }
 
     public function update(SchoolClassRequest $request, SchoolClass $schoolClass): RedirectResponse
     {
-        DB::transaction(fn() => $schoolClass->update($this->attributes($request)));
+        DB::transaction(fn () => $schoolClass->update($this->attributes($request)));
 
         return to_route('admin.classes.index');
     }
@@ -90,7 +91,7 @@ class SchoolClassController extends Controller
     {
         Gate::authorize('delete', $schoolClass);
 
-        if (\App\Models\TeacherAssignment::where('school_class_id', $schoolClass->id)->exists()) {
+        if (TeacherAssignment::where('school_class_id', $schoolClass->id)->exists()) {
             return back()->withErrors(['class' => 'Kelas sudah memiliki penugasan guru.']);
         }
         if (DB::table('class_members')->where('school_class_id', $schoolClass->id)->exists()) {

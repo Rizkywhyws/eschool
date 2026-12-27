@@ -1,4 +1,3 @@
-
 import { Link, router, usePage } from '@inertiajs/react';
 import { Plus, Power, Trash2, UserCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -112,7 +111,7 @@ export default function AdminUsers() {
         <>
             <AdminPage
                 title="Manajemen Pengguna"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Kelola akun Guru dan Murid yang memiliki akses ke platform SiSekolah."
                 headerVariant="plain"
                 actions={

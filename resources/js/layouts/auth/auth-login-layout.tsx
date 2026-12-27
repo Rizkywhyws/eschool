@@ -1,9 +1,4 @@
-import {
-    BookOpen,
-    ClipboardCheck,
-    GraduationCap,
-    Users,
-} from 'lucide-react';
+import { BookOpen, ClipboardCheck, GraduationCap, Users } from 'lucide-react';
 import type { AuthLayoutProps } from '@/types';
 
 const headline = 'font-semibold tracking-tight';
@@ -57,7 +52,7 @@ export default function LoginLayout({
                     </div>
 
                     {/* Main content */}
-                    <div className="relative flex flex-1 flex-col items-center justify-center py-5 animate-in duration-500 fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none">
+                    <div className="relative flex flex-1 animate-in flex-col items-center justify-center py-5 duration-500 fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none">
                         <h2
                             className={`${headline} max-w-md text-center text-[2rem] leading-[1.25] tracking-tight text-slate-900 xl:text-[2.5rem]`}
                         >

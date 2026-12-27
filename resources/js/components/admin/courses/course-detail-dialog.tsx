@@ -1,4 +1,3 @@
-
 import { AdminDialog } from '@/components/admin/admin-dialog';
 import type { Course } from '@/types/course';
 
@@ -20,7 +19,7 @@ export function CourseDetailDialog({ course, onClose }: Props) {
                         Nama Mata Pelajaran
                     </dt>
 
-                    <dd className="min-w-0 break-words text-sm font-semibold tracking-tight text-slate-900 sm:text-right">
+                    <dd className="min-w-0 text-sm font-semibold tracking-tight break-words text-slate-900 sm:text-right">
                         {course.name}
                     </dd>
                 </div>
@@ -30,7 +29,7 @@ export function CourseDetailDialog({ course, onClose }: Props) {
                         Kode Mata Pelajaran
                     </dt>
 
-                    <dd className="min-w-0 break-words font-mono text-[13px] font-semibold tracking-wide text-blue-700 sm:text-right">
+                    <dd className="min-w-0 font-mono text-[13px] font-semibold tracking-wide break-words text-blue-700 sm:text-right">
                         {course.code}
                     </dd>
                 </div>

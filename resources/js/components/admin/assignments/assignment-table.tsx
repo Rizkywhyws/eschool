@@ -1,4 +1,3 @@
-
 import {
     ChevronLeft,
     ChevronRight,
@@ -40,10 +39,7 @@ export function AssignmentTable({
     const lastPage = Math.max(assignments.last_page, 1);
 
     // Tampilkan maksimal lima nomor halaman di sekitar halaman aktif.
-    const pageStart = Math.max(
-        1,
-        Math.min(currentPage - 2, lastPage - 4),
-    );
+    const pageStart = Math.max(1, Math.min(currentPage - 2, lastPage - 4));
 
     const visiblePages = Array.from(
         { length: Math.min(lastPage, 5) },
@@ -277,9 +273,7 @@ export function AssignmentTable({
                     ))}
 
                     {showTrailingEllipsis && (
-                        <span className="px-1 text-xs text-slate-400">
-                            …
-                        </span>
+                        <span className="px-1 text-xs text-slate-400">…</span>
                     )}
 
                     {pageStart + visiblePages.length - 1 < lastPage && (

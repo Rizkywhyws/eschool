@@ -1,4 +1,3 @@
-
 import { Link, router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -17,12 +16,9 @@ import { cn } from '@/lib/utils';
 const PER_PAGE_OPTIONS = [10, 20, 30];
 
 const TONES: Record<string, string> = {
-    'Sudah dipakai':
-        'border-emerald-100 bg-emerald-50 text-emerald-700',
-    'Belum dipakai':
-        'border-amber-100 bg-amber-50 text-amber-700',
-    Kedaluwarsa:
-        'border-red-100 bg-red-50 text-red-700',
+    'Sudah dipakai': 'border-emerald-100 bg-emerald-50 text-emerald-700',
+    'Belum dipakai': 'border-amber-100 bg-amber-50 text-amber-700',
+    Kedaluwarsa: 'border-red-100 bg-red-50 text-red-700',
 };
 
 type Props = {
@@ -111,11 +107,11 @@ export default function AdminActivations({ codes }: Props) {
                                         </span>
                                     </td>
 
-                                    <td className="whitespace-nowrap px-5 py-4 text-slate-500 tabular-nums">
+                                    <td className="px-5 py-4 whitespace-nowrap text-slate-500 tabular-nums">
                                         {code.created_at}
                                     </td>
 
-                                    <td className="whitespace-nowrap px-5 py-4 text-slate-600 tabular-nums">
+                                    <td className="px-5 py-4 whitespace-nowrap text-slate-600 tabular-nums">
                                         {code.expires_at}
                                     </td>
 
@@ -187,50 +183,28 @@ export default function AdminActivations({ codes }: Props) {
 
                     <div className="flex items-center gap-2">
                         {codes.prev_page_url ? (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                asChild
-                            >
-                                <Link
-                                    href={codes.prev_page_url}
-                                    preserveScroll
-                                >
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={codes.prev_page_url} preserveScroll>
                                     <ChevronLeft />
                                     Sebelumnya
                                 </Link>
                             </Button>
                         ) : (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled
-                            >
+                            <Button variant="outline" size="sm" disabled>
                                 <ChevronLeft />
                                 Sebelumnya
                             </Button>
                         )}
 
                         {codes.next_page_url ? (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                asChild
-                            >
-                                <Link
-                                    href={codes.next_page_url}
-                                    preserveScroll
-                                >
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={codes.next_page_url} preserveScroll>
                                     Berikutnya
                                     <ChevronRight />
                                 </Link>
                             </Button>
                         ) : (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled
-                            >
+                            <Button variant="outline" size="sm" disabled>
                                 Berikutnya
                                 <ChevronRight />
                             </Button>

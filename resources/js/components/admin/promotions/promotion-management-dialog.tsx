@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -6,11 +6,11 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
-import { Button } from "@/components/ui/button";
-import { PromotionStudentTable } from "@/components/admin/promotions/promotion-student-table";
-import type { PromotionStudentView } from "@/types/promotion";
+import { Button } from '@/components/ui/button';
+import { PromotionStudentTable } from '@/components/admin/promotions/promotion-student-table';
+import type { PromotionStudentView } from '@/types/promotion';
 
 type Props = {
     open: boolean;
@@ -27,12 +27,12 @@ type Props = {
     canConfirm: boolean;
     onActionChange: (
         studentId: number,
-        action: PromotionStudentView["action"],
+        action: PromotionStudentView['action'],
     ) => void;
     onTargetClassChange: (studentId: number, targetClass: string) => void;
     onBulkChange: (
         studentIds: number[],
-        action: NonNullable<PromotionStudentView["action"]>,
+        action: NonNullable<PromotionStudentView['action']>,
         targetClass: string,
     ) => void;
     onConfirm: () => void;
@@ -56,34 +56,34 @@ export function PromotionManagementDialog({
     onBulkChange,
     onConfirm,
 }: Props) {
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useState('');
 
     const metrics = [
         {
-            label: "Siap Diproses",
+            label: 'Siap Diproses',
             value: readyCount,
-            className: "text-blue-700",
+            className: 'text-blue-700',
         },
         {
-            label: "Sudah Diproses",
+            label: 'Sudah Diproses',
             value: processedCount,
-            className: "text-emerald-700",
+            className: 'text-emerald-700',
         },
         {
-            label: "Perlu Tindakan",
+            label: 'Perlu Tindakan',
             value: unresolvedCount,
             className:
-                unresolvedCount > 0 ? "text-amber-700" : "text-slate-800",
+                unresolvedCount > 0 ? 'text-amber-700' : 'text-slate-800',
         },
         {
-            label: "Dikecualikan",
+            label: 'Dikecualikan',
             value: excludedCount,
-            className: "text-slate-600",
+            className: 'text-slate-600',
         },
     ];
 
     let informationMessage =
-        "Periksa kembali keputusan dan rombel tujuan sebelum menjalankan pemrosesan.";
+        'Periksa kembali keputusan dan rombel tujuan sebelum menjalankan pemrosesan.';
 
     if (unresolvedCount > 0) {
         informationMessage = `Masih terdapat ${unresolvedCount} murid yang belum memiliki keputusan lengkap. Lengkapi data tersebut sebelum memproses kenaikan kelas.`;
@@ -91,27 +91,15 @@ export function PromotionManagementDialog({
         informationMessage = `${readyCount} murid siap diproses. Murid yang sudah diproses tidak akan diproses ulang.`;
     } else if (processedCount > 0) {
         informationMessage =
-            "Seluruh keputusan yang memenuhi syarat telah diproses.";
+            'Seluruh keputusan yang memenuhi syarat telah diproses.';
     } else {
         informationMessage =
-            "Tidak ada murid yang perlu diproses. Periksa kembali keputusan dan status pengecualian.";
+            'Tidak ada murid yang perlu diproses. Periksa kembali keputusan dan status pengecualian.';
     }
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent
-                className="
-                    flex
-                    max-h-[92vh]
-                    w-[calc(100vw-2rem)]
-                    max-w-[1000px]
-                    flex-col
-                    gap-0
-                    overflow-hidden
-                    p-0
-                    sm:max-w-[1000px]
-                "
-            >
+            <DialogContent className="flex max-h-[92vh] w-[calc(100vw-2rem)] max-w-[1000px] flex-col gap-0 overflow-hidden p-0 sm:max-w-[1000px]">
                 <DialogHeader className="shrink-0 border-b border-slate-200 px-6 py-5 sm:px-7">
                     <DialogTitle className="text-lg font-semibold tracking-tight text-slate-900">
                         Kelola Kenaikan Kelas
@@ -123,19 +111,7 @@ export function PromotionManagementDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div
-                    className="
-                        min-h-0
-                        flex-1
-                        space-y-5
-                        overflow-y-auto
-                        overscroll-contain
-                        px-6
-                        py-5
-                        sm:px-7
-                        [scrollbar-width:none]
-                        [&::-webkit-scrollbar]:hidden
-                    ">
+                <div className="min-h-0 flex-1 [scrollbar-width:none] space-y-5 overflow-y-auto overscroll-contain px-6 py-5 sm:px-7 [&::-webkit-scrollbar]:hidden">
                     <section className="flex flex-wrap items-center gap-x-7 gap-y-3 border-b border-slate-200 pb-5">
                         <div>
                             <p className="text-xs font-medium text-slate-500">
@@ -177,7 +153,7 @@ export function PromotionManagementDialog({
                                 <p
                                     className={`text-2xl font-semibold tracking-tight tabular-nums ${metric.className}`}
                                 >
-                                    {metric.value.toLocaleString("id-ID")}
+                                    {metric.value.toLocaleString('id-ID')}
                                 </p>
 
                                 <p className="mt-1 text-xs text-slate-500">
@@ -200,8 +176,8 @@ export function PromotionManagementDialog({
                     <p
                         className={`text-xs leading-relaxed ${
                             unresolvedCount > 0
-                                ? "text-amber-700"
-                                : "text-slate-500"
+                                ? 'text-amber-700'
+                                : 'text-slate-500'
                         }`}
                         role="status"
                     >
@@ -224,8 +200,8 @@ export function PromotionManagementDialog({
                         onClick={onConfirm}
                     >
                         {readyCount > 0
-                            ? `Proses ${readyCount.toLocaleString("id-ID")} Murid`
-                            : "Proses Kenaikan Kelas"}
+                            ? `Proses ${readyCount.toLocaleString('id-ID')} Murid`
+                            : 'Proses Kenaikan Kelas'}
                     </Button>
                 </DialogFooter>
             </DialogContent>

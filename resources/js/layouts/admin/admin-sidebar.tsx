@@ -106,7 +106,8 @@ export function AdminSidebar() {
         <Sidebar
             collapsible="icon"
             variant="inset"
-            className="**:data-[sidebar=sidebar]:overflow-hidden **:data-[sidebar=sidebar]:rounded-xl **:data-[sidebar=sidebar]:border **:data-[sidebar=sidebar]:border-sidebar-border">
+            className="**:data-[sidebar=sidebar]:overflow-hidden **:data-[sidebar=sidebar]:rounded-xl **:data-[sidebar=sidebar]:border **:data-[sidebar=sidebar]:border-sidebar-border"
+        >
             <SidebarHeader className="border-b border-slate-100 px-3 py-4 group-data-[collapsible=icon]:px-0">
                 <SidebarMenu>
                     <SidebarMenuItem className="flex justify-center">
@@ -163,7 +164,8 @@ export function AdminSidebar() {
                                                         tooltip={{
                                                             children: title,
                                                         }}
-                                                        className={itemClass}>
+                                                        className={itemClass}
+                                                    >
                                                         <Link
                                                             href={href}
                                                             prefetch
@@ -176,7 +178,8 @@ export function AdminSidebar() {
                                                                 setOpenMobile(
                                                                     false,
                                                                 )
-                                                            }>
+                                                            }
+                                                        >
                                                             <Icon />
                                                             <span>{title}</span>
                                                         </Link>
@@ -185,7 +188,8 @@ export function AdminSidebar() {
                                                     <>
                                                         <SidebarMenuButton
                                                             disabled
-                                                            className="h-10 rounded-lg px-3 text-[13px] text-slate-500">
+                                                            className="h-10 rounded-lg px-3 text-[13px] text-slate-500"
+                                                        >
                                                             <Icon />
                                                             <span>{title}</span>
                                                         </SidebarMenuButton>

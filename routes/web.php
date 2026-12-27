@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivationHistoryController;
 use App\Http\Controllers\Admin\ClassMemberController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\TeacherAssignmentController;
 use App\Http\Controllers\Admin\UserController;
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn() => to_route(Auth::check() ? 'dashboard' : 'login'))
+Route::get('/', fn () => to_route(Auth::check() ? 'dashboard' : 'login'))
     ->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -26,7 +27,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('dashboard', fn(Request $request) => to_route(
+    Route::get('dashboard', fn (Request $request) => to_route(
         $request->user()->role->dashboardRoute()
     ))->name('dashboard');
 
@@ -58,7 +59,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->only(['index', 'store', 'update', 'destroy']);
             Route::resource('assignments', TeacherAssignmentController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
-            Route::resource('schedules', \App\Http\Controllers\Admin\ScheduleController::class)
+            Route::resource('schedules', ScheduleController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
             Route::inertia('promotions', 'admin/promotions')
                 ->name('promotions.index');
@@ -96,4 +97,4 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 });
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

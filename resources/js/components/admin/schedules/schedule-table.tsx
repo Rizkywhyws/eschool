@@ -1,4 +1,3 @@
-
 import {
     CalendarDays,
     ChevronLeft,
@@ -86,15 +85,12 @@ export function ScheduleTable({
         (total > 0 ? (schedules.current_page - 1) * perPage + 1 : 0);
 
     const to =
-        schedules.to ??
-        Math.min(schedules.current_page * perPage, total);
+        schedules.to ?? Math.min(schedules.current_page * perPage, total);
 
     const lastPage = Math.max(1, schedules.last_page);
 
     return (
-        <section
-            className={cn(panel, 'overflow-hidden bg-white')}
-        >
+        <section className={cn(panel, 'overflow-hidden bg-white')}>
             <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
                     <h2 className="text-base font-semibold tracking-tight text-slate-900">
@@ -157,7 +153,8 @@ export function ScheduleTable({
                                             scope="col"
                                             className={cn(
                                                 'px-5 py-3.5 text-xs font-medium text-slate-500',
-                                                column === 'Aksi' && 'text-right',
+                                                column === 'Aksi' &&
+                                                    'text-right',
                                             )}
                                         >
                                             {column}
@@ -177,7 +174,8 @@ export function ScheduleTable({
                                         </td>
 
                                         <td className="px-5 py-4 font-mono text-[13px] whitespace-nowrap text-slate-600 tabular-nums">
-                                            {schedule.start_time} – {schedule.end_time}
+                                            {schedule.start_time} –{' '}
+                                            {schedule.end_time}
                                         </td>
 
                                         <td className="px-5 py-4">
@@ -186,7 +184,10 @@ export function ScheduleTable({
                                             </p>
 
                                             <p className="mt-1 text-xs text-slate-500">
-                                                {schedule.assignment.academic_year}
+                                                {
+                                                    schedule.assignment
+                                                        .academic_year
+                                                }
                                             </p>
                                         </td>
 
@@ -205,7 +206,9 @@ export function ScheduleTable({
                                         <td className="px-5 py-3">
                                             <div className="flex justify-end">
                                                 <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
+                                                    <DropdownMenuTrigger
+                                                        asChild
+                                                    >
                                                         <Button
                                                             type="button"
                                                             variant="ghost"
@@ -236,7 +239,9 @@ export function ScheduleTable({
 
                                                         <DropdownMenuItem
                                                             onSelect={() =>
-                                                                onDelete(schedule)
+                                                                onDelete(
+                                                                    schedule,
+                                                                )
                                                             }
                                                             className="gap-2.5 text-sm text-rose-600 focus:bg-rose-50 focus:text-rose-600"
                                                         >
@@ -379,8 +384,8 @@ export function ScheduleTable({
                     </p>
 
                     <p className="mt-1 text-xs text-slate-500">
-                        Controller perlu mengirim seluruh jadwal sesuai
-                        filter yang aktif.
+                        Controller perlu mengirim seluruh jadwal sesuai filter
+                        yang aktif.
                     </p>
                 </div>
             ) : (
@@ -393,8 +398,8 @@ export function ScheduleTable({
 
                     <footer className="border-t border-slate-200 px-5 py-3.5">
                         <p className="text-xs text-slate-500 tabular-nums">
-                            Menampilkan {weeklySchedules.length} jadwal
-                            mingguan sesuai filter.
+                            Menampilkan {weeklySchedules.length} jadwal mingguan
+                            sesuai filter.
                         </p>
                     </footer>
                 </>

@@ -1,4 +1,3 @@
-
 import {
     ChevronLeft,
     ChevronRight,
@@ -36,10 +35,7 @@ export function CourseTable({
     const currentPage = courses.current_page;
     const lastPage = Math.max(courses.last_page, 1);
 
-    const pageStart = Math.max(
-        1,
-        Math.min(currentPage - 2, lastPage - 4),
-    );
+    const pageStart = Math.max(1, Math.min(currentPage - 2, lastPage - 4));
 
     const visiblePages = Array.from(
         { length: Math.min(lastPage, 5) },
@@ -250,9 +246,7 @@ export function CourseTable({
                     ))}
 
                     {showTrailingEllipsis && (
-                        <span className="px-1 text-xs text-slate-400">
-                            …
-                        </span>
+                        <span className="px-1 text-xs text-slate-400">…</span>
                     )}
 
                     {lastVisiblePage < lastPage && (

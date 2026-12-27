@@ -1,4 +1,3 @@
-
 import { router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -16,11 +15,7 @@ import { confirmAction } from '@/lib/confirm';
 import { panel } from '@/components/admin/panel';
 import { cn } from '@/lib/utils';
 
-import type {
-    SchoolClass,
-    StudentOption,
-    Teacher,
-} from '@/types/school-class';
+import type { SchoolClass, StudentOption, Teacher } from '@/types/school-class';
 
 type Props = {
     classes?: SchoolClass[];
@@ -101,7 +96,7 @@ export default function AdminClasses({
         <>
             <AdminPage
                 title="Manajemen Kelas"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Atur rombongan belajar, tingkat kelas, tahun ajaran, dan daftar murid per kelas."
                 headerVariant="plain"
                 actions={

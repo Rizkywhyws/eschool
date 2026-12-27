@@ -1,4 +1,3 @@
-
 import { router, usePage } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -147,7 +146,7 @@ export default function AdminAssignments() {
         <>
             <AdminPage
                 title="Penugasan Guru"
-                titleWeight='bold'
+                titleWeight="bold"
                 description="Tetapkan guru pengampu untuk setiap mata pelajaran dan kelas pada tahun ajaran berjalan."
                 headerVariant="plain"
                 actions={

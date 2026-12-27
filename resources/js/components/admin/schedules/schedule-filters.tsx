@@ -1,4 +1,3 @@
-
 import { Search } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
@@ -11,10 +10,7 @@ import {
 } from '@/components/ui/select';
 
 import { DAYS } from '@/types/schedule';
-import type {
-    AssignmentOption,
-    ScheduleFilterValues,
-} from '@/types/schedule';
+import type { AssignmentOption, ScheduleFilterValues } from '@/types/schedule';
 
 type Props = {
     values: ScheduleFilterValues;
@@ -25,16 +21,9 @@ type Props = {
 const FIELD =
     'h-10 w-full rounded-lg border-slate-200 bg-white text-sm shadow-none transition-colors data-[size=default]:h-10 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/10';
 
-export function ScheduleFilters({
-    values,
-    assignments,
-    onChange,
-}: Props) {
+export function ScheduleFilters({ values, assignments, onChange }: Props) {
     const unique = (pairs: [number, string][]) =>
-        [...new Map(pairs)].map(([id, label]) => [
-            String(id),
-            label,
-        ]);
+        [...new Map(pairs)].map(([id, label]) => [String(id), label]);
 
     const selects = [
         [
@@ -50,22 +39,12 @@ export function ScheduleFilters({
         [
             'teacher_id',
             'Semua Guru',
-            unique(
-                assignments.map((a) => [
-                    a.teacher_id,
-                    a.teacher_name,
-                ]),
-            ),
+            unique(assignments.map((a) => [a.teacher_id, a.teacher_name])),
         ],
         [
             'course_id',
             'Semua Mapel',
-            unique(
-                assignments.map((a) => [
-                    a.course_id,
-                    a.course_name,
-                ]),
-            ),
+            unique(assignments.map((a) => [a.course_id, a.course_name])),
         ],
         [
             'day',
@@ -112,17 +91,12 @@ export function ScheduleFilters({
                         })
                     }
                 >
-                    <SelectTrigger
-                        aria-label={allLabel}
-                        className={FIELD}
-                    >
+                    <SelectTrigger aria-label={allLabel} className={FIELD}>
                         <SelectValue />
                     </SelectTrigger>
 
                     <SelectContent>
-                        <SelectItem value="all">
-                            {allLabel}
-                        </SelectItem>
+                        <SelectItem value="all">{allLabel}</SelectItem>
 
                         {options.map(([value, label]) => (
                             <SelectItem key={value} value={value}>

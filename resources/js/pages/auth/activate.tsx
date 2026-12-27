@@ -23,8 +23,7 @@ const field =
 const fieldIcon =
     'pointer-events-none absolute left-3.5 top-1/2 z-10 size-[17px] -translate-y-1/2 text-slate-400';
 
-const labelClass =
-    'text-[13px] font-semibold tracking-tight text-slate-700';
+const labelClass = 'text-[13px] font-semibold tracking-tight text-slate-700';
 
 export default function ActivateAccount() {
     const form = useForm({
@@ -92,10 +91,7 @@ export default function ActivateAccount() {
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                        <Label
-                            htmlFor="activation_code"
-                            className={labelClass}
-                        >
+                        <Label htmlFor="activation_code" className={labelClass}>
                             Kode Aktivasi
                         </Label>
 
