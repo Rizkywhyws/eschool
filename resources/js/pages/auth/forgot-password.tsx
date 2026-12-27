@@ -48,7 +48,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     autoComplete="email"
                                     placeholder="nama@sekolah.sch.id"
                                     aria-invalid={Boolean(errors.email)}
-                                    className="h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/10"
+                                    className="h-11 rounded-xl border-slate-200 bg-slate-50/70 pl-10 text-sm shadow-none focus-visible:border-[#2F5FB3] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#2F5FB3]/10"
                                 />
                             </div>
                             <InputError message={errors.email} />
@@ -58,7 +58,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             type="submit"
                             disabled={processing}
                             data-test="email-password-reset-link-button"
-                            className="h-11 w-full rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-md shadow-blue-600/15 hover:bg-blue-700"
+                            className="h-11 w-full rounded-xl bg-[#2F5FB3] text-sm font-semibold text-white shadow-md shadow-[#2F5FB3]/15 hover:bg-[#264E96]"
                         >
                             {processing ? <Spinner /> : <Send />}
                             {processing ? 'Mengirim...' : 'Kirim Link Reset'}
@@ -69,7 +69,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
             <TextLink
                 href={login()}
-                className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-600 no-underline hover:text-blue-700"
+                className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#2F5FB3] no-underline hover:text-[#264E96]"
             >
                 <ArrowLeft className="size-3.5" />
                 Kembali ke halaman masuk

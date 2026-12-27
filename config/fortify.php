@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ThrottleFortifyPasswordReset;
 use Laravel\Fortify\Features;
 
 return [
@@ -16,7 +17,10 @@ return [
 
     'prefix' => '',
     'domain' => null,
-    'middleware' => ['web'],
+    'middleware' => [
+        'web',
+        ThrottleFortifyPasswordReset::class,
+    ],
 
     'limiters' => [
         'login' => 'login',

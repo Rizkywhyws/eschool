@@ -1,27 +1,44 @@
-import { Link } from '@inertiajs/react';
-import { ArrowRight, UserX } from 'lucide-react';
-import { panel } from '@/components/admin/dashboard/panel';
-import { cn } from '@/lib/utils';
 
-export function AttentionList({ inactiveCount }: { inactiveCount: number }) {
+import { Link } from '@inertiajs/react';
+import { ArrowRight, CheckCircle2, UserX } from 'lucide-react';
+
+export function AttentionList({
+    inactiveCount,
+}: {
+    inactiveCount: number;
+}) {
     return (
-        <section className={cn(panel, 'p-5')}>
-            <h2 className="font-bold text-slate-900">Perlu Ditindaklanjuti</h2>
+        <section className="flex flex-col gap-3 border-y border-slate-200 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 className="text-sm font-semibold text-slate-900">
+                    Perlu Ditindaklanjuti
+                </h2>
+
+                <p className="mt-0.5 text-xs text-slate-500">
+                    Informasi yang memerlukan perhatian administrator.
+                </p>
+            </div>
 
             {inactiveCount === 0 ? (
-                <p className="mt-2 text-sm text-slate-500">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                    <CheckCircle2 className="size-4 text-emerald-600" />
                     Tidak ada yang perlu ditindaklanjuti.
-                </p>
+                </div>
             ) : (
                 <Link
                     href="/admin/users?status=inactive"
-                    className="mt-3 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 transition-colors hover:bg-amber-100"
+                    className="group inline-flex items-center gap-2 self-start rounded-md text-sm font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:self-auto"
                 >
-                    <UserX className="size-5 text-amber-600" />
-                    <span className="text-sm text-slate-700">
-                        <strong>{inactiveCount}</strong> akun nonaktif
+                    <UserX className="size-4 text-amber-600" />
+
+                    <span>
+                        <strong className="font-semibold tabular-nums">
+                            {inactiveCount.toLocaleString('id-ID')}
+                        </strong>{' '}
+                        akun nonaktif
                     </span>
-                    <ArrowRight className="ml-auto size-4 text-amber-600" />
+
+                    <ArrowRight className="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" />
                 </Link>
             )}
         </section>

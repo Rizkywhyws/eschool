@@ -1,5 +1,6 @@
+
 import { router, usePage } from '@inertiajs/react';
-import { ClipboardList, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { AdminPage } from '@/components/admin/admin-page';
@@ -7,8 +8,11 @@ import { AssignmentDetailDialog } from '@/components/admin/assignments/assignmen
 import { AssignmentFilters } from '@/components/admin/assignments/assignment-filters';
 import { AssignmentFormDialog } from '@/components/admin/assignments/assignment-form-dialog';
 import { AssignmentTable } from '@/components/admin/assignments/assignment-table';
+
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/lib/confirm';
+import { panel } from '@/components/admin/panel';
+import { cn } from '@/lib/utils';
 
 import type {
     AcademicYearOption,
@@ -143,9 +147,9 @@ export default function AdminAssignments() {
         <>
             <AdminPage
                 title="Penugasan Guru"
+                titleWeight='bold'
                 description="Tetapkan guru pengampu untuk setiap mata pelajaran dan kelas pada tahun ajaran berjalan."
-                eyebrow="Akademik"
-                icon={ClipboardList}
+                headerVariant="plain"
                 actions={
                     <Button onClick={() => setDialog({ type: 'create' })}>
                         <Plus />
@@ -156,7 +160,7 @@ export default function AdminAssignments() {
                 {flash?.success && (
                     <p
                         role="status"
-                        className="rounded-md border bg-muted px-4 py-3 text-sm"
+                        className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-700"
                     >
                         {flash.success}
                     </p>
@@ -165,30 +169,38 @@ export default function AdminAssignments() {
                 {errors?.assignment && (
                     <p
                         role="alert"
-                        className="rounded-md border border-destructive px-4 py-3 text-sm text-destructive"
+                        className="rounded-lg border border-red-200 bg-red-50/70 px-4 py-3 text-sm text-red-700"
                     >
                         {errors.assignment}
                     </p>
                 )}
 
-                <AssignmentFilters
-                    values={filterValues}
-                    academicYears={academicYears}
-                    levels={levels}
-                    onChange={setFilterValues}
-                />
+                <section className={cn(panel, 'overflow-hidden bg-white')}>
+                    <header className="px-5 py-4">
+                        <h2 className="text-base font-semibold tracking-tight text-slate-900">
+                            Daftar Penugasan Guru
+                        </h2>
+                    </header>
 
-                <AssignmentTable
-                    assignments={assignments}
-                    onDetail={(assignment) =>
-                        setDialog({ type: 'detail', assignment })
-                    }
-                    onEdit={(assignment) =>
-                        setDialog({ type: 'edit', assignment })
-                    }
-                    onDelete={handleDelete}
-                    onPageChange={handlePageChange}
-                />
+                    <AssignmentFilters
+                        values={filterValues}
+                        academicYears={academicYears}
+                        levels={levels}
+                        onChange={setFilterValues}
+                    />
+
+                    <AssignmentTable
+                        assignments={assignments}
+                        onDetail={(assignment) =>
+                            setDialog({ type: 'detail', assignment })
+                        }
+                        onEdit={(assignment) =>
+                            setDialog({ type: 'edit', assignment })
+                        }
+                        onDelete={handleDelete}
+                        onPageChange={handlePageChange}
+                    />
+                </section>
             </AdminPage>
 
             {(dialog?.type === 'create' ||

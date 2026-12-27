@@ -110,7 +110,13 @@ class UserImportController extends Controller
                 'exists:school_classes,id',
                 Rule::prohibitedIf($request->input('role') === 'guru'),
             ],
-            'file' => ['required', 'file', 'extensions:xlsx', 'max:2048'],
+            'file' => [
+                'required',
+                'file',
+                'extensions:xlsx',
+                'mimes:xlsx',
+                'max:2048',
+            ],
         ]);
 
         $class = isset($validated['school_class_id'])

@@ -44,19 +44,19 @@ class UserController extends Controller
                 'created_at',
             ])
             ->with(['teacherProfile', 'studentProfile'])
-            ->when($search !== '', fn ($query) => $query->search($search))
+            ->when($search !== '', fn($query) => $query->search($search))
             ->when(
                 $validated['role'] ?? null,
-                fn ($query, $role) => $query->where('role', $role),
+                fn($query, $role) => $query->where('role', $role),
             )
             ->when(
                 $validated['status'] ?? null,
-                fn ($query, $status) => $query->where('is_active', $status === 'active'),
+                fn($query, $status) => $query->where('is_active', $status === 'active'),
             )
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString()
-            ->through(fn (User $user) => [
+            ->through(fn(User $user) => [
                 'id' => $user->id,
                 'user_code' => $user->user_code,
                 'name' => $user->name,
@@ -68,13 +68,13 @@ class UserController extends Controller
                 'profile' => ($user->role === UserRole::Guru
                     ? $user->teacherProfile
                     : $user->studentProfile)?->only([
-                        'nip',
-                        'nis',
-                        'nisn',
-                        'phone',
-                        'address',
-                        'major',
-                    ]),
+                    'nip',
+                    'nis',
+                    'nisn',
+                    'phone',
+                    'address',
+                    'major',
+                ]),
             ]);
 
         return Inertia::render('admin/users', [
@@ -90,7 +90,7 @@ class UserController extends Controller
                 ->orderByDesc('academic_year_id')
                 ->orderBy('name')
                 ->get()
-                ->map(fn ($class) => [
+                ->map(fn($class) => [
                     'id' => $class->id,
                     'label' => "{$class->name} · {$class->academicYear->name}",
                 ]),
@@ -155,6 +155,9 @@ class UserController extends Controller
             return back()->withErrors(['user' => 'Akun terkait data kelas. Nonaktifkan saja.']);
         }
 
+        if (\App\Models\TeacherAssignment::where('teacher_id', $user->id)->exists()) {
+            return back()->withErrors(['user' => 'Guru masih punya penugasan. Nonaktifkan saja.']);
+        }
         DB::transaction(function () use ($user) {
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             DB::table('sessions')->where('user_id', $user->id)->delete();

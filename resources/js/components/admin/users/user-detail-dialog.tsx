@@ -1,32 +1,72 @@
-import { AdminDialog } from '@/components/admin/admin-dialog';
+import { AdminDialog } from "@/components/admin/admin-dialog";
 import {
     ROLE_LABELS,
     getStatusLabel,
     getStatusTone,
-} from '@/components/admin/users/user-utils';
-import { cn } from '@/lib/utils';
-import type { ManagedUser } from '@/types/managed-user';
-import { IDENTITY_FIELDS } from '@/components/admin/users/identity-fields';
+} from "@/components/admin/users/user-utils";
+import { IDENTITY_FIELDS } from "@/components/admin/users/identity-fields";
+import { cn } from "@/lib/utils";
+import type { ManagedUser } from "@/types/managed-user";
 
 type Props = {
     user: ManagedUser;
     onClose: () => void;
 };
 
+type DetailItem = {
+    label: string;
+    value: string;
+    type?: "status" | "code";
+};
+
 export function UserDetailDialog({ user, onClose }: Props) {
-    const details = [
-        ['Nama', user.name],
-        ['Peran', ROLE_LABELS[user.role]],
-        ['Status', getStatusLabel(user.is_active)],
-        ['Aktivasi', user.activated_at ?? 'Belum diaktifkan'],
-        ['ID Pengguna', user.user_code],
-        ['Alamat Email', user.email],
-        ...IDENTITY_FIELDS[user.role].map(({ key, label }) => [
-            label,
-            user.profile?.[key] || 'Belum diisi',
-        ]),
-        ['Tanggal Dibuat', user.created_at],
+    const sections: {
+        title: string;
+        details: DetailItem[];
+    }[] = [
+        {
+            title: "Akun & Akses",
+            details: [
+                { label: "Nama", value: user.name },
+                { label: "Peran", value: ROLE_LABELS[user.role] },
+                {
+                    label: "Status",
+                    value: getStatusLabel(user.is_active),
+                    type: "status",
+                },
+                {
+                    label: "ID Pengguna",
+                    value: user.user_code,
+                    type: "code",
+                },
+                { label: "Alamat Email", value: user.email },
+                {
+                    label: "Aktivasi",
+                    value: user.activated_at ?? "Belum diaktifkan",
+                },
+            ],
+        },
+        {
+            title: "Informasi Identitas",
+            details: IDENTITY_FIELDS[user.role].map(({ key, label }) => ({
+                label,
+                value: String(user.profile?.[key] || "Belum diisi"),
+            })),
+        },
+        {
+            title: "Informasi Sistem",
+            details: [
+                {
+                    label: "Tanggal Dibuat",
+                    value: user.created_at,
+                },
+            ],
+        },
     ];
+
+    const visibleSections = sections.filter(
+        (section) => section.details.length > 0,
+    );
 
     return (
         <AdminDialog
@@ -34,31 +74,57 @@ export function UserDetailDialog({ user, onClose }: Props) {
             description="Informasi akun SiSekolah."
             onClose={onClose}
         >
-            <dl className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-muted/30 text-sm">
-                {details.map(([label, value]) => (
-                    <div
-                        key={label}
-                        className="flex items-center justify-between gap-4 px-4 py-3"
+            <div className="max-h-[60vh] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white">
+                {visibleSections.map((section, index) => (
+                    <section
+                        key={section.title}
+                        className={cn(
+                            "px-4 py-3.5 sm:px-5",
+                            index > 0 && "border-t border-slate-100",
+                        )}
                     >
-                        <dt className="shrink-0 text-xs text-muted-foreground">
-                            {label}
-                        </dt>
-                        <dd
-                            className={cn(
-                                'text-right font-semibold break-all',
-                                label === 'Status' &&
-                                    cn(
-                                        'rounded-full px-2.5 py-1 text-[11px]',
-                                        getStatusTone(user.is_active),
-                                    ),
-                                label === 'ID Pengguna' && 'font-mono text-xs',
-                            )}
-                        >
-                            {value}
-                        </dd>
-                    </div>
+                        <h3 className="mb-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                            {section.title}
+                        </h3>
+
+                        <dl className="divide-y divide-slate-100">
+                            {section.details.map((detail) => (
+                                <div
+                                    key={detail.label}
+                                    className="flex items-start justify-between gap-4 py-3 first:pt-2 last:pb-2"
+                                >
+                                    <dt className="shrink-0 pt-0.5 text-xs font-medium text-slate-500">
+                                        {detail.label}
+                                    </dt>
+
+                                    <dd
+                                        className={cn(
+                                            "min-w-0 break-words text-right text-sm font-medium text-slate-800",
+                                            detail.type === "code" &&
+                                                "font-mono text-xs tracking-tight text-slate-600",
+                                        )}
+                                    >
+                                        {detail.type === "status" ? (
+                                            <span
+                                                className={cn(
+                                                    "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
+                                                    getStatusTone(
+                                                        user.is_active,
+                                                    ),
+                                                )}
+                                            >
+                                                {detail.value}
+                                            </span>
+                                        ) : (
+                                            detail.value
+                                        )}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
                 ))}
-            </dl>
+            </div>
         </AdminDialog>
     );
 }
