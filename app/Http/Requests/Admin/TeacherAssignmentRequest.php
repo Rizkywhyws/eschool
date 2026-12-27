@@ -17,20 +17,27 @@ class TeacherAssignmentRequest extends FormRequest
             : $this->user()->can('create', TeacherAssignment::class);
     }
 
+    /**
+     * @return array<string, array<\Illuminate\Contracts\Validation\ValidationRule|string>|string>
+     */
     public function rules(): array
     {
         return [
             'teacher_id' => [
-                'required', 'integer',
+                'required',
+                'integer',
                 Rule::exists('users', 'id')->where('role', 'guru')->where('is_active', true),
             ],
             'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
             'class_id' => [
-                'required', 'integer',
+                'required',
+                'integer',
                 Rule::exists('school_classes', 'id')->where('academic_year_id', $this->integer('academic_year_id')),
             ],
             'course_id' => [
-                'required', 'integer', 'exists:courses,id',
+                'required',
+                'integer',
+                'exists:courses,id',
                 Rule::unique('teacher_assignments')
                     ->where('school_class_id', $this->integer('class_id'))
                     ->ignore($this->route('assignment')),
@@ -46,6 +53,13 @@ class TeacherAssignmentRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array{
+     *     teacher_id: int,
+     *     course_id: int,
+     *     school_class_id: int
+     * }
+     */
     public function attributesForSave(): array
     {
         return [

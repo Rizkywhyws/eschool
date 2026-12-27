@@ -33,4 +33,24 @@ class ScheduleRequest extends FormRequest
     {
         return ['end_time.after' => 'Jam selesai harus lebih besar dari jam mulai.'];
     }
+
+    /**
+     * @return array{
+     *     teaching_assignment_id: int,
+     *     day: int,
+     *     start_time: string,
+     *     end_time: string,
+     *     room?: string|null
+     * }
+     */
+    public function attributesForSave(): array
+    {
+        return [
+            'teaching_assignment_id' => $this->integer('teaching_assignment_id'),
+            'day' => $this->integer('day'),
+            'start_time' => $this->string('start_time')->toString(),
+            'end_time' => $this->string('end_time')->toString(),
+            'room' => $this->input('room'),
+        ];
+    }
 }

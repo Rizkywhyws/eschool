@@ -35,19 +35,19 @@ class ScheduleController extends Controller
 
         $schedules = Schedule::query()
             ->with(['assignment.teacher:id,name', 'assignment.course', 'assignment.schoolClass.academicYear'])
-            ->when($filters['day'] ?? null, fn (Builder $q, $day) => $q->where('day', $day))
-            ->when($filters['class_id'] ?? null, fn (Builder $q, $id) => $q->whereRelation('assignment', 'school_class_id', $id))
-            ->when($filters['teacher_id'] ?? null, fn (Builder $q, $id) => $q->whereRelation('assignment', 'teacher_id', $id))
-            ->when($filters['course_id'] ?? null, fn (Builder $q, $id) => $q->whereRelation('assignment', 'course_id', $id))
-            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q
+            ->when($filters['day'] ?? null, fn(Builder $q, $day) => $q->where('day', $day))
+            ->when($filters['class_id'] ?? null, fn(Builder $q, $id) => $q->whereRelation('assignment', 'school_class_id', $id))
+            ->when($filters['teacher_id'] ?? null, fn(Builder $q, $id) => $q->whereRelation('assignment', 'teacher_id', $id))
+            ->when($filters['course_id'] ?? null, fn(Builder $q, $id) => $q->whereRelation('assignment', 'course_id', $id))
+            ->when($search !== '', fn(Builder $q) => $q->where(fn(Builder $q) => $q
                 ->where('room', 'like', $like)
-                ->orWhereHas('assignment.teacher', fn (Builder $t) => $t->where('name', 'like', $like))
-                ->orWhereHas('assignment.course', fn (Builder $c) => $c->where('name', 'like', $like))))
+                ->orWhereHas('assignment.teacher', fn(Builder $t) => $t->where('name', 'like', $like))
+                ->orWhereHas('assignment.course', fn(Builder $c) => $c->where('name', 'like', $like))))
             ->orderBy('day')
             ->orderBy('start_time')
             ->paginate(10)
             ->withQueryString()
-            ->through(fn (Schedule $schedule) => [
+            ->through(fn(Schedule $schedule) => [
                 'id' => $schedule->id,
                 'day' => (int) $schedule->day,
                 'start_time' => substr($schedule->start_time, 0, 5),
@@ -61,21 +61,19 @@ class ScheduleController extends Controller
             'filters' => (object) $filters,
             'assignments' => TeacherAssignment::with(['teacher:id,name', 'course', 'schoolClass.academicYear'])
                 ->get()
-                ->map(fn (TeacherAssignment $a) => $this->option($a)),
+                ->map(fn(TeacherAssignment $a) => $this->option($a)),
         ]);
     }
 
     public function store(ScheduleRequest $request): RedirectResponse
     {
-        $this->save(new Schedule, $request->validated());
-
+        $this->save(new Schedule, $request->attributesForSave());
         return back();
     }
 
     public function update(ScheduleRequest $request, Schedule $schedule): RedirectResponse
     {
-        $this->save($schedule, $request->validated());
-
+        $this->save($schedule, $request->attributesForSave());
         return back();
     }
 
@@ -115,8 +113,8 @@ class ScheduleController extends Controller
                 ->where('day', $data['day'])
                 ->where('start_time', '<', $data['end_time'])
                 ->where('end_time', '>', $data['start_time'])
-                ->when($schedule->exists, fn (Builder $q) => $q->whereKeyNot($schedule->getKey()))
-                ->whereHas('assignment.schoolClass', fn (Builder $q) => $q->where('academic_year_id', $yearId));
+                ->when($schedule->exists, fn(Builder $q) => $q->whereKeyNot($schedule->getKey()))
+                ->whereHas('assignment.schoolClass', fn(Builder $q) => $q->where('academic_year_id', $yearId));
 
             if ((clone $overlaps)->whereRelation('assignment', 'school_class_id', $assignment->school_class_id)->exists()) {
                 throw ValidationException::withMessages(['start_time' => 'Kelas sudah punya pelajaran pada waktu ini.']);
