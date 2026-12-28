@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\AcademicYear;
 use App\Models\SchoolClass;
 use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -26,44 +27,60 @@ class SchoolClassRequest extends FormRequest
     public function rules(): array
     {
         $class = $this->route('schoolClass');
-        $yearId = AcademicYear::where('name', $this->input('academic_year'))->value('id') ?? 0;
+        $yearId = filter_var($this->input('academic_year_id'), FILTER_VALIDATE_INT) ?: 0;
+        $nameUnique = Rule::unique('school_classes', 'name')
+            ->where(fn (Builder $query) => $query->where('academic_year_id', $yearId));
+        $teacherUnique = Rule::unique('school_classes', 'homeroom_teacher_id')
+            ->where(fn (Builder $query) => $query->where('academic_year_id', $yearId));
+        if ($class instanceof SchoolClass) {
+            $nameUnique->ignore($class->id);
+            $teacherUnique->ignore($class->id);
+        }
 
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('school_classes', 'name')->where('academic_year_id', $yearId)->ignore($class),
-            ],
+            'name' => ['required', 'string', 'max:50', $nameUnique],
             'level' => ['required', Rule::in(SchoolClass::LEVELS)],
-            'academic_year' => [
+            'academic_year_id' => [
                 'bail',
                 'required',
-                'string',
-                'regex:/^\d{4}\/\d{4}$/',
-                function (string $attribute, string $value, Closure $fail) use ($class, $yearId) {
-                    [$start, $end] = array_map('intval', explode('/', $value));
-
-                    if ($end !== $start + 1) {
-                        $fail('Tahun ajaran harus berurutan, misalnya 2026/2027.');
+                'integer',
+                Rule::exists('academic_years', 'id')->where(function (Builder $query) use ($class): void {
+                    $query->whereIn('status', [
+                        AcademicYear::STATUS_UPCOMING,
+                        AcademicYear::STATUS_ACTIVE,
+                    ]);
+                    if ($class instanceof SchoolClass) {
+                        $query->orWhere('id', $class->academic_year_id);
                     }
-
-                    if (
-                        $class instanceof SchoolClass
-                        && $class->academic_year_id !== $yearId
-                        && DB::table('class_members')
-                            ->where('school_class_id', $class->getKey())
+                }),
+                function (string $attribute, mixed $value, Closure $fail) use ($class): void {
+                    if (! $class instanceof SchoolClass || (int) $value === $class->academic_year_id) {
+                        return;
+                    }
+                    $hasHistory = DB::table('class_members')
+                        ->where('school_class_id', $class->id)
+                        ->exists()
+                        || DB::table('teacher_assignments')
+                            ->where('school_class_id', $class->id)
                             ->exists()
-                    ) {
-                        $fail('Tahun ajaran tidak bisa diubah karena kelas sudah punya anggota.');
+                        || DB::table('promotion_batches')
+                            ->where('source_class_id', $class->id)
+                            ->exists()
+                        || DB::table('promotion_records')
+                            ->where('target_class_id', $class->id)
+                            ->exists();
+                    if ($hasHistory) {
+                        $fail('Tahun Ajaran tidak bisa diubah karena kelas sudah memiliki riwayat akademik.');
                     }
                 },
             ],
             'homeroom_teacher_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('users', 'id')->where('role', 'guru')->where('is_active', true),
-                Rule::unique('school_classes', 'homeroom_teacher_id')->where('academic_year_id', $yearId)->ignore($class),
+                Rule::exists('users', 'id')
+                    ->where('role', 'guru')
+                    ->where('is_active', true),
+                $teacherUnique,
             ],
         ];
     }

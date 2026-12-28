@@ -27,7 +27,9 @@ class SchoolClassTest extends TestCase
 
     private function payload(array $override = []): array
     {
-        return ['name' => 'X RPL 1', 'level' => 'X', 'academic_year' => '2026/2027', ...$override];
+        $year = AcademicYear::firstOrCreate(['name' => '2026/2027']);
+
+        return ['name' => 'X RPL 1', 'level' => 'X', 'academic_year_id' => $year->id, ...$override];
     }
 
     public function test_guest_is_redirected_to_login(): void

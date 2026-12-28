@@ -42,4 +42,30 @@ class RoleAccessTest extends TestCase
             $this->get(route($role->dashboardRoute()))->assertRedirect(route('login'));
         }
     }
+
+    public function test_teacher_pages_are_only_available_to_teachers(): void
+    {
+        $teacherRoutes = [
+            'guru.dashboard',
+            'guru.classes',
+            'guru.calendar',
+            'guru.materials.index',
+            'guru.assignments',
+            'guru.quizzes',
+            'guru.attendance',
+            'guru.analytics',
+        ];
+
+        foreach ($teacherRoutes as $route) {
+            $this->actingAs(User::factory()->create(['role' => UserRole::Guru]))
+                ->get(route($route))
+                ->assertOk();
+
+            foreach ([UserRole::Admin, UserRole::Murid] as $role) {
+                $this->actingAs(User::factory()->create(['role' => $role]))
+                    ->get(route($route))
+                    ->assertForbidden();
+            }
+        }
+    }
 }

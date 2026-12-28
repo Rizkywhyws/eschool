@@ -72,9 +72,18 @@ class User extends Authenticatable
     /** @return BelongsToMany<SchoolClass, $this> */
     public function schoolClasses(): BelongsToMany
     {
-        return $this->belongsToMany(SchoolClass::class, 'class_student', 'student_id', 'school_class_id')
-            ->withPivot('academic_year')
-            ->withTimestamps();
+        return $this->belongsToMany(
+            SchoolClass::class,
+            'class_members',
+            'student_id',
+            'school_class_id',
+        )->withPivot([
+            'academic_year_id',
+            'status',
+            'active_marker',
+            'started_at',
+            'ended_at',
+        ])->withTimestamps();
     }
 
     /** @param Builder<User> $query */
@@ -114,5 +123,11 @@ class User extends Authenticatable
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class, 'teacher_id');
+    }
+
+    /** @return HasMany<TaskSubmission, $this> */
+    public function taskSubmissions(): HasMany
+    {
+        return $this->hasMany(TaskSubmission::class, 'student_id');
     }
 }

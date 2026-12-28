@@ -1,0 +1,3976 @@
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+# SISEKOLAH — SCHOOL E-LEARNING PLATFORM
+
+Document Version: 2.5 (Revision R1)
+
+Revision Type: Consolidated Requirements Revision — Legacy Code Review and Workflow Clarification
+
+Previous Version: 2.5 — initial consolidated revision (26 December 2026)
+
+Revision Date: 27 December 2026
+
+Project Type: Existing Project Modernization
+
+Product Category: Learning Management System (LMS)
+
+Project Purpose: Developer Portfolio and Full-Stack Engineering Learning
+
+Backend: Laravel
+
+Frontend: React.js and TypeScript
+
+Frontend Integration: Inertia.js
+
+Styling: Tailwind CSS
+
+Database: Relational Database
+
+Primary Roles: Admin, Guru, Murid
+
+Project Status: Modernization and Development
+
+Document Language: Bahasa Indonesia
+
+
+# REVISION SUMMARY — VERSION 2.5
+
+Versi 2.5 merupakan revisi konsolidasi dari PRD versi 2.4.
+
+Seluruh kebutuhan fungsional, pembagian tanggung jawab pengguna, aturan bisnis, workflow pembelajaran, administrasi akademik, import Excel, dan tata kelola kenaikan kelas pada versi 2.4 tetap dipertahankan.
+
+Perubahan utama versi 2.5 adalah penyesuaian arah pengembangan agar lebih seimbang dan tidak terlalu berfokus pada security.
+
+Perubahan tersebut mencakup:
+
+- Memperkuat fokus pengembangan pada penyelesaian workflow administrasi dan pembelajaran secara end-to-end.
+- Menempatkan functionality dan business logic sebagai prioritas utama pengembangan.
+- Memperkuat kebutuhan UI/UX dan usability agar aplikasi tidak hanya berfungsi, tetapi juga nyaman digunakan.
+- Memperluas persyaratan evaluasi performa database, backend, dan frontend.
+- Memperjelas reliability dan konsistensi data sebagai bagian dari kualitas sistem.
+- Menjadikan security sebagai standar dasar yang diterapkan pada setiap fitur sesuai tingkat risikonya.
+- Menghindari duplikasi persyaratan security pada bagian testing dan development constraints.
+- Menambahkan klasifikasi prioritas pengembangan berdasarkan workflow dan ketergantungan fitur.
+- Menggunakan pendekatan incremental dan vertical development agar frontend, backend, database, dan testing dikembangkan secara terintegrasi.
+- Memperkuat dokumentasi engineering dan keputusan teknis sebagai bagian dari kebutuhan portfolio.
+- Memastikan penambahan kompleksitas, dependency, dan optimasi memiliki alasan teknis yang jelas.
+
+Versi 2.5 tidak mengubah pembagian tanggung jawab Admin, Guru, dan Murid.
+
+Keputusan akademik kenaikan kelas tetap ditetapkan oleh sekolah melalui proses di luar aplikasi. Admin hanya memasukkan dan menjalankan keputusan tersebut secara administratif.
+
+Versi 2.5 menjadi dokumen acuan utama untuk pengembangan SiSekolah selanjutnya.
+
+Revisi R1 (27 Desember 2026) mempertahankan ruang lingkup dan keputusan bisnis versi 2.5, serta memperjelas persyaratan berdasarkan penelaahan kode frontend Murid dan tiga kumpulan kode backend legacy (Admin, Guru, dan Murid). Revisi ini bukan penggantian arah produk dan bukan persetujuan untuk menyalin implementasi PHP lama ke Laravel.
+
+Penyesuaian utama Revision R1:
+
+- Menambahkan baseline bukti implementasi legacy agar fitur yang pernah dibuat dapat dibedakan dari fitur yang baru direncanakan atau belum terverifikasi.
+- Memperjelas bahwa import legacy dengan keberhasilan parsial dan kolom password tidak memenuhi persyaratan import baru yang all-or-nothing, tanpa password dalam spreadsheet, dan melalui preview.
+- Memperjelas bahwa endpoint kenaikan kelas legacy yang hanya mengubah teks kelas bukan implementasi riwayat kelas dan tata kelola kenaikan kelas yang ditargetkan.
+- Mempertegas pemisahan penugasan Guru dengan jadwal mengajar sebagai dasar otorisasi dan pengelolaan aktivitas pembelajaran.
+- Memperjelas validasi server-side untuk identitas Murid/Guru, kepemilikan tugas/kuis, waktu pengerjaan kuis, dan penyimpanan jawaban.
+- Memperjelas status pengumpulan, penilaian, dan publikasi nilai agar tidak tercampur.
+- Mempertahankan referensi UI/UX Murid seperti jadwal, pelajaran sekarang/berikutnya, timeline, kalender, status tugas, progres soal, timer, dan rekap presensi, tetapi mengganti perilaku legacy yang tidak sesuai dengan aturan bisnis baru.
+- Menetapkan bahwa materi yang tersedia tidak otomatis berarti materi telah dibaca; progres membaca hanya dapat dihitung jika aktivitas tersebut benar-benar dilacak.
+- Menegaskan bahwa grafik dan kalender target menggunakan data aplikasi dan komponen native React, bukan salinan statis atau Power BI Embedded.
+- Memperbarui daftar keputusan yang sudah ditetapkan dan pertanyaan yang masih memerlukan konfirmasi.
+- Menambahkan fitur ekspor daftar pengguna sebagai peningkatan opsional, bukan prasyarat utama workflow import.
+
+Dokumen ini tetap menggunakan nomor versi 2.5 sesuai permintaan revisi dokumen. Penanda R1 membedakan revisi ini dari dokumen 2.5 awal.
+
+
+# 0. LEGACY CODE REVIEW AND REQUIREMENT BASELINE — REVISION R1
+
+Bagian ini mencatat apa yang dapat dibuktikan dari file legacy yang ditelaah. Tujuannya adalah menjaga traceability antara aplikasi lama dan kebutuhan SiSekolah, bukan menjadikan source code lama sebagai desain teknis final.
+
+## 0.1 Sumber yang Ditelaah
+
+Dokumen dan file yang menjadi dasar revisi:
+
+- PRD SiSekolah v2.5 awal, revisi 26 Desember 2026.
+- `Backend Admin.txt` — kumpulan handler PHP legacy untuk administrasi.
+- `Backend Guru.txt` — kumpulan handler PHP legacy untuk aktivitas Guru.
+- `Backend Siswa.txt` — kumpulan handler PHP legacy untuk aktivitas Murid.
+- `kode murid.txt` — referensi halaman Murid, interaksi UI, query, dan sebagian logika PHP legacy.
+
+File yang diberikan belum mencakup dump SQL/schema database, seluruh folder backend, konfigurasi server, maupun seluruh endpoint yang dipanggil oleh frontend. Karena itu, hasil telaah hanya menyatakan apa yang tampak pada file tersebut. Fitur yang tidak ditemukan pada file yang diberikan berstatus **belum terverifikasi**, bukan otomatis dinyatakan tidak pernah ada pada project lama.
+
+## 0.2 Kategori Bukti
+
+Gunakan kategori berikut ketika membandingkan legacy dengan target:
+
+- **Terlihat pada kode:** terdapat handler, query, atau alur UI yang menunjukkan fungsi tersebut pernah dibuat.
+- **Terlihat sebagian:** ada halaman atau sebagian proses, tetapi alur end-to-end atau aturan bisnisnya belum dapat dipastikan.
+- **Belum terlihat pada file yang diberikan:** tidak ditemukan bukti yang cukup pada kumpulan file yang tersedia.
+- **Belum dapat diverifikasi:** membutuhkan schema database, endpoint lain, konfigurasi, atau pengujian runtime.
+
+Keberadaan kode tidak otomatis membuktikan fitur berjalan benar, aman, konsisten, atau lengkap.
+
+## 0.3 Ringkasan Bukti Legacy per Role
+
+### A. Admin
+
+Fungsi yang terlihat:
+
+- Membuat akun Guru dan profil Guru.
+- Membuat akun Murid dan profil Murid.
+- Mengubah identitas Guru/Murid dan email akun; perubahan password dilakukan melalui form admin pada implementasi lama.
+- Menghapus akun dan profil Guru/Murid.
+- Menyediakan template Excel Murid dan proses import file `.xlsx`, `.xls`, dan `.csv`.
+- Menampilkan data Murid melalui endpoint daftar sederhana.
+- Membuat dan mengubah mata pelajaran.
+- Menghubungkan Guru dengan mata pelajaran melalui relasi `gurumapel`.
+- Membuat, mengubah, dan menghapus jadwal melalui tabel `jadwalmapel`.
+- Menyediakan endpoint `naik-kelas.php` yang menerima daftar NIS dan satu kelas tujuan, kemudian mengubah nilai `kelas` pada `dataSiswa`.
+
+Kesenjangan yang terlihat:
+
+- Proses pembuatan akun dan profil belum konsisten dibungkus dalam satu transaksi.
+- Pembuatan akun individual menggunakan password default pada kode yang terlihat.
+- Template import Murid memasukkan kolom password, kelas, dan jurusan langsung dari spreadsheet.
+- Import legacy memungkinkan sebagian baris berhasil dan sebagian gagal dalam satu proses; ini bertentangan dengan keputusan all-or-nothing pada PRD target.
+- Template/handler import Guru tidak terlihat pada file Admin yang diberikan.
+- Endpoint daftar Murid yang terlihat mengambil semua baris tanpa pencarian, filter, atau pagination di endpoint tersebut.
+- Penghapusan akun dilakukan secara permanen pada handler yang terlihat; dampaknya pada riwayat akademik tidak dapat dipastikan tanpa schema.
+- Endpoint kenaikan kelas menggunakan daftar kelas statis dan mengubah satu kolom kelas; tidak terlihat konteks tahun ajaran, riwayat keanggotaan, preview, tindakan tinggal kelas/pindah/lulus, maupun audit proses.
+- Pada potongan endpoint kenaikan kelas yang ditelaah, pemeriksaan autentikasi dan role Admin tidak terlihat.
+
+Perlakuan target:
+
+- Pertahankan kebutuhan CRUD identitas, mapel, penugasan Guru, jadwal, import, dan administrasi kelas.
+- Bangun ulang import sesuai aturan PRD, bukan menyalin mekanisme import parsial/password spreadsheet.
+- Bangun ulang kenaikan kelas sebagai perubahan penempatan berbasis tahun ajaran dan riwayat kelas.
+- Pertahankan penghapusan hanya apabila aman bagi relasi; utamakan deaktivasi/arsip untuk identitas yang sudah memiliki riwayat akademik.
+
+### B. Guru
+
+Fungsi yang terlihat:
+
+- Mengambil mata pelajaran Guru dari relasi `gurumapel`.
+- Mengambil kelas mengajar dari `jadwalmapel` berdasarkan Guru dan mata pelajaran.
+- Mengambil daftar tugas dan detail tugas.
+- Menampilkan daftar Murid dalam kelas beserta status pengumpulan tugas.
+- Menyimpan nilai tugas melalui handler koreksi.
+- Mengambil daftar kuis esai dan status pengerjaan Murid.
+- Menampilkan jawaban esai Murid dan menyimpan nilai per soal.
+
+Kesenjangan yang terlihat:
+
+- Sebagian endpoint memeriksa role Guru, tetapi pemeriksaan kepemilikan tugas/kuis terhadap penugasan Guru belum konsisten terlihat.
+- Sebagian handler menggunakan `idAkun`, NIP, ID tugas, atau ID kuis dari parameter request; identitas Guru dan kewenangannya harus diturunkan serta divalidasi di backend.
+- Daftar Murid pada beberapa handler diikuti query nilai/jawaban per Murid atau per soal, yang berpotensi menimbulkan N+1 query.
+- Penyimpanan koreksi esai belum terlihat menggunakan satu transaksi untuk seluruh perubahan.
+- Perhitungan nilai akhir legacy mengambil rata-rata nilai lalu menaruhnya ke salah satu record jawaban, sehingga nilai per soal dan nilai akhir tercampur.
+- Handler yang terlihat untuk daftar koreksi quiz mengambil kuis bertipe esai; ini bukan bukti bahwa seluruh alur tiga tipe soal telah terimplementasi konsisten.
+
+Perlakuan target:
+
+- Guru hanya dapat membaca dan mengubah kelas, mata pelajaran, materi, tugas, kuis, pengumpulan, nilai, dan presensi yang termasuk penugasannya.
+- Penugasan Guru menjadi dasar kewenangan; jadwal mengajar menjadi agenda operasional dan tidak menggantikan validasi penugasan.
+- Koreksi tugas/kuis, nilai per komponen, nilai akhir, feedback, serta publikasi dipisahkan.
+- Query agregat dan daftar besar dirancang agar tidak memicu N+1 yang tidak perlu.
+
+### C. Murid
+
+Fungsi yang terlihat pada backend dan halaman legacy:
+
+- Mengakses detail materi berdasarkan kelas Murid.
+- Mengambil informasi tugas yang dikaitkan dengan materi, termasuk deadline, lampiran Guru, status pengumpulan, waktu pengumpulan, nilai, dan file Murid.
+- Mengirim file tugas serta memperbarui file pengumpulan yang sudah ada.
+- Menandai pengumpulan sebagai tepat waktu atau terlambat berdasarkan waktu server pada handler yang terlihat.
+- Mengambil informasi kuis, waktu mulai/selesai, jumlah soal, dan hasil pengerjaan.
+- Mengirim jawaban pilihan ganda, multi-select, dan esai.
+- Melakukan pemeriksaan otomatis untuk soal objektif dan menyimpan jawaban esai untuk koreksi Guru.
+- Menampilkan halaman hasil/pembahasan quiz.
+- Menampilkan dashboard dengan jadwal mingguan, pelajaran sekarang/berikutnya, kalender bulanan, timeline aktivitas, statistik, aktivitas terbaru, dan informasi kelas.
+- Menampilkan daftar mata pelajaran, materi, tugas, kuis, rekap nilai, presensi, rekap kehadiran, profil, dan antarmuka penggantian password.
+- Menyediakan input token presensi serta unggah dokumen izin/sakit pada alur legacy.
+
+Kesenjangan yang terlihat:
+
+- Handler submit quiz menerima NIS dari request Murid. Target harus mengambil identitas Murid dari akun terautentikasi, bukan mempercayai NIS yang dikirim browser.
+- Penghapusan jawaban lama pada submit quiz dilakukan sebelum transaksi dimulai pada kode yang terlihat. Ini berisiko membuat jawaban lama hilang ketika proses berikutnya gagal.
+- Pemeriksaan waktu quiz dan jumlah percobaan tidak boleh hanya bergantung pada halaman awal atau JavaScript.
+- Proses penilaian otomatis legacy menghitung skor objektif berdasarkan soal yang dijawab dan membandingkan multi-select sebagai kumpulan jawaban yang harus sama persis. Target mengikuti konfigurasi skor yang ditetapkan Guru dan perhitungan di backend.
+- Nilai `hasilquiz` legacy dapat merepresentasikan skor objektif meskipun masih ada esai yang belum dikoreksi. Target harus memisahkan skor otomatis dan nilai akhir.
+- Upload tugas legacy hanya memperlihatkan file sebagai input utama; target tetap mendukung jawaban teks dan/atau file sesuai konfigurasi tugas.
+- Validasi file yang terlihat banyak mengandalkan ekstensi file; target memvalidasi jenis, ukuran, dan konten file di backend.
+- Pada alur izin/sakit legacy, unggahan surat dapat langsung mengubah status record presensi menjadi Izin/Sakit. Perilaku ini tidak dipakai pada target: pengajuan yang masih menunggu persetujuan tidak mengubah catatan kehadiran.
+
+### D. Referensi UX Murid yang Dipertahankan
+
+Referensi halaman Murid lama menunjukkan pola interaksi yang layak dipertimbangkan untuk UI baru:
+
+- Dashboard menonjolkan jadwal, pelajaran saat ini, pelajaran berikutnya, timeline, dan aktivitas terbaru.
+- Kalender bulanan digunakan untuk orientasi tanggal.
+- Halaman mata pelajaran menjadi jalur masuk ke materi dan tugas.
+- Detail tugas menunjukkan deadline, status pengumpulan, file yang sudah dikirim, waktu submit, nilai, dan feedback apabila tersedia.
+- Halaman quiz menyediakan konfirmasi mulai, timer, indikator progres, navigasi soal sebelumnya/berikutnya, penanda soal terjawab, serta submit manual/otomatis saat waktu habis.
+- Halaman presensi menyediakan input token, status pertemuan, riwayat, dan pengajuan dokumen izin/sakit.
+
+Pola UX tersebut dapat diadaptasi, tetapi seluruh aturan penting tetap harus diputuskan dan ditegakkan backend. Timer atau status yang hanya dihitung di browser bukan sumber kebenaran.
+
+## 0.4 Pemetaan Legacy ke Target
+
+| Area | Bukti pada kode lama | Status bukti | Perlakuan pada SiSekolah |
+|---|---|---|---|
+| Akun dan profil Guru/Murid | Create, edit, delete akun/profil | Terlihat sebagian | Pertahankan use case; bangun ulang dengan transaksi, validasi unik, aktivasi, dan kebijakan arsip |
+| Daftar pengguna | Endpoint daftar Murid sederhana | Terlihat sebagian | Lengkapi pencarian, filter, sorting, pagination, dan otorisasi |
+| Import Murid | Template dan handler import Excel | Terlihat | Ganti aturan password spreadsheet dan partial success dengan preview + all-or-nothing |
+| Import Guru | Tidak terlihat pada file Admin yang diberikan | Belum terverifikasi | Tetap menjadi kebutuhan target PRD |
+| Mata pelajaran | Create/update/delete | Terlihat sebagian | Pertahankan dengan validasi relasi dan riwayat |
+| Penugasan Guru | Relasi Guru–mapel serta kelas melalui jadwal | Terlihat sebagian | Tegaskan entitas penugasan Guru–kelas–mapel–tahun ajaran |
+| Jadwal | Create/update/delete jadwal | Terlihat sebagian | Pertahankan dengan validasi konflik dan tahun ajaran |
+| Tahun ajaran dan riwayat kelas | Tidak terlihat jelas pada backend yang diberikan | Belum terverifikasi | Tetap menjadi kebutuhan target; jangan diganti dengan kolom `kelas` di profil |
+| Kenaikan kelas | Update langsung kolom kelas | Terlihat, tetapi tidak memenuhi target | Rancang ulang berdasarkan keputusan sekolah, preview, transaksi, dan riwayat |
+| Materi | Murid membaca detail materi berdasarkan kelas | Terlihat sebagian | Lengkapi CRUD/publikasi Guru dan otorisasi Murid |
+| Tugas dan pengumpulan | Detail tugas, upload/update file, rekap dan koreksi | Terlihat sebagian | Lengkapi teks/file, status penilaian/publikasi, feedback, dan aturan resubmission |
+| Quiz | Detail, submit jawaban, skor objektif, koreksi esai | Terlihat sebagian | Rancang ulang attempt, timer server, hybrid grading, dan publikasi hasil |
+| Presensi token | Input token dan bagian proses validasi terlihat pada sumber Murid | Terlihat sebagian | Validasi ulang lifecycle sesi, token, duplikasi, waktu, dan hak akses |
+| Izin/sakit | Upload dokumen yang dapat langsung mengubah status presensi | Terlihat, tetapi tidak sesuai target | Pisahkan request, approval, dan perubahan attendance record |
+| Dashboard/kalender | Jadwal, timeline, kalender, statistik dan aktivitas | Terlihat sebagian | Implementasi ulang dari data aktual; native React; tidak menyimpan event duplikat |
+| Grafik | Integrasi Power BI lama dan komentar statistik sederhana | Terlihat sebagian | Ganti dengan agregasi backend dan chart native React |
+| Schema/constraint database | Nama tabel terlihat dari query, dump SQL tidak tersedia | Belum dapat diverifikasi | Audit schema sebelum menetapkan migrasi dan relasi final |
+
+## 0.5 Aturan Interpretasi Kode Lama
+
+1. Kode legacy adalah bukti kebutuhan dan riwayat implementasi, bukan standar kualitas target.
+2. Jangan memindahkan endpoint PHP menjadi controller Laravel secara satu-banding-satu tanpa menilai ulang business logic.
+3. Jangan menganggap keberadaan halaman atau tombol membuktikan workflow end-to-end telah selesai.
+4. Jangan menganggap tidak adanya endpoint pada file yang diberikan membuktikan fitur tidak pernah ada pada project lama.
+5. Jangan menetapkan nama tabel, tipe kolom, foreign key, index, atau strategi migrasi final sebelum schema database lama dan kebutuhan database SiSekolah diperiksa.
+6. Fitur legacy yang bertentangan dengan keputusan bisnis PRD v2.5 harus mengikuti aturan target, bukan perilaku legacy.
+7. Perilaku UI yang masih relevan dapat dipertahankan tanpa mempertahankan struktur HTML, query, session, atau endpoint legacy.
+
+## 0.6 Keputusan Revisi yang Menjadi Acuan Implementasi
+
+- **Identitas:** NIP, NIS, dan NISN adalah identifier, bukan nilai untuk operasi aritmetika. Simpan dan validasi sebagai string agar leading zero dan format alfanumerik tidak hilang.
+- **Kewenangan Guru:** akses terhadap kelas dan mata pelajaran berasal dari penugasan Guru yang valid pada tahun ajaran terkait. Jadwal adalah sumber agenda dan tidak boleh menjadi satu-satunya pemeriksaan kepemilikan konten.
+- **Identitas Murid:** NIS, account ID, dan identitas Murid yang sedang login diturunkan dari user terautentikasi di backend; jangan percaya NIS atau NIP yang dikirim sebagai identitas pemilik dari browser.
+- **Import:** kesalahan validasi membatalkan kelayakan konfirmasi batch. Penyimpanan harus all-or-nothing. Spreadsheet tidak boleh memuat password, role, status aktif, atau status aktivasi.
+- **Kenaikan kelas:** perubahan kelas tidak boleh menimpa satu kolom pada profil Murid. Penempatan harus memiliki konteks tahun ajaran serta riwayat.
+- **Tugas:** backend mencatat waktu pengumpulan. Secara default, pengumpulan setelah deadline tetap diterima dan ditandai terlambat agar dapat dinilai; keterlambatan tidak otomatis mengurangi nilai. Kebijakan resubmission dan batas waktu penggantian file harus ditentukan secara eksplisit.
+- **Quiz:** server menjadi sumber kebenaran untuk waktu mulai, waktu berakhir, attempt, validitas soal, dan submit. Timer frontend hanya membantu UX. Jawaban dan identitas pemilik tidak boleh dapat diganti melalui manipulasi request.
+- **Penilaian quiz:** skor pilihan ganda/multi-select, skor esai, nilai akhir, feedback, status selesai, dan status publikasi harus dapat dibedakan.
+- **Presensi:** token berlaku untuk satu sesi, validasi dan pencatatan dilakukan di backend. Pengajuan izin/sakit disimpan sebagai pengajuan terpisah; status pending tidak langsung mengubah attendance record.
+- **File:** jangan menaruh upload pada direktori publik dengan permission longgar atau URL `localhost` yang ditanam di kode. Gunakan penyimpanan terkelola dan akses file yang sesuai hak pengguna.
+- **ID:** jangan membuat ID berurutan menggunakan pola `MAX(id) + 1` pada request yang dapat berjalan bersamaan. Gunakan mekanisme ID database atau generator yang aman sesuai kebutuhan.
+- **Penghapusan:** jangan melakukan hard delete jika record terkait nilai, presensi, submission, atau riwayat kelas masih diperlukan. Gunakan deaktivasi/arsip atau kebijakan penghapusan yang menjaga referensi historis.
+- **Dashboard:** angka statistik harus memiliki definisi dan sumber data. Jumlah materi yang tersedia tidak boleh diberi label “materi dibaca” atau “progres membaca” tanpa event tracking.
+- **Ekspor pengguna:** ekspor hasil daftar pengguna berdasarkan filter dapat ditambahkan sebagai peningkatan opsional untuk membantu administrasi. Fitur ini bukan prasyarat import dan bukan pengganti pagination atau pencarian.
+
+## 0.7 Tabel Legacy yang Terlihat
+
+Query dalam file legacy menyebut nama tabel berikut: `akun`, `dataGuru`, `dataSiswa`, `mapel`, `gurumapel`, `jadwalmapel`, `materi`, `tugas`, `pengumpulantugas`, `quiz`, `soalquiz`, `jawabanquiz`, `hasilquiz`, `buatpresensi`, dan `presensisiswa`.
+
+Daftar tersebut hanya inventaris nama tabel yang muncul pada query. Daftar ini bukan schema final, bukan keputusan untuk memakai kembali nama tabel, dan tidak membuktikan foreign key, unique constraint, tipe kolom, cascade rule, atau index yang berlaku. Struktur final harus ditentukan setelah dump/schema database diperoleh dan diaudit.
+
+## 0.8 Keputusan dan Pertanyaan yang Masih Terbuka
+
+Keputusan yang sudah jelas pada PRD v2.5 dan ditegaskan pada Revision R1:
+
+- Import bersifat all-or-nothing.
+- Admin memilih kelas dan tahun ajaran tujuan saat import Murid.
+- Import membuat pengguna baru dan tidak memperbarui pengguna lama secara diam-diam.
+- Password tidak dimasukkan ke spreadsheet.
+- Keputusan akademik naik/tinggal/pindah/lulus berasal dari sekolah di luar aplikasi.
+- Pengajuan izin/sakit yang masih pending tidak mengubah catatan kehadiran.
+- Tugas dan kuis hanya dihitung selesai berdasarkan event pengumpulan/submission yang berhasil, bukan berdasarkan tampilan UI.
+
+Hal yang masih perlu dikonfirmasi dan tidak boleh ditebak:
+
+- Schema SQL lengkap, foreign key, unique constraint, dan index database lama.
+- Batas ukuran, jenis MIME, dan jumlah file lampiran materi/tugas/pengumpulan.
+- Apakah tugas dapat mengharuskan teks, file, atau kombinasi keduanya pada setiap tugas.
+- Batas resubmission/penggantian pengumpulan dan kapan penggantian ditutup.
+- Jumlah attempt quiz dan kebijakan attempt ulang.
+- Durasi kuis serta apakah timer dihitung sejak sesi dimulai atau dari batas waktu global.
+- Bobot dan formula multi-select, bobot tiap soal, dan formula nilai akhir lintas aktivitas.
+- Pihak yang berwenang menyetujui izin/sakit dan aturan perubahan presensi setelah persetujuan.
+- Panjang token, masa berlaku, serta aturan sesi presensi khusus/pengganti.
+- Mekanisme aktivasi akun pengguna baru.
+- Batas ukuran file dan jumlah baris untuk import Excel.
+- Periode dan skema tahun ajaran serta detail pemetaan kelas tujuan.
+- Kebijakan KKM, rata-rata nilai, dan periode agregasi analitik.
+
+
+# 1. PROJECT OVERVIEW
+
+## 1.1 Background
+
+SiSekolah merupakan aplikasi E-Learning berbasis web yang awalnya dikembangkan sebagai proyek perkuliahan semester 3.
+
+Proyek tersebut akan dikembangkan kembali melalui proses modernisasi yang mencakup antarmuka, arsitektur aplikasi, kualitas kode, business logic, performa, integritas data, keamanan, dan pengalaman pengguna.
+
+Aplikasi dirancang untuk mendemonstrasikan implementasi Learning Management System yang mengintegrasikan aktivitas administrasi dan pembelajaran digital antara tiga jenis pengguna:
+
+- Admin.
+- Guru.
+- Murid.
+
+Proyek ini tidak ditujukan sebagai sistem operasional sekolah yang sebenarnya.
+
+Seluruh aktivitas pembelajaran dan data yang digunakan merupakan simulasi untuk kebutuhan demonstrasi dan portfolio developer.
+
+Modernisasi harus mempertahankan fungsionalitas penting dari project lama sekaligus memperbaiki kekurangan dari sisi desain, business logic, arsitektur, efisiensi proses, keamanan, dan maintainability.
+
+Pengembangan dilakukan secara bertahap dengan mempertimbangkan kondisi implementasi aktual dan kebutuhan sistem.
+
+## 1.2 Product Vision
+
+Membangun platform E-Learning berbasis web yang modern, profesional, intuitif, responsif, dan memiliki implementasi full-stack yang terstruktur.
+
+SiSekolah harus mampu menggambarkan alur administrasi sekolah dan pembelajaran digital melalui integrasi fitur antara Admin, Guru, dan Murid.
+
+Aplikasi tidak hanya harus memiliki fitur yang dapat digunakan, tetapi juga harus menunjukkan penerapan engineering yang baik, mulai dari desain database, implementasi business logic, interaksi frontend dan backend, efisiensi proses, hingga pengelolaan kualitas aplikasi.
+
+## 1.3 Project Objectives
+
+Tujuan pengembangan SiSekolah adalah:
+
+1. Memodernisasi UI/UX seluruh halaman aplikasi.
+2. Mempertahankan dan menyempurnakan fitur penting dari project lama.
+3. Mengembangkan workflow administrasi dan pembelajaran secara terintegrasi.
+4. Menerapkan arsitektur frontend dan backend yang terstruktur.
+5. Mengembangkan business logic yang sesuai dengan kebutuhan LMS.
+6. Menerapkan authentication dan role-based authorization sebagai fondasi aplikasi.
+7. Memperbaiki desain database, relasi, dan integritas data.
+8. Mengembangkan pengelolaan pengguna, kelas, mata pelajaran, tahun ajaran, dan penugasan Guru.
+9. Mengimplementasikan materi, tugas, pengumpulan, kuis, dan penilaian.
+10. Mengimplementasikan sistem presensi dan pengajuan izin atau sakit.
+11. Mengembangkan dashboard, kalender, dan analitik berdasarkan data aktual.
+12. Meningkatkan efisiensi proses administrasi melalui fitur import dan pengelolaan data massal.
+13. Mempertahankan riwayat akademik dan konsistensi data antar tahun ajaran.
+14. Meningkatkan performa aplikasi melalui evaluasi database, query, proses backend, dan frontend.
+15. Meningkatkan reliability melalui error handling, database transaction, dan pengujian workflow.
+16. Menerapkan automated testing untuk memverifikasi fungsionalitas dan business logic.
+17. Menerapkan standar keamanan yang sesuai dengan karakteristik dan risiko setiap fitur.
+18. Menghasilkan aplikasi full-stack yang dapat didemonstrasikan sebagai portfolio developer.
+19. Mendokumentasikan keputusan teknis, struktur aplikasi, dan hasil evaluasi kualitas.
+
+## 1.4 Product Principles
+
+Pengembangan mengikuti prinsip berikut:
+
+- Functionality First: setiap fitur harus memenuhi kebutuhan dan workflow pengguna.
+- Business Logic Accuracy: aturan bisnis harus diterapkan secara konsisten di backend.
+- User Experience: aplikasi harus intuitif, responsif, dan mudah digunakan.
+- Data Integrity: setiap data harus memiliki relasi dan konsistensi yang benar.
+- Separation of Responsibilities: setiap role dan komponen memiliki tanggung jawab yang jelas.
+- Maintainability: kode harus mudah dibaca, diuji, dan dikembangkan.
+- Performance Awareness: performa dievaluasi berdasarkan pengukuran dan kebutuhan nyata.
+- Reliability: sistem harus mampu menangani kondisi gagal tanpa merusak konsistensi data.
+- Security by Design: keamanan menjadi bagian dari implementasi setiap fitur, bukan tujuan pengembangan yang berdiri sendiri.
+- Simplicity: kompleksitas hanya ditambahkan apabila memberikan manfaat teknis atau bisnis.
+- Incremental Development: pengembangan dilakukan bertahap berdasarkan prioritas dan ketergantungan fitur.
+- Historical Data Integrity: perubahan data akademik tidak boleh menghilangkan riwayat sebelumnya.
+- Evidence-Based Improvement: keputusan optimasi harus didukung hasil evaluasi, bukan asumsi.
+
+
+# 2. PROJECT SCOPE
+
+## 2.1 In Scope
+
+### A. Administrasi
+
+- Authentication dan authorization.
+- Manajemen pengguna.
+- Manajemen identitas Guru.
+- Manajemen identitas Murid.
+- Import pengguna melalui Excel.
+- Manajemen tahun ajaran.
+- Manajemen kelas.
+- Manajemen anggota kelas.
+- Riwayat keanggotaan kelas.
+- Kenaikan kelas Murid secara massal.
+- Penanganan Murid yang tinggal kelas, pindah kelas, atau lulus.
+- Manajemen mata pelajaran.
+- Penugasan Guru.
+- Manajemen jadwal pelajaran.
+- Dashboard Admin.
+- Status administrasi.
+- Aktivitas administrasi terbaru.
+
+### B. Pembelajaran
+
+- Dashboard Guru.
+- Kalender agenda Guru.
+- Manajemen kelas yang diajar.
+- Manajemen materi.
+- Manajemen tugas.
+- Pengumpulan tugas.
+- Manajemen kuis.
+- Pengerjaan kuis.
+- Penilaian otomatis.
+- Penilaian manual.
+- Penilaian hybrid.
+- Rekap nilai.
+- Dashboard Murid.
+- Kalender agenda Murid.
+- Statistik pembelajaran Guru dan Murid.
+
+### C. Presensi
+
+- Pembuatan sesi presensi.
+- Token presensi.
+- Validasi token.
+- Pencatatan kehadiran.
+- Rekap presensi.
+- Riwayat kehadiran.
+- Pengajuan izin dan sakit.
+- Unggah dokumen pendukung.
+
+### D. Engineering
+
+- Modernisasi UI/UX.
+- Refactoring frontend dan backend.
+- Database improvement.
+- Business logic improvement.
+- Performance evaluation.
+- Reliability improvement.
+- Automated testing.
+- Integration testing.
+- Authorization testing.
+- Validation testing.
+- Regression testing.
+- Dokumentasi engineering.
+- Deployment untuk demonstrasi portfolio.
+
+## 2.2 Out of Scope
+
+Fitur berikut tidak menjadi bagian pengembangan saat ini:
+
+- Integrasi Dapodik.
+- Integrasi sistem akademik sekolah sebenarnya.
+- Sistem pembayaran sekolah.
+- Manajemen keuangan.
+- Manajemen kepegawaian.
+- Penerimaan siswa baru.
+- Video conference.
+- Chat real-time.
+- Integrasi layanan pihak ketiga yang tidak diperlukan.
+- Aplikasi mobile native terpisah.
+- Sistem operasional sekolah berskala institusi.
+- Arsitektur microservices.
+- Infrastruktur distributed system yang tidak memiliki kebutuhan nyata.
+- Implementasi message broker atau sistem caching tambahan tanpa alasan teknis.
+
+## 2.3 Development Priority
+
+Pengembangan SiSekolah dilakukan berdasarkan prioritas kebutuhan, ketergantungan fitur, dan manfaat terhadap keseluruhan workflow LMS.
+
+### Priority 1. Core Administrative and Learning Workflow
+
+Fokus pada penyelesaian alur utama aplikasi.
+
+- Manajemen pengguna.
+- Identitas Guru dan Murid.
+- Manajemen tahun ajaran.
+- Manajemen kelas.
+- Manajemen anggota kelas.
+- Manajemen mata pelajaran.
+- Penugasan Guru.
+- Manajemen jadwal.
+- Dashboard dasar Admin, Guru, dan Murid.
+- Kelas Saya.
+- Materi pembelajaran.
+- Manajemen tugas.
+- Pengumpulan tugas.
+- Penilaian tugas.
+
+Target:
+
+Admin dapat menyiapkan kebutuhan akademik, Guru dapat mengelola aktivitas pembelajaran, dan Murid dapat mengikuti pembelajaran melalui aplikasi.
+
+### Priority 2. Learning Management Enhancement
+
+Fokus pada pengembangan aktivitas pembelajaran lebih lengkap.
+
+- Manajemen kuis.
+- Pengerjaan kuis.
+- Pilihan ganda.
+- Multi-select.
+- Esai.
+- Penilaian otomatis.
+- Penilaian manual.
+- Penilaian hybrid.
+- Publikasi nilai.
+- Rekap nilai.
+- Presensi berbasis token.
+- Rekap kehadiran.
+- Pengajuan izin dan sakit.
+
+Target:
+
+Workflow pembelajaran dapat berjalan secara lengkap, termasuk evaluasi dan pemantauan aktivitas Murid.
+
+### Priority 3. Academic Administration Enhancement
+
+Fokus pada efisiensi proses administrasi akademik.
+
+- Import pengguna secara massal.
+- Manajemen riwayat kelas.
+- Kenaikan kelas.
+- Penanganan Murid tinggal kelas.
+- Perpindahan kelas atau jurusan.
+- Kelulusan Murid.
+- Riwayat proses administrasi.
+
+Target:
+
+Proses administratif dapat dilakukan secara efisien dengan mempertahankan integritas data historis.
+
+### Priority 4. User Experience and Analytics
+
+Fokus pada penyempurnaan pengalaman penggunaan dan pemantauan aktivitas.
+
+- Kalender Guru.
+- Kalender Murid.
+- Dashboard statistik.
+- Completion Rate.
+- Analitik nilai.
+- Analitik kehadiran.
+- Aktivitas terbaru.
+- Responsive refinement.
+- Loading state.
+- Error state.
+- Empty state.
+- Penyempurnaan navigasi dan interaksi.
+
+Target:
+
+Pengguna dapat memahami aktivitas dan perkembangan pembelajaran melalui informasi yang relevan dan mudah digunakan.
+
+### Priority 5. Performance, Reliability, and Maintainability
+
+Fokus pada kualitas teknis aplikasi.
+
+- Database profiling.
+- Query optimization.
+- Index evaluation.
+- N+1 prevention.
+- Backend performance evaluation.
+- Frontend performance evaluation.
+- Error handling.
+- Reliability testing.
+- Database transaction review.
+- Refactoring.
+- Code quality improvement.
+
+Target:
+
+Aplikasi memiliki performa dan maintainability yang baik berdasarkan hasil evaluasi aktual.
+
+### Priority 6. Portfolio Preparation and Deployment
+
+Fokus pada kesiapan demonstrasi dan dokumentasi.
+
+- Demo accounts.
+- Demo data.
+- Installation guide.
+- Project documentation.
+- Architecture documentation.
+- Database documentation.
+- Testing documentation.
+- Performance evaluation report.
+- Deployment.
+- Portfolio demonstration.
+
+Target:
+
+SiSekolah siap digunakan sebagai demonstrasi kemampuan full-stack development.
+
+Prioritas tersebut merupakan panduan. Ketergantungan teknis dan kondisi implementasi aktual tetap harus dipertimbangkan sebelum menentukan urutan pengerjaan.
+
+
+# 3. TECHNOLOGY STACK
+
+| Layer | Technology |
+|---|---|
+| Backend | Laravel |
+| Frontend | React.js |
+| Language | TypeScript |
+| Styling | Tailwind CSS |
+| Integration | Inertia.js |
+| Database | Relational Database |
+| Authentication | Existing Laravel Authentication |
+| Visualization | Native React Chart Components |
+| Calendar | Native React Calendar Components |
+
+## 3.1 Technology Constraints
+
+1. Pertahankan teknologi utama yang sudah digunakan.
+2. Periksa versi framework dan dependency dari project aktual.
+3. Jangan mengganti library tanpa alasan teknis.
+4. Gunakan mekanisme komunikasi Laravel dan React yang sudah diterapkan.
+5. Jangan menambahkan REST API terpisah apabila Inertia.js sudah mencukupi.
+6. Jangan menambahkan dependency yang tidak diperlukan.
+7. Evaluasi library yang sudah tersedia sebelum menambahkan dependency baru.
+8. Gunakan fitur bawaan framework apabila sudah memenuhi kebutuhan.
+9. Setiap perubahan teknologi harus memiliki alasan teknis yang jelas.
+10. Hindari kompleksitas infrastruktur yang tidak memberikan manfaat terhadap kebutuhan project.
+
+## 3.2 Data Visualization
+
+Seluruh visualisasi statistik menggunakan native React.
+
+Ketentuan:
+
+- Tidak menggunakan Power BI Embedded.
+- Laravel menyediakan data statistik dan agregasi yang diperlukan.
+- React bertanggung jawab merender grafik.
+- Komponen grafik harus reusable.
+- Grafik harus responsif.
+- Grafik harus memiliki loading, error, dan empty state.
+- Data harus mengikuti role dan hak akses pengguna.
+- Evaluasi library grafik yang sudah tersedia sebelum menambahkan dependency baru.
+- Perhitungan statistik harus dilakukan secara konsisten di backend.
+- Data yang diberikan kepada frontend hanya mencakup informasi yang diperlukan.
+
+## 3.3 Calendar Implementation
+
+Kalender Guru dan Murid menggunakan komponen kalender React.
+
+Ketentuan:
+
+- Kalender menampilkan data dari sumber yang sudah ada.
+- Tidak membuat tabel jadwal atau aktivitas terpisah hanya untuk mengisi kalender.
+- Event memiliki kategori yang jelas.
+- Kalender mendukung navigasi tanggal dan bulan.
+- Kalender mendukung pemilihan tanggal untuk melihat agenda.
+- Kalender memiliki tampilan agenda atau daftar aktivitas sebagai alternatif.
+- Kalender harus responsif.
+- Data mengikuti role dan hak akses pengguna.
+- Kalender menggunakan sumber data utama yang sama dengan modul terkait.
+
+
+# 4. USER ROLES AND FUNCTIONAL REQUIREMENTS
+
+SiSekolah memiliki tiga role utama dengan tanggung jawab berbeda.
+
+# 4.1 ADMIN
+
+Admin bertanggung jawab atas administrasi dan konfigurasi utama sistem.
+
+Admin tidak bertanggung jawab mengelola materi, tugas, kuis, penilaian, maupun aktivitas pembelajaran harian.
+
+## A. Dashboard Admin
+
+Dashboard menjadi pusat pemantauan administrasi.
+
+### Ringkasan Data
+
+Menampilkan:
+
+- Total pengguna.
+- Total Guru.
+- Total Murid.
+- Total kelas.
+- Total mata pelajaran.
+- Total penugasan Guru.
+- Total jadwal pelajaran.
+
+Seluruh angka berasal dari database.
+
+### Status Administrasi
+
+Menampilkan:
+
+- Akun belum diaktifkan.
+- Akun nonaktif.
+- Guru belum memiliki penugasan.
+- Kelas yang belum memiliki konfigurasi administratif lengkap.
+- Jadwal yang mengalami konflik apabila indikator tersedia.
+
+Indikator hanya ditampilkan apabila memiliki definisi bisnis yang jelas.
+
+### Aktivitas Administrasi Terbaru
+
+Contoh:
+
+- Akun Guru ditambahkan.
+- Akun Murid ditambahkan.
+- Pengguna ditambahkan melalui import Excel.
+- Identitas pengguna diperbarui.
+- Akun diaktifkan atau dinonaktifkan.
+- Kelas dibuat atau diperbarui.
+- Kenaikan kelas diproses.
+- Mata pelajaran ditambahkan.
+- Penugasan Guru dibuat atau diperbarui.
+- Jadwal pelajaran dibuat atau diperbarui.
+
+### Akses Cepat
+
+- Manajemen Pengguna.
+- Import Pengguna.
+- Manajemen Kelas.
+- Kenaikan Kelas.
+- Manajemen Mata Pelajaran.
+- Penugasan Guru.
+- Manajemen Jadwal.
+
+Ketentuan:
+
+- Dashboard hanya menampilkan informasi administratif.
+- Tidak menampilkan aktivitas pembelajaran yang menjadi tanggung jawab Guru.
+- Setiap indikator yang membutuhkan tindakan memiliki navigasi menuju halaman terkait.
+- Statistik harus berasal dari data aktual.
+- Tampilan memiliki loading, error, dan empty state.
+
+Dashboard Admin tidak diwajibkan memiliki kalender agenda tersendiri. Pengelolaan jadwal dilakukan melalui modul Manajemen Jadwal.
+
+## B. Manajemen Pengguna
+
+Admin mengelola akun dan identitas Guru serta Murid.
+
+Fitur:
+
+- Menampilkan daftar pengguna.
+- Menambahkan satu pengguna.
+- Menambahkan beberapa pengguna sekaligus melalui import Excel.
+- Melihat detail pengguna.
+- Mengubah informasi pengguna.
+- Mengaktifkan akun.
+- Menonaktifkan akun.
+- Menghapus pengguna apabila aman terhadap integritas relasi.
+- Mencari dan memfilter pengguna.
+- Sorting.
+- Pagination.
+- Ekspor daftar pengguna berdasarkan filter (opsional; bukan prasyarat import).
+- Melihat status aktivasi.
+- Melihat informasi identitas akademik.
+
+### Identitas Guru
+
+Data yang dikelola:
+
+- Nama lengkap.
+- NIP.
+- Email.
+- Nomor telepon.
+- Alamat apabila diperlukan.
+
+### Identitas Murid
+
+Data yang dikelola:
+
+- Nama lengkap.
+- NIS.
+- NISN.
+- Email.
+- Nomor telepon apabila diperlukan.
+- Jurusan atau program keahlian apabila diterapkan.
+- Informasi kelas melalui relasi anggota kelas.
+
+### Informasi Akun
+
+Setiap pengguna memiliki:
+
+- User ID internal.
+- Kode akun.
+- Email login.
+- Role.
+- Status aktif.
+- Status aktivasi.
+- Waktu aktivasi.
+
+Ketentuan:
+
+- Satu akun Guru memiliki satu profil Guru.
+- Satu akun Murid memiliki satu profil Murid.
+- Identitas akademik harus divalidasi.
+- NIP, NIS, dan NISN memiliki aturan keunikan.
+- Pembuatan akun, profil, dan data aktivasi harus konsisten dalam satu database transaction.
+- Data kelas tidak disimpan sebagai teks tetap pada profil apabila sudah memiliki relasi kelas tersendiri.
+- Penambahan pengguna secara individual tetap tersedia untuk kebutuhan penambahan satu atau beberapa akun tertentu.
+- Penambahan pengguna dalam jumlah besar diarahkan menggunakan import Excel.
+- Daftar pengguna harus mendukung pencarian, filtering, sorting, dan pagination.
+- Tampilan tabel harus tetap nyaman digunakan pada layar yang berbeda.
+
+### Import Pengguna melalui Excel
+
+#### Tujuan
+
+Import Excel digunakan untuk mengurangi pekerjaan administratif ketika Admin harus menambahkan banyak pengguna sekaligus.
+
+Contohnya, ketika Admin perlu mendaftarkan 30 siswa dalam satu kelas, Admin dapat menyiapkan data dalam satu file Excel dan mengunggahnya sekaligus, tanpa harus membuka serta mengisi formulir penambahan akun sebanyak 30 kali.
+
+Fitur import tersedia untuk:
+
+- Import Guru.
+- Import Murid.
+
+Masing-masing memiliki template Excel tersendiri.
+
+#### Alur Import
+
+1. Admin membuka Manajemen Pengguna.
+2. Admin memilih jenis pengguna yang akan diimpor.
+3. Admin mengunduh template Excel sesuai jenis pengguna.
+4. Admin mengisi data pengguna pada template.
+5. Admin mengunggah file Excel.
+6. Sistem memvalidasi file dan isi data.
+7. Sistem menampilkan preview data yang akan dibuat.
+8. Sistem menampilkan kesalahan berdasarkan baris dan kolom apabila ditemukan.
+9. Admin memperbaiki file apabila terdapat kesalahan.
+10. Admin mengonfirmasi import setelah seluruh data valid.
+11. Sistem membuat akun dan profil pengguna secara massal.
+12. Sistem menampilkan ringkasan hasil import.
+
+#### Template Import Guru
+
+Kolom yang direncanakan:
+
+- Nama lengkap.
+- NIP.
+- Email.
+- Nomor telepon.
+- Alamat apabila diperlukan.
+
+#### Template Import Murid
+
+Kolom yang direncanakan:
+
+- Nama lengkap.
+- NIS.
+- NISN.
+- Email.
+- Nomor telepon apabila diperlukan.
+- Jurusan atau program keahlian apabila diterapkan.
+
+Untuk import Murid, Admin dapat menentukan kelas dan tahun ajaran tujuan melalui proses import.
+
+Dengan demikian, satu file dapat digunakan untuk mendaftarkan banyak Murid ke dalam satu kelas yang sama.
+
+Kelas dan tahun ajaran tujuan harus sudah tersedia dan valid sebelum proses import dikonfirmasi.
+
+#### Validasi Import
+
+Sistem harus memvalidasi:
+
+- Format file.
+- Struktur dan nama kolom.
+- Kolom wajib.
+- Format email.
+- Data kosong yang tidak diperbolehkan.
+- NIP duplikat.
+- NIS duplikat.
+- NISN duplikat.
+- Email duplikat.
+- Duplikasi data di dalam file yang sama.
+- Duplikasi dengan data yang sudah tersimpan di database.
+- Kelas dan tahun ajaran tujuan untuk import Murid.
+- Konsistensi data profil dan akun.
+
+Apabila terdapat data tidak valid, sistem harus menampilkan nomor baris dan informasi kesalahan sehingga Admin dapat memperbaiki file dengan mudah.
+
+#### Proses Penyimpanan
+
+- Validasi dilakukan sebelum penyimpanan.
+- Penyimpanan akun, profil, dan relasi kelas harus menggunakan database transaction.
+- Import menggunakan pendekatan all-or-nothing per batch.
+- Jika terdapat kesalahan validasi, Admin harus memperbaiki data sebelum dapat mengonfirmasi import.
+- Jika proses penyimpanan gagal, seluruh perubahan dalam batch tersebut harus dibatalkan.
+- Sistem tidak boleh menimpa atau memperbarui pengguna lama secara diam-diam.
+- Import tidak boleh menjadi mekanisme untuk mengubah role, status akun, atau password melalui spreadsheet.
+- Password dan informasi aktivasi tidak boleh ditulis dalam file Excel.
+- Data aktivasi dibuat melalui mekanisme aktivasi akun yang berlaku pada sistem.
+
+#### Hasil Import
+
+Sistem menampilkan:
+
+- Jenis pengguna yang diimpor.
+- Jumlah baris data.
+- Jumlah akun yang berhasil dibuat.
+- Informasi kelas dan tahun ajaran untuk import Murid.
+- Status proses.
+- Informasi kesalahan apabila proses gagal.
+
+#### Batasan
+
+- Import Guru tidak otomatis membuat penugasan Guru.
+- Import Murid tidak otomatis membuat data nilai, tugas, kuis, presensi, atau aktivitas pembelajaran.
+- Import digunakan untuk membuat pengguna baru, bukan untuk melakukan kenaikan kelas.
+- Pembaruan data pengguna lama secara massal membutuhkan mekanisme tersendiri dan tidak termasuk dalam alur import pembuatan pengguna ini.
+
+## C. Manajemen Kelas
+
+Fitur:
+
+- Melihat daftar kelas.
+- Menambahkan kelas.
+- Melihat detail kelas.
+- Mengubah informasi kelas.
+- Menghapus kelas dengan mempertimbangkan relasi.
+- Mengelola anggota kelas.
+- Menambahkan Murid ke kelas.
+- Menghapus Murid dari kelas sesuai kewenangan.
+- Melihat daftar Murid.
+- Melihat riwayat anggota kelas.
+- Mengelola wali kelas apabila fitur diterapkan.
+
+### Informasi Kelas
+
+Data kelas dapat mencakup:
+
+- Nama kelas.
+- Tingkat.
+- Jurusan atau program keahlian apabila diterapkan.
+- Tahun ajaran.
+- Status kelas.
+
+Ketentuan:
+
+- Setiap Murid harus terhubung dengan kelas yang valid pada tahun ajaran yang bersangkutan.
+- Riwayat akademik harus tetap terjaga ketika Murid berpindah kelas.
+- Perubahan anggota kelas mempertimbangkan tugas, nilai, dan presensi sebelumnya.
+- Relasi Murid dan kelas harus dapat ditelusuri berdasarkan tahun ajaran.
+- Perubahan kelas untuk tahun ajaran baru tidak boleh menghapus catatan keanggotaan kelas pada tahun ajaran sebelumnya.
+- Satu Murid hanya boleh memiliki satu penempatan kelas aktif pada tahun ajaran yang sama, kecuali terdapat mekanisme perpindahan yang mencatat periode efektif secara jelas.
+
+## D. Manajemen Mata Pelajaran
+
+Fitur:
+
+- Melihat daftar mata pelajaran.
+- Menambahkan mata pelajaran.
+- Melihat detail mata pelajaran.
+- Mengubah informasi.
+- Menghapus mata pelajaran dengan mempertimbangkan relasi.
+- Pencarian.
+- Filtering.
+- Sorting.
+- Pagination apabila diperlukan.
+
+Data minimal:
+
+- Kode mata pelajaran.
+- Nama mata pelajaran.
+
+## E. Penugasan Guru
+
+Admin mengelola hubungan antara Guru, Kelas, dan Mata Pelajaran.
+
+Fitur:
+
+- Melihat daftar penugasan.
+- Menambahkan penugasan.
+- Memilih Guru.
+- Memilih Kelas.
+- Memilih Mata Pelajaran.
+- Mengubah penugasan.
+- Menghapus penugasan.
+- Melihat detail penugasan.
+- Melakukan pencarian dan filtering.
+
+Ketentuan:
+
+- Satu Guru dapat memiliki beberapa penugasan.
+- Penugasan menjadi dasar akses Guru terhadap aktivitas pembelajaran.
+- Guru tidak dapat mengelola kelas yang tidak menjadi tanggung jawabnya.
+- Penugasan harus mempertimbangkan tahun ajaran yang berlaku.
+- Penugasan merupakan relasi kewenangan Guru terhadap kelas dan mata pelajaran. Jadwal mengajar adalah jadwal operasional yang merujuk pada penugasan tersebut; jadwal tidak menggantikan penugasan sebagai dasar otorisasi.
+- Perubahan penugasan harus mempertimbangkan aktivitas pembelajaran yang sudah berjalan.
+
+## F. Manajemen Jadwal Pelajaran
+
+Admin bertanggung jawab menyusun dan mengelola jadwal resmi.
+
+Fitur:
+
+- Menampilkan jadwal.
+- Menambahkan jadwal.
+- Mengubah jadwal.
+- Menghapus jadwal.
+- Menentukan kelas.
+- Menentukan mata pelajaran.
+- Memilih Guru dari penugasan yang valid.
+- Menentukan hari.
+- Menentukan waktu mulai.
+- Menentukan waktu selesai.
+- Menentukan ruangan apabila tersedia.
+- Menentukan tahun ajaran apabila diperlukan.
+- Filtering berdasarkan kelas, Guru, hari, dan mata pelajaran.
+- Sorting dan pencarian apabila diperlukan.
+
+### Validasi Jadwal
+
+Sistem harus memvalidasi:
+
+- Guru tidak memiliki jadwal mengajar yang bertabrakan.
+- Kelas tidak memiliki dua pelajaran pada waktu yang sama.
+- Guru yang dipilih mempunyai penugasan yang sesuai.
+- Jam selesai lebih besar daripada jam mulai.
+- Kelas dan mata pelajaran harus valid.
+- Jadwal harus terkait dengan tahun ajaran yang sesuai.
+
+Jadwal ditentukan Admin. Guru dan Murid hanya melihat jadwal sesuai hak akses.
+
+## G. Manajemen Tahun Ajaran
+
+Admin bertanggung jawab mengelola periode akademik yang digunakan oleh kelas, penugasan, jadwal, dan aktivitas pembelajaran.
+
+Fitur:
+
+- Melihat daftar tahun ajaran.
+- Membuat tahun ajaran.
+- Mengubah informasi tahun ajaran.
+- Menentukan periode mulai dan selesai.
+- Menentukan status tahun ajaran.
+- Menentukan tahun ajaran aktif.
+- Melihat riwayat tahun ajaran.
+- Mengakses data kelas berdasarkan tahun ajaran.
+
+Ketentuan:
+
+- Setiap kelas dan penempatan Murid harus memiliki konteks tahun ajaran.
+- Tahun ajaran aktif harus memiliki definisi yang jelas.
+- Sistem harus mencegah dua tahun ajaran aktif secara bersamaan apabila kebijakan aplikasi menetapkan hanya satu periode aktif.
+- Tahun ajaran yang sudah memiliki aktivitas akademik tidak boleh dihapus secara sembarangan.
+- Perubahan tahun ajaran tidak boleh menghapus data akademik periode sebelumnya.
+- Jadwal dan penugasan harus dapat dibedakan berdasarkan tahun ajaran.
+
+
+## H. Kenaikan Kelas Murid
+
+Admin bertanggung jawab menjalankan proses administratif kenaikan kelas Murid secara massal berdasarkan keputusan akademik yang telah ditetapkan oleh sekolah.
+
+Keputusan akademik dan eksekusi administratif merupakan dua tanggung jawab yang berbeda.
+
+- Sekolah menetapkan keputusan setiap Murid melalui proses evaluasi di luar aplikasi, misalnya rapat evaluasi atau mekanisme resmi sekolah yang berlaku.
+- Admin memasukkan keputusan tersebut ke SiSekolah dan menjalankan perubahan penempatan kelas setelah memeriksa preview.
+- Guru berperan dalam aktivitas pembelajaran, penilaian, dan presensi. Guru tidak menjalankan proses kenaikan kelas melalui aplikasi.
+- SiSekolah tidak menggantikan proses evaluasi sekolah dan tidak menentukan kelayakan Murid untuk naik kelas secara otomatis.
+
+### Sumber Keputusan dan Informasi Pendukung
+
+- Keputusan naik kelas, tinggal kelas, pindah kelas atau jurusan, dan lulus berasal dari keputusan sekolah di luar aplikasi.
+- Admin harus memasukkan tindakan setiap Murid sesuai keputusan sekolah.
+- Sistem dapat menampilkan ringkasan informasi akademik yang tersedia, seperti nilai atau presensi, sebagai informasi pendukung.
+- Ringkasan tersebut tidak menentukan atau merekomendasikan keputusan akademik.
+- Sistem tidak menghitung kelayakan, membuat rekomendasi otomatis, memberi label otomatis naik atau tidak naik, maupun menggantikan keputusan sekolah.
+- Pencatatan nomor, tanggal, atau dokumen keputusan sekolah dapat diterapkan apabila kebijakan administrasinya telah ditentukan.
+
+### Alur Kenaikan Kelas
+
+1. Guru menyelesaikan penilaian dan pencatatan presensi sesuai aktivitas pembelajaran yang menjadi tanggung jawabnya.
+2. Sekolah melakukan evaluasi akademik dan menetapkan keputusan untuk setiap Murid di luar aplikasi.
+3. Admin membuka fitur Kenaikan Kelas.
+4. Admin memilih tahun ajaran asal dan tahun ajaran tujuan.
+5. Admin memilih kelas asal.
+6. Sistem menampilkan daftar Murid yang terdaftar pada kelas tersebut.
+7. Sistem menampilkan ringkasan informasi akademik yang tersedia sebagai informasi pendukung.
+8. Admin memasukkan tindakan setiap Murid sesuai keputusan sekolah.
+9. Admin memilih kelas tujuan apabila tindakan tersebut membutuhkan penempatan kelas.
+10. Sistem memvalidasi keanggotaan asal, tahun ajaran, kelas tujuan, dan konsistensi penempatan.
+11. Sistem menampilkan preview perubahan.
+12. Admin memeriksa daftar Murid, tindakan, kelas asal, kelas tujuan, dan tahun ajaran.
+13. Admin mengonfirmasi proses administratif.
+14. Sistem memproses perubahan keanggotaan kelas secara massal menggunakan database transaction.
+15. Sistem menyimpan riwayat penempatan dan informasi pemrosesan.
+16. Sistem menampilkan ringkasan hasil proses.
+
+### Tindakan terhadap Murid
+
+Admin memasukkan salah satu hasil keputusan sekolah untuk setiap Murid yang diproses.
+
+Naik Kelas:
+
+- Murid ditempatkan pada kelas di tingkat berikutnya sesuai keputusan sekolah dan pemetaan kelas tujuan yang tersedia.
+- Contoh: X RPL 1 menjadi XI RPL 1.
+- Contoh: XI RPL 1 menjadi XII RPL 1.
+
+Tinggal Kelas:
+
+- Murid ditempatkan pada kelas dengan tingkat yang sama pada tahun ajaran berikutnya.
+- Kelas tujuan dapat berbeda apabila rombongan belajar berubah.
+
+Pindah Kelas atau Jurusan:
+
+- Murid ditempatkan ke kelas atau jurusan lain sesuai keputusan sekolah.
+- Perpindahan tidak harus mengikuti kenaikan tingkat secara otomatis.
+
+Lulus:
+
+- Murid yang telah menyelesaikan jenjang pendidikan ditandai sebagai lulus.
+- Murid tidak ditempatkan pada kelas aktif tahun ajaran berikutnya.
+
+Tidak Diproses:
+
+- Murid dapat dikecualikan dari batch apabila keputusan atau data penempatannya belum siap.
+- Pengecualian terlihat dalam ringkasan hasil.
+- Data keanggotaan kelas tidak boleh berubah.
+
+### Preview dan Konfirmasi
+
+Sebelum proses dijalankan, sistem harus menampilkan:
+
+- Nama Murid dan identitas akademik yang relevan.
+- Kelas asal dan tahun ajaran asal.
+- Tindakan sesuai keputusan sekolah yang dimasukkan Admin.
+- Kelas tujuan dan tahun ajaran tujuan apabila berlaku.
+- Status apakah Murid akan diproses atau dikecualikan.
+
+Sistem juga menampilkan ringkasan jumlah Murid yang naik kelas, tinggal kelas, pindah kelas atau jurusan, lulus, dan tidak diproses.
+
+Admin harus dapat memeriksa seluruh perubahan sebelum konfirmasi akhir.
+
+Preview merupakan pemeriksaan administratif atas data yang akan disimpan, bukan proses evaluasi akademik.
+
+### Aturan Kenaikan Kelas
+
+- Keputusan akademik untuk setiap Murid ditetapkan oleh sekolah di luar aplikasi.
+- Admin bertugas memasukkan dan menjalankan keputusan tersebut.
+- Sistem tidak membuat rekomendasi atau klasifikasi kenaikan kelas secara otomatis.
+- Ringkasan nilai dan presensi hanya merupakan informasi pendukung.
+- Tahun ajaran asal dan tujuan harus valid.
+- Tahun ajaran tujuan harus merupakan periode yang sesuai.
+- Kelas asal harus memiliki data keanggotaan Murid yang valid pada tahun ajaran asal.
+- Kelas tujuan harus tersedia pada tahun ajaran tujuan dan valid untuk tindakan yang dipilih.
+- Setiap Murid hanya boleh memiliki satu penempatan kelas aktif pada satu tahun ajaran.
+- Sistem harus mencegah pemrosesan kenaikan kelas ganda.
+- Murid yang lulus tidak boleh ditempatkan pada kelas aktif tahun ajaran berikutnya.
+- Murid yang tinggal kelas harus tetap memiliki riwayat penempatan kelas tahun sebelumnya.
+- Murid yang pindah kelas atau jurusan harus memiliki riwayat perpindahan.
+- Murid yang tidak diproses harus mempertahankan keanggotaan kelas sebelumnya.
+- Proses massal menggunakan database transaction.
+- Kegagalan proses tidak boleh meninggalkan data keanggotaan kelas yang setengah diperbarui.
+- Kenaikan kelas tidak membuat akun atau profil Murid baru.
+- Kenaikan kelas tidak boleh mengubah atau menghapus nilai, tugas, kuis, dan presensi tahun ajaran sebelumnya.
+- Sistem harus mencatat Admin yang menjalankan proses dan waktu pemrosesan.
+
+## I. Dashboard Admin dan Aktivitas Administrasi
+
+Aktivitas administratif harus dapat ditelusuri sesuai kebutuhan.
+
+Contoh:
+
+- Pengguna ditambahkan.
+- Pengguna diimpor.
+- Identitas pengguna diperbarui.
+- Akun diaktifkan atau dinonaktifkan.
+- Kelas dibuat atau diperbarui.
+- Anggota kelas diubah.
+- Tahun ajaran dibuat atau diperbarui.
+- Penugasan Guru diubah.
+- Jadwal diperbarui.
+- Kenaikan kelas diproses.
+
+Implementasi aktivitas dapat menggunakan struktur yang tersedia pada project. Jangan membuat mekanisme logging kompleks apabila kebutuhan pencatatannya dapat dipenuhi melalui struktur yang sudah ada.
+
+
+# 4.2 GURU
+
+Guru bertanggung jawab mengelola aktivitas pembelajaran, penilaian, dan presensi berdasarkan kelas serta mata pelajaran yang diampu.
+
+## A. Dashboard Guru
+
+Dashboard menjadi pusat aktivitas mengajar.
+
+### Ringkasan Aktivitas
+
+Menampilkan:
+
+- Total kelas yang diajar.
+- Total mata pelajaran yang diampu.
+- Total materi yang dibuat.
+- Total tugas yang dibuat.
+- Total kuis yang dibuat.
+- Total pengumpulan tugas.
+- Total pengerjaan kuis.
+
+### Pekerjaan yang Perlu Ditindaklanjuti
+
+Menampilkan:
+
+- Tugas yang menunggu penilaian.
+- Jawaban esai kuis yang belum dinilai.
+- Penilaian yang belum selesai.
+- Informasi sesi presensi aktif.
+
+### Jadwal Mengajar
+
+Menampilkan:
+
+- Jadwal hari ini.
+- Jam mengajar.
+- Kelas.
+- Mata pelajaran.
+- Ruangan apabila tersedia.
+- Jadwal berikutnya.
+
+### Kalender Agenda Guru
+
+Dashboard Guru harus menyediakan kalender agenda yang membantu Guru memantau jadwal mengajar dan aktivitas pembelajaran berdasarkan tanggal.
+
+Agenda Mengajar:
+
+- Jadwal pelajaran.
+- Kelas yang diajar.
+- Mata pelajaran.
+- Waktu mulai dan selesai.
+- Ruangan apabila tersedia.
+
+Agenda Pembelajaran:
+
+- Deadline tugas yang dibuat Guru.
+- Waktu mulai kuis.
+- Waktu berakhir kuis.
+- Jadwal sesi presensi apabila tersedia.
+- Agenda penilaian apabila memiliki tenggat yang ditentukan.
+
+Fitur kalender:
+
+- Tampilan kalender bulanan.
+- Navigasi bulan sebelumnya dan berikutnya.
+- Pemilihan tanggal.
+- Penanda tanggal yang memiliki agenda.
+- Detail agenda ketika tanggal dipilih.
+- Tampilan daftar agenda berdasarkan tanggal.
+- Navigasi menuju halaman terkait apabila memungkinkan.
+
+Ketentuan:
+
+- Jadwal mengajar berasal dari Manajemen Jadwal Admin.
+- Deadline tugas berasal dari modul Tugas.
+- Waktu kuis berasal dari modul Kuis.
+- Sesi presensi berasal dari modul Presensi.
+- Kalender hanya menggabungkan dan menampilkan data tersebut.
+- Kalender tidak menyimpan salinan data jadwal atau aktivitas.
+- Guru hanya melihat agenda yang menjadi tanggung jawabnya.
+
+### Aktivitas Terbaru
+
+Contoh:
+
+- Materi baru dibuat.
+- Tugas baru diterbitkan.
+- Kuis baru diterbitkan.
+- Murid mengumpulkan tugas.
+- Murid menyelesaikan kuis.
+- Penilaian diperbarui.
+- Presensi dibuat.
+
+### Statistik Pembelajaran
+
+Dashboard Guru memiliki tiga analitik utama.
+
+Persentase Kehadiran per Kelas:
+
+Menampilkan persentase kehadiran Murid berdasarkan kelas yang diajar.
+
+Informasi dapat mencakup:
+
+- Hadir.
+- Terlambat.
+- Sakit.
+- Izin.
+- Alfa.
+
+Completion Rate:
+
+Mengukur persentase penyelesaian aktivitas wajib Murid.
+
+Aktivitas yang dihitung:
+
+- Tugas.
+- Kuis.
+
+Rumus:
+
+Completion Rate = Jumlah aktivitas yang diselesaikan dibagi jumlah aktivitas wajib yang tersedia, kemudian dikalikan 100 persen.
+
+Ketentuan:
+
+- Tugas selesai ketika Murid telah mengirimkan pengumpulan.
+- Kuis selesai ketika Murid telah mengirimkan jawaban akhir.
+- Aktivitas draft tidak dihitung.
+- Aktivitas yang belum memasuki waktu akses tidak masuk denominator.
+- Pengumpulan terlambat tetap dianggap selesai.
+- Aktivitas yang belum dinilai tetap dianggap selesai.
+- Grafik menyediakan breakdown Tugas, Kuis, dan Keseluruhan.
+- Perhitungan menggunakan jumlah kesempatan penyelesaian per Murid dan aktivitas, bukan rata-rata sederhana persentase setiap aktivitas.
+- Jika tidak ada aktivitas wajib yang tersedia, sistem menampilkan kondisi tidak tersedia.
+
+Rerata Nilai:
+
+Menampilkan perkembangan nilai Murid berdasarkan:
+
+- Periode.
+- Kelas.
+- Mata pelajaran apabila diperlukan.
+- Status pencapaian KKM apabila diterapkan.
+
+Informasi dapat mencakup:
+
+- Perubahan rerata nilai.
+- Perbandingan rerata antarperiode.
+- Jumlah nilai yang sudah dipublikasikan.
+- Jumlah Murid yang mencapai KKM.
+- Jumlah Murid yang belum mencapai KKM.
+
+Ketentuan:
+
+- Statistik hanya mencakup kelas dan mata pelajaran yang diampu.
+- Tidak menampilkan data kelas di luar penugasan Guru.
+- Grafik menggunakan native React.
+- Agregasi data dilakukan di backend apabila diperlukan.
+
+## B. Kelas Saya
+
+Fitur:
+
+- Melihat daftar kelas yang diajar.
+- Melihat detail kelas.
+- Melihat daftar Murid.
+- Melihat mata pelajaran yang diampu.
+- Melihat informasi penugasan.
+- Mengakses aktivitas pembelajaran berdasarkan kelas.
+- Melihat jadwal kelas.
+
+Guru tidak dapat mengakses kelas di luar penugasannya.
+
+## C. Materi Pembelajaran
+
+Fitur:
+
+- Melihat daftar materi.
+- Membuat materi.
+- Melihat detail materi.
+- Mengubah materi.
+- Menghapus materi.
+- Mengisi judul.
+- Mengisi deskripsi.
+- Memilih kelas.
+- Memilih mata pelajaran.
+- Menambahkan link video.
+- Mengunggah file PDF.
+- Melihat rekap materi.
+- Pencarian.
+- Filtering.
+- Pagination apabila diperlukan.
+
+Ketentuan:
+
+- Materi terhubung dengan kelas dan mata pelajaran.
+- Minimal salah satu dari link video atau file PDF harus tersedia.
+- Materi hanya dapat diakses Murid yang berhak.
+- File harus divalidasi di backend.
+- Materi harus memiliki status publikasi yang jelas.
+- Perubahan materi harus tercermin pada akses Murid.
+- File yang tidak lagi digunakan harus dikelola sesuai kebijakan penyimpanan.
+
+## D. Tugas dan Pengumpulan
+
+### Pengelolaan Tugas
+
+Fitur:
+
+- Melihat daftar tugas.
+- Membuat tugas.
+- Melihat detail tugas.
+- Mengubah informasi tugas.
+- Menghapus tugas dengan mempertimbangkan pengumpulan yang sudah ada.
+- Memilih kelas.
+- Memilih mata pelajaran.
+- Mengisi judul.
+- Mengisi deskripsi dan instruksi.
+- Menentukan deadline.
+- Mengunggah lampiran apabila diperlukan.
+- Mengelola status publikasi.
+- Pencarian dan filtering.
+
+### Rekap Tugas
+
+Menampilkan:
+
+- Judul tugas.
+- Deskripsi.
+- Deadline.
+- File atau lampiran.
+- Waktu dibuat.
+- Jumlah pengumpulan.
+- Status tugas.
+
+### Pengumpulan Tugas
+
+Guru dapat:
+
+- Melihat daftar Murid yang mengumpulkan.
+- Melihat detail pengumpulan.
+- Membaca jawaban teks.
+- Melihat dan mengunduh lampiran.
+- Melihat waktu pengumpulan.
+- Melihat status keterlambatan.
+- Memeriksa hasil pengerjaan.
+- Mengubah status penilaian sesuai kewenangan.
+
+Ketentuan:
+
+- Pengumpulan harus terhubung dengan Murid dan tugas yang benar.
+- Data pengumpulan harus dapat ditelusuri.
+- Guru dapat membedakan Murid yang sudah dan belum mengumpulkan.
+- Pagination digunakan apabila jumlah pengumpulan besar.
+- Informasi pengumpulan hanya ditampilkan kepada pihak yang berhak.
+
+## E. Kuis
+
+Guru dapat membuat, mengelola, dan memublikasikan kuis.
+
+### Pembuatan Kuis
+
+Informasi utama:
+
+- Mata Pelajaran.
+- Kelas.
+- Judul Kuis.
+- Deskripsi Kuis.
+- Waktu Mulai.
+- Waktu Selesai.
+- Jenis Soal.
+
+### Jenis Soal
+
+Pilihan Ganda:
+
+- Murid memilih satu jawaban.
+- Guru menentukan satu jawaban benar.
+- Sistem menilai secara otomatis.
+
+Multi-select:
+
+- Murid dapat memilih beberapa jawaban.
+- Guru menentukan kumpulan jawaban benar.
+- Sistem menilai secara otomatis.
+- Aturan pemberian skor ditentukan melalui konfigurasi kuis.
+
+Esai:
+
+- Murid memberikan jawaban berbentuk teks.
+- Guru memeriksa jawaban.
+- Guru memberikan nilai dan feedback.
+
+### Rekap Kuis
+
+Menampilkan:
+
+- Tanggal dibuat.
+- Judul kuis.
+- Mata pelajaran.
+- Kelas.
+- Tipe soal.
+- Waktu selesai.
+- Jumlah Murid yang mengerjakan.
+- Status publikasi.
+- Aksi pengelolaan dan penilaian.
+
+Mendukung filtering berdasarkan mata pelajaran dan kelas.
+
+## F. Penilaian
+
+Penilaian Guru dibagi menjadi dua bagian.
+
+### Koreksi Tugas
+
+Pengumpulan file dan teks menggunakan penilaian manual.
+
+Alur:
+
+1. Guru memilih mata pelajaran atau tugas.
+2. Sistem menampilkan daftar pengumpulan.
+3. Guru membuka jawaban Murid.
+4. Guru memeriksa jawaban atau lampiran.
+5. Guru memberikan nilai.
+6. Guru memberikan feedback.
+7. Sistem menyimpan hasil penilaian.
+8. Guru memublikasikan nilai.
+
+Ketentuan:
+
+- Nilai harus terhubung dengan pengumpulan yang benar.
+- Guru dapat mengubah nilai sesuai kewenangan.
+- Riwayat perubahan nilai perlu dapat ditelusuri.
+- Status penilaian dan publikasi dibedakan.
+- Nilai harus mengikuti rentang dan aturan yang ditetapkan.
+- Perubahan nilai harus mempertahankan konsistensi hasil akhir.
+
+### Koreksi Kuis
+
+Menggunakan metode Hybrid Grading.
+
+Metode penilaian:
+
+- Pilihan ganda dinilai otomatis.
+- Multi-select dinilai otomatis.
+- Esai dinilai manual oleh Guru.
+
+Alur:
+
+1. Murid mengirim jawaban kuis.
+2. Sistem memeriksa pilihan ganda.
+3. Sistem memeriksa multi-select.
+4. Sistem menghitung skor otomatis.
+5. Jawaban esai dimasukkan ke daftar koreksi Guru.
+6. Guru memilih mata pelajaran, kelas, dan kuis.
+7. Guru membuka jawaban esai.
+8. Guru memberikan nilai dan feedback.
+9. Sistem menghitung nilai akhir.
+10. Guru memublikasikan hasil.
+11. Murid melihat nilai.
+
+Status:
+
+- Penilaian Otomatis Selesai.
+- Menunggu Koreksi Esai.
+- Penilaian Selesai.
+- Dipublikasikan.
+
+Ketentuan:
+
+- Pilihan ganda dan multi-select dinilai otomatis.
+- Esai dinilai manual.
+- Skor otomatis dan nilai akhir harus dibedakan.
+- Nilai akhir belum berstatus selesai apabila esai wajib belum dinilai.
+- Hasil akhir mengikuti bobot soal.
+- Kunci jawaban tidak boleh diekspos kepada Murid sebelum waktu yang diperbolehkan.
+- Perubahan nilai harus tercatat.
+- Formula nilai harus konsisten antara backend dan tampilan frontend.
+
+## G. Presensi Guru
+
+Guru membuat sesi presensi berdasarkan jadwal mengajar.
+
+### Pembuatan Presensi
+
+Informasi:
+
+- Keterangan.
+- Jadwal mengajar.
+- Kelas.
+- Tanggal.
+- Mata pelajaran.
+- Waktu mulai.
+- Waktu selesai.
+- Waktu toleransi.
+- Token presensi.
+
+Alur:
+
+1. Guru memilih jadwal mengajar.
+2. Sistem mengisi kelas dan mata pelajaran berdasarkan jadwal.
+3. Sistem mengisi waktu pelajaran.
+4. Guru menentukan waktu toleransi.
+5. Guru membuat sesi presensi.
+6. Sistem menghasilkan token.
+7. Guru mengaktifkan sesi.
+8. Guru membagikan token kepada Murid.
+
+Guru hanya dapat membuat sesi untuk kelas dan mata pelajaran yang menjadi tanggung jawabnya.
+
+### Token Presensi
+
+Ketentuan:
+
+- Token dihasilkan menggunakan random generator yang aman.
+- Token hanya berlaku untuk satu sesi.
+- Token tidak dapat digunakan pada sesi lain.
+- Regenerasi token membatalkan token sebelumnya.
+- Token memiliki masa berlaku.
+- Token divalidasi di backend.
+- Satu Murid hanya dapat melakukan presensi satu kali pada sesi yang sama.
+
+### Waktu Toleransi
+
+- Presensi dalam batas toleransi: Hadir.
+- Presensi setelah batas toleransi tetapi sebelum sesi berakhir: Terlambat.
+- Tidak melakukan presensi setelah sesi berakhir: Alfa, kecuali terdapat pengecualian yang sah.
+
+Waktu toleransi berbeda dari masa aktif sesi.
+
+### Pemantauan Presensi
+
+Guru dapat:
+
+- Melihat Murid yang sudah hadir.
+- Melihat Murid yang belum hadir.
+- Melihat waktu presensi.
+- Melihat status.
+- Melihat rekap berdasarkan tanggal.
+- Melihat rekap berdasarkan kelas.
+- Melihat rekap berdasarkan mata pelajaran.
+- Melakukan koreksi status dengan alasan dan riwayat perubahan apabila diizinkan.
+
+## H. Jadwal Mengajar
+
+Fitur:
+
+- Melihat jadwal harian.
+- Melihat jadwal mingguan.
+- Melihat hari dan waktu.
+- Melihat kelas.
+- Melihat mata pelajaran.
+- Melihat ruangan apabila tersedia.
+- Melihat jadwal berikutnya.
+
+Guru tidak dapat mengubah jadwal resmi yang ditentukan Admin.
+
+
+# 4.3 MURID
+
+Murid merupakan peserta pembelajaran yang menggunakan aplikasi untuk mengikuti aktivitas belajar dan memantau perkembangan akademiknya.
+
+## A. Dashboard Murid
+
+Dashboard berfungsi sebagai pusat informasi kegiatan belajar pribadi.
+
+### Informasi Pengguna
+
+Menampilkan:
+
+- Sapaan.
+- Nama Murid.
+- Kelas yang diikuti pada tahun ajaran aktif.
+- Informasi jadwal pelajaran berikutnya.
+
+### Jadwal Pelajaran
+
+Menampilkan jadwal mingguan:
+
+- Nomor.
+- Hari.
+- Jam.
+- Mata pelajaran.
+- Guru pengajar.
+- Ruangan apabila tersedia.
+
+### Kalender Agenda Belajar
+
+Dashboard Murid menyediakan kalender agenda yang membantu Murid mengetahui aktivitas pembelajaran berdasarkan tanggal.
+
+Informasi yang ditampilkan:
+
+Jadwal Pelajaran:
+
+- Hari dan tanggal.
+- Jam mulai dan selesai.
+- Mata pelajaran.
+- Guru pengajar.
+- Ruangan apabila tersedia.
+
+Agenda Tugas:
+
+- Judul tugas.
+- Mata pelajaran.
+- Kelas atau kelompok tujuan.
+- Deadline pengumpulan.
+- Status pengumpulan.
+
+Agenda Kuis:
+
+- Judul kuis.
+- Mata pelajaran.
+- Waktu mulai.
+- Waktu selesai.
+- Status pengerjaan.
+
+Agenda Presensi:
+
+- Informasi sesi presensi yang relevan apabila tersedia.
+- Jadwal sesi yang sudah ditentukan.
+- Status sesi yang masih dapat diikuti.
+
+Fitur kalender:
+
+- Tampilan kalender bulanan.
+- Navigasi bulan sebelumnya dan berikutnya.
+- Pemilihan tanggal.
+- Penanda tanggal yang memiliki agenda.
+- Detail agenda ketika tanggal dipilih.
+- Tampilan daftar agenda berdasarkan tanggal.
+- Navigasi menuju halaman terkait apabila memungkinkan.
+
+Ketentuan:
+
+- Kalender hanya menampilkan aktivitas yang menjadi hak Murid.
+- Jadwal berasal dari Manajemen Jadwal Admin.
+- Deadline tugas berasal dari modul Tugas.
+- Jadwal kuis berasal dari modul Kuis.
+- Informasi presensi berasal dari modul Presensi.
+- Kalender tidak menyimpan salinan jadwal atau aktivitas.
+- Data mengikuti kelas Murid yang sedang aktif pada tahun ajaran terkait.
+- Agenda yang sudah selesai tetap dapat ditampilkan sebagai riwayat apabila relevan.
+
+### Kalender dan Timeline
+
+Kalender dan Timeline memiliki fungsi berbeda.
+
+- Kalender digunakan untuk melihat aktivitas berdasarkan tanggal.
+- Timeline digunakan untuk melihat urutan aktivitas terbaru secara kronologis.
+
+Keduanya boleh berada pada dashboard yang sama selama tidak menampilkan informasi duplikat secara berlebihan.
+
+### Sekarang
+
+Menampilkan kondisi pelajaran saat ini:
+
+- Mata pelajaran.
+- Guru pengajar.
+- Jam pelajaran.
+- Ruangan apabila tersedia.
+- Status ada atau tidaknya pelajaran.
+
+Jika tidak ada pelajaran yang sedang berlangsung, tampilkan empty state.
+
+### Selanjutnya
+
+Menampilkan jadwal pelajaran berikutnya.
+
+Apabila seluruh jadwal hari tersebut sudah selesai, tampilkan keterangan bahwa tidak ada jadwal pelajaran berikutnya pada hari itu.
+
+### Progress Pembelajaran
+
+Menampilkan tiga indikator utama:
+
+- Total materi tersedia.
+- Total tugas dikumpulkan.
+- Total kuis dikerjakan.
+
+Semua data berdasarkan akun Murid yang sedang login.
+
+### Aktivitas Terbaru
+
+Menampilkan aktivitas pembelajaran pribadi:
+
+- Materi baru tersedia.
+- Tugas diterbitkan.
+- Tugas dikumpulkan.
+- Kuis tersedia.
+- Kuis dikerjakan.
+- Nilai dipublikasikan.
+
+### Statistik Pembelajaran Saya
+
+Dashboard Murid memiliki dua grafik utama.
+
+Rata-rata Nilai Saya per Mata Pelajaran:
+
+Menampilkan nilai pribadi berdasarkan mata pelajaran.
+
+Informasi dapat mencakup:
+
+- Nilai tugas.
+- Nilai kuis.
+- Rata-rata nilai per mata pelajaran.
+- Pencapaian KKM apabila diterapkan.
+
+Ketentuan:
+
+- Hanya menampilkan nilai yang sudah dipublikasikan.
+- Tidak menampilkan nilai Murid lain.
+- Nilai dapat difilter berdasarkan periode atau mata pelajaran apabila diperlukan.
+
+Progress Penyelesaian Aktivitas Saya:
+
+Menampilkan:
+
+- Completion Rate Tugas.
+- Completion Rate Kuis.
+- Completion Rate Keseluruhan.
+
+Perhitungan mengikuti definisi Completion Rate pada bagian Business Rules.
+
+Ketentuan:
+
+- Grafik hanya menampilkan progres Murid yang sedang login.
+- Statistik kehadiran pribadi ditempatkan pada modul Presensi.
+- Seluruh grafik menggunakan native React.
+
+## B. Mata Pelajaran
+
+Fitur:
+
+- Melihat daftar mata pelajaran berdasarkan kelas aktif.
+- Melihat kode mata pelajaran.
+- Melihat nama mata pelajaran.
+- Melihat Guru pengajar.
+- Melihat ketersediaan materi.
+- Melihat ketersediaan tugas dan kuis.
+- Mengakses aktivitas berdasarkan mata pelajaran.
+
+## C. Materi Pembelajaran
+
+Fitur:
+
+- Melihat daftar materi.
+- Melihat detail materi.
+- Membaca deskripsi.
+- Mengakses link video.
+- Mengunduh file PDF.
+- Melihat materi berdasarkan mata pelajaran.
+
+Murid hanya dapat mengakses materi yang menjadi haknya.
+
+## D. Tugas
+
+Fitur:
+
+- Melihat daftar tugas.
+- Melihat detail tugas.
+- Membaca instruksi.
+- Melihat deadline.
+- Mengisi jawaban teks apabila tersedia.
+- Mengunggah file jawaban.
+- Mengirimkan pengumpulan.
+- Melihat status pengumpulan.
+- Melihat status keterlambatan.
+- Melihat hasil penilaian.
+- Melihat feedback Guru.
+
+Ketentuan:
+
+- Pengumpulan harus terhubung dengan Murid dan tugas yang benar.
+- Murid tidak dapat mengubah pengumpulan milik Murid lain.
+- Aturan pengumpulan setelah deadline harus diterapkan secara konsisten.
+- Murid mendapatkan informasi status pengumpulan yang jelas.
+- Sistem mencatat waktu pengumpulan dari server, bukan dari waktu yang dikirim browser.
+- Pengumpulan setelah deadline secara default tetap diterima dan diberi status terlambat; keterlambatan tidak otomatis mengurangi nilai.
+- Tampilan Murid membedakan belum dikumpulkan, sudah dikumpulkan, terlambat, menunggu penilaian, sudah dinilai, dan dipublikasikan sesuai status yang berlaku.
+- Apabila resubmission diizinkan, aturan waktu dan batas penggantian harus ditentukan pada tugas dan divalidasi backend.
+
+## E. Kuis
+
+Fitur:
+
+- Melihat kuis yang tersedia.
+- Melihat instruksi.
+- Melihat jadwal pengerjaan.
+- Memulai kuis.
+- Menjawab pilihan ganda.
+- Menjawab multi-select.
+- Menjawab esai.
+- Mengirim jawaban.
+- Melihat status pengerjaan.
+- Melihat hasil kuis setelah dipublikasikan.
+- Melihat feedback Guru apabila tersedia.
+- Melihat konfirmasi sebelum memulai kuis.
+- Melihat timer, indikator progres, status soal terjawab, serta navigasi soal sebelumnya/berikutnya.
+- Mengirim jawaban secara manual atau melalui mekanisme submit ketika waktu pengerjaan berakhir.
+
+Ketentuan:
+
+- Murid hanya dapat mengakses kuis sesuai kelasnya.
+- Waktu pengerjaan harus divalidasi backend.
+- Kunci jawaban tidak boleh ditampilkan selama pengerjaan.
+- Jawaban harus tersimpan secara konsisten.
+- Jumlah percobaan mengikuti aturan kuis.
+- Timer, waktu mulai, batas waktu, dan status attempt harus divalidasi backend; timer browser hanya untuk membantu pengguna.
+- Submit otomatis ketika waktu habis tidak boleh bergantung hanya pada JavaScript yang berjalan di browser.
+- Identitas Murid ditentukan dari akun terautentikasi, bukan dari NIS yang dikirim melalui request.
+
+## F. Rekap Nilai
+
+Menampilkan hasil penilaian:
+
+- Mata pelajaran.
+- Nama tugas atau kuis.
+- Jenis aktivitas.
+- Nilai.
+- Status penilaian.
+- Feedback Guru.
+- Tanggal penilaian.
+- Status publikasi.
+
+Ketentuan:
+
+- Nilai tugas dan kuis harus dapat dibedakan.
+- Data ditampilkan secara dinamis.
+- Jumlah tugas dan kuis tidak dibatasi oleh jumlah kolom tetap.
+- Murid hanya dapat melihat nilai miliknya sendiri.
+- Nilai belum dipublikasikan tidak boleh ditampilkan sebagai hasil final.
+- Riwayat nilai dari tahun ajaran sebelumnya tetap harus dapat ditelusuri.
+
+## G. Jadwal Pelajaran
+
+Fitur:
+
+- Melihat jadwal harian.
+- Melihat jadwal mingguan.
+- Melihat hari.
+- Melihat waktu.
+- Melihat mata pelajaran.
+- Melihat Guru pengajar.
+- Melihat ruangan apabila tersedia.
+
+Jadwal diambil berdasarkan kelas Murid pada tahun ajaran terkait.
+
+## H. Presensi Murid
+
+### Presensi Mendatang
+
+Menampilkan sesi presensi yang tersedia atau sedang berlangsung.
+
+### Input Token
+
+Murid dapat:
+
+- Membuka halaman presensi.
+- Memasukkan token.
+- Mengirim token.
+- Melihat hasil validasi.
+- Melihat status presensi.
+
+### Validasi Token
+
+Sistem memeriksa:
+
+- Token benar.
+- Sesi masih aktif.
+- Token masih berlaku.
+- Kelas sesuai.
+- Identitas Murid sesuai.
+- Murid memiliki akses terhadap sesi.
+- Murid belum melakukan presensi pada sesi tersebut.
+- Waktu pencatatan masih diperbolehkan.
+
+### Data Kehadiran
+
+Menampilkan grafik distribusi status kehadiran pribadi:
+
+- Hadir.
+- Terlambat.
+- Sakit.
+- Izin.
+- Alfa.
+
+### Rekap Presensi
+
+Menampilkan:
+
+- Mata pelajaran.
+- Tanggal.
+- Status kehadiran.
+- Waktu presensi.
+- Rekap berdasarkan periode.
+
+Grafik dan rekap harus menggunakan data Murid yang sedang login.
+
+Riwayat presensi dari kelas dan tahun ajaran sebelumnya tetap harus dapat ditelusuri.
+
+## I. Pengajuan Izin dan Sakit
+
+Fitur:
+
+- Memilih jenis pengajuan.
+- Mengisi tanggal.
+- Mengisi alasan.
+- Mengunggah dokumen pendukung.
+- Mengirim pengajuan.
+- Melihat status pengajuan.
+- Melihat riwayat pengajuan.
+
+Ketentuan:
+
+- Pengajuan terhubung dengan Murid yang benar.
+- Dokumen harus divalidasi.
+- Pengajuan yang belum disetujui tidak otomatis mengubah catatan kehadiran.
+- Pihak pemberi persetujuan harus memiliki kewenangan.
+- Perubahan status pengajuan harus dapat ditelusuri.
+
+## J. Profil dan Keamanan Akun
+
+### Profil Saya
+
+Menampilkan:
+
+- Nama lengkap.
+- NIS.
+- NISN.
+- Jurusan atau program keahlian.
+- Kelas aktif.
+- Email.
+
+Riwayat kelas sebelumnya dapat ditampilkan sebagai informasi tambahan apabila diperlukan.
+
+### Keamanan Akun
+
+Fitur:
+
+- Mengubah password.
+- Konfirmasi password baru.
+- Validasi password.
+- Feedback keberhasilan atau kegagalan.
+
+
+# 5. BUSINESS RULES
+
+## 5.1 User Identity
+
+- Setiap akun memiliki satu role.
+- Guru harus memiliki profil Guru.
+- Murid harus memiliki profil Murid.
+- Identitas akademik harus unik sesuai aturan masing-masing.
+- NIP, NIS, dan NISN diperlakukan sebagai identifier berbentuk string, bukan angka untuk operasi aritmetika; leading zero dan karakter yang sah harus dipertahankan.
+- Kelas merupakan relasi akademik, bukan identitas permanen.
+- Perpindahan kelas harus mempertahankan riwayat akademik.
+- Import Excel membuat akun dan profil baru, bukan menggantikan akun lama.
+- Kenaikan kelas tidak membuat akun Murid baru.
+- Identitas akun tetap sama ketika Murid berpindah kelas, naik kelas, atau lulus.
+
+## 5.2 Role and Access
+
+Admin:
+
+- Mengelola pengguna.
+- Mengelola import pengguna.
+- Mengelola tahun ajaran.
+- Mengelola kelas dan anggota kelas.
+- Menjalankan administrasi kenaikan kelas.
+- Mengelola mata pelajaran.
+- Mengelola penugasan Guru.
+- Mengelola jadwal.
+
+Guru:
+
+- Mengelola aktivitas pembelajaran sesuai penugasannya.
+- Mengelola materi.
+- Mengelola tugas.
+- Mengelola kuis.
+- Melakukan penilaian.
+- Mengelola presensi sesuai kewenangan.
+
+Murid:
+
+- Mengakses materi.
+- Mengumpulkan tugas.
+- Mengerjakan kuis.
+- Melihat nilai yang dipublikasikan.
+- Mengakses jadwal.
+- Melakukan presensi.
+- Mengajukan izin atau sakit.
+
+Semua kewenangan harus divalidasi di backend.
+
+Ketentuan tambahan: identifier pada URL atau request hanya digunakan untuk memilih resource; identifier tersebut tidak membuktikan kepemilikan. Backend harus menurunkan identitas pengguna dari autentikasi aktif dan memverifikasi relasi pengguna terhadap resource yang diminta. Untuk Guru, validasi mencakup penugasan Guru, kelas, mata pelajaran, dan tahun ajaran terkait. Untuk Murid, validasi mencakup profil Murid dan penempatan kelas yang relevan.
+
+## 5.3 Learning Content
+
+- Materi, tugas, dan kuis harus terhubung dengan kelas dan mata pelajaran yang valid.
+- Guru hanya dapat mengelola konten sesuai penugasannya.
+- Murid hanya dapat mengakses konten yang ditujukan kepada kelasnya.
+- Draft tidak dihitung sebagai aktivitas yang sudah tersedia.
+- Konten yang sudah digunakan dalam aktivitas akademik harus mempertimbangkan riwayat dan integritas data sebelum dihapus.
+- Perubahan publikasi harus tercermin pada tampilan pengguna yang berhak.
+- Pengelolaan file harus mempertahankan relasi dengan konten asal.
+
+## 5.4 Assignment Assessment
+
+- Pengumpulan tugas berupa file dan teks dinilai manual.
+- Pengumpulan terlambat tetap bisa dinilai.
+- Secara default sistem tetap menerima pengumpulan setelah deadline dan menandainya terlambat, kecuali tugas memiliki kebijakan cutoff yang secara eksplisit ditetapkan.
+- Keterlambatan tidak otomatis mengurangi nilai.
+- Pengurangan nilai karena keterlambatan hanya diterapkan jika kebijakan tersebut ditetapkan.
+- Nilai harus terhubung dengan pengumpulan yang benar.
+- Hasil penilaian memiliki status publikasi.
+- Perubahan nilai harus dapat ditelusuri.
+- Hasil penilaian harus konsisten ketika dibaca dari dashboard dan rekap nilai.
+
+## 5.5 Quiz Assessment
+
+- Pilihan ganda dinilai otomatis.
+- Multi-select dinilai otomatis.
+- Esai dinilai manual.
+- Skor setiap soal mengikuti bobot yang ditetapkan Guru.
+- Nilai akhir dihitung setelah seluruh komponen wajib dinilai.
+- Hasil akhir dapat ditelusuri berdasarkan komponen nilai.
+- Kunci jawaban dilindungi dari akses Murid.
+- Perhitungan hasil harus dilakukan secara konsisten di backend.
+- Nilai yang belum dipublikasikan tidak ditampilkan sebagai hasil final.
+
+## 5.6 Completion Rate
+
+Completion Rate adalah persentase aktivitas wajib yang diselesaikan dibandingkan seluruh aktivitas wajib yang sudah tersedia.
+
+Aktivitas yang dihitung:
+
+- Tugas.
+- Kuis.
+
+Rumus:
+
+Completion Rate = Jumlah aktivitas selesai dibagi jumlah aktivitas tersedia, kemudian dikalikan 100 persen.
+
+Ketentuan:
+
+1. Tugas selesai jika pengumpulan berhasil disimpan.
+2. Kuis selesai jika jawaban akhir berhasil dikirim.
+3. Aktivitas draft tidak dihitung.
+4. Aktivitas yang belum memasuki waktu akses tidak dihitung.
+5. Pengumpulan terlambat tetap dianggap selesai.
+6. Aktivitas belum dinilai tetap dianggap selesai.
+7. Materi tidak dihitung kecuali terdapat mekanisme pelacakan penyelesaian materi.
+8. Perhitungan menggunakan jumlah kesempatan penyelesaian setiap Murid dan aktivitas.
+9. Perhitungan dapat difilter berdasarkan kelas dan periode.
+10. Jika tidak ada aktivitas wajib yang tersedia, sistem menampilkan kondisi tidak tersedia dan tidak melakukan pembagian dengan nol.
+
+## 5.7 Grade Calculation
+
+- Setiap tugas dan kuis memiliki skema nilai yang jelas.
+- Nilai otomatis dan manual dapat digabungkan sesuai bobot.
+- Nilai yang belum dipublikasikan tidak dianggap sebagai nilai final yang terlihat Murid.
+- Rata-rata nilai menggunakan sumber nilai yang konsisten.
+- Konfigurasi KKM harus memiliki definisi dan sumber yang jelas.
+- Perubahan kelas atau tahun ajaran tidak boleh menghapus nilai dari periode sebelumnya.
+- Riwayat nilai tetap terkait dengan kelas, mata pelajaran, dan tahun ajaran ketika aktivitas berlangsung.
+
+## 5.8 Attendance
+
+- Token hanya berlaku pada satu sesi.
+- Token divalidasi backend.
+- Token tidak dapat digunakan pada kelas berbeda.
+- Regenerasi membatalkan token sebelumnya.
+- Satu Murid hanya memiliki satu catatan presensi pada sesi yang sama.
+- Hadir dan Terlambat ditentukan berdasarkan waktu presensi serta toleransi.
+- Alfa ditetapkan setelah sesi berakhir apabila tidak ada presensi atau pengecualian sah.
+- Sakit dan Izin mengikuti mekanisme persetujuan.
+- Koreksi presensi harus memiliki alasan dan riwayat perubahan apabila diizinkan.
+- Riwayat presensi tidak boleh hilang karena Murid berpindah kelas atau naik kelas.
+
+## 5.9 Scheduling
+
+- Jadwal ditetapkan Admin.
+- Penugasan Guru harus valid sebelum jadwal dibuat.
+- Guru hanya melihat jadwalnya sendiri.
+- Murid hanya melihat jadwal kelasnya.
+- Benturan jadwal harus divalidasi.
+- Sesi presensi harus terhubung dengan jadwal atau aturan sesi pengganti yang valid.
+- Jadwal harus memiliki konteks tahun ajaran yang jelas agar jadwal lama tidak tercampur dengan jadwal baru.
+
+## 5.10 Calendar and Agenda
+
+- Kalender tidak menjadi sumber data utama jadwal atau aktivitas.
+- Kalender hanya membaca dan menggabungkan event dari modul terkait.
+- Setiap event harus memiliki sumber data yang dapat ditelusuri.
+- Event harus mengikuti role dan hak akses.
+- Event dengan tanggal atau waktu yang belum ditentukan tidak boleh ditempatkan pada tanggal secara spekulatif.
+- Event yang sudah berakhir dapat tetap ditampilkan sebagai agenda lampau apabila relevan.
+- Perubahan jadwal atau deadline pada sumber data harus tercermin pada kalender.
+- Kalender tidak membuat duplikasi record untuk jadwal, tugas, kuis, atau presensi.
+- Zona waktu harus konsisten antara backend, database, dan tampilan frontend.
+- Kalender Murid mengikuti kelas dan tahun ajaran yang relevan dengan event tersebut.
+- Perubahan kelas tidak boleh membuat agenda historis dari tahun ajaran sebelumnya tertukar dengan agenda kelas baru.
+
+## 5.11 Academic Year and Class Membership
+
+- Sistem harus memiliki konsep tahun ajaran.
+- Penempatan Murid ke kelas harus memiliki konteks tahun ajaran.
+- Riwayat keanggotaan kelas harus tetap tersimpan ketika Murid naik kelas atau pindah kelas.
+- Satu Murid hanya boleh memiliki satu kelas aktif dalam satu tahun ajaran, kecuali terdapat mekanisme perpindahan dengan tanggal efektif yang jelas.
+- Kelas yang sudah digunakan pada tahun ajaran sebelumnya tidak boleh menyebabkan perubahan terhadap riwayat kelas lama ketika kelas tahun ajaran baru dibuat.
+- Jadwal, penugasan Guru, dan aktivitas pembelajaran harus dapat dikaitkan dengan tahun ajaran yang sesuai.
+- Tahun ajaran lama tetap dapat digunakan untuk menelusuri riwayat pembelajaran.
+- Status Murid yang lulus harus dibedakan dari Murid yang masih aktif.
+
+## 5.12 Student Promotion
+
+- Keputusan akademik naik kelas, tinggal kelas, pindah kelas atau jurusan, dan lulus ditetapkan oleh sekolah melalui proses evaluasi di luar aplikasi.
+- Admin memasukkan keputusan sekolah ke sistem dan menjalankan proses administratif setelah memeriksa preview.
+- Guru bertanggung jawab atas aktivitas pembelajaran, penilaian, dan presensi. Guru tidak menjalankan proses kenaikan kelas melalui aplikasi.
+- Sistem tidak menentukan kelayakan akademik, tidak membuat rekomendasi otomatis, dan tidak menetapkan tindakan Murid berdasarkan perhitungan nilai atau presensi.
+- Ringkasan nilai dan presensi yang tersedia dapat ditampilkan sebagai informasi pendukung, bukan sebagai keputusan atau rekomendasi.
+- Kenaikan kelas dilakukan terhadap Murid yang sudah terdaftar dan tidak membuat akun atau profil Murid baru.
+- Proses kenaikan kelas harus memiliki tahun ajaran asal dan tujuan.
+- Kelas tujuan harus tersedia untuk tahun ajaran tujuan untuk tindakan yang memerlukan penempatan kelas.
+- Setiap Murid hanya boleh memiliki satu penempatan kelas aktif pada tahun ajaran tujuan.
+- Tindakan yang dimasukkan Admin harus mengikuti keputusan sekolah dan dapat berupa naik kelas, tinggal kelas, pindah kelas atau jurusan, lulus, atau tidak diproses.
+- Proses kenaikan kelas harus memiliki preview sebelum konfirmasi.
+- Sistem harus mencegah pemrosesan ganda untuk Murid dan periode yang sama.
+- Penyimpanan dilakukan dalam database transaction.
+- Sistem mencatat Admin yang memproses dan waktu pemrosesan.
+- Riwayat kelas sebelumnya tidak boleh dihapus atau ditimpa.
+- Perubahan kelas tidak boleh mengubah nilai, tugas, kuis, dan presensi historis.
+- Aktivitas pembelajaran tahun ajaran baru mengikuti kelas baru setelah penempatan kelas berhasil disimpan.
+
+## 5.13 Excel User Import
+
+- Import Excel ditujukan untuk pembuatan banyak akun sekaligus.
+- Import Guru dan Murid menggunakan template yang berbeda.
+- Format file harus divalidasi di backend.
+- Kolom wajib harus tersedia.
+- NIP, NIS, NISN, dan email harus diperiksa keunikannya.
+- Duplikasi harus diperiksa baik di dalam file maupun terhadap database.
+- Data kelas dan tahun ajaran harus valid untuk import Murid.
+- Sistem harus menampilkan preview sebelum penyimpanan.
+- Kesalahan harus menampilkan informasi baris dan kolom.
+- Data tidak valid tidak boleh disimpan sebagian secara diam-diam.
+- Import menggunakan all-or-nothing per batch.
+- Operasi penyimpanan menggunakan database transaction.
+- Import tidak boleh mengganti role, status akun, atau password.
+- Informasi aktivasi tidak boleh ditulis ke file Excel.
+- Import tidak boleh digunakan sebagai pengganti proses kenaikan kelas.
+- Import tidak boleh membuat penugasan Guru atau aktivitas akademik secara otomatis.
+- Proses import harus menghasilkan ringkasan hasil yang dapat dipahami Admin.
+
+## 5.14 General Data Integrity
+
+- Relasi database harus menggambarkan hubungan bisnis yang sebenarnya.
+- Data yang menjadi referensi aktivitas historis tidak boleh dihapus tanpa mempertimbangkan dampaknya.
+- Perubahan data penting harus mempertahankan hubungan antarentitas.
+- Operasi yang mengubah beberapa entitas harus mempertimbangkan penggunaan transaction.
+- Data yang ditampilkan pada dashboard dan rekap harus berasal dari sumber data yang konsisten.
+- Perhitungan statistik tidak boleh menggunakan data yang tidak termasuk dalam cakupan pengguna.
+- Perubahan data harus tercermin pada modul lain yang menggunakan sumber data tersebut.
+
+
+## 5.15 Legacy-Derived Workflow and Integrity Clarifications
+
+Ketentuan berikut memperjelas penerapan business rules berdasarkan temuan pada kode lama:
+
+### Identitas dan akses resource
+
+- NIS/NIP tidak boleh diterima sebagai bukti identitas pemilik dari request client.
+- Endpoint yang menggunakan ID tugas, kuis, materi, kelas, atau Murid harus memeriksa hubungan resource dengan pengguna terautentikasi.
+- Guru harus memiliki penugasan yang valid untuk kelas dan mata pelajaran sebelum dapat membuat, mengubah, menghapus, melihat pengumpulan, atau menilai aktivitas pembelajaran.
+- Murid hanya dapat mengakses aktivitas yang ditujukan ke penempatan kelas dan tahun ajaran yang relevan.
+
+### Import dan operasi administrasi massal
+
+- Template Excel tidak boleh memuat password atau instruksi penggunaan password default.
+- Duplikasi NIP/NIS/NISN/email, baik di file yang sama maupun database, menyebabkan preview tidak valid dan batch tidak dapat dikonfirmasi.
+- Penyimpanan akun, profil, dan penempatan Murid harus konsisten dalam satu transaksi.
+- Import tidak boleh dipakai untuk memperbarui pengguna lama atau mengganti status/role secara diam-diam.
+- Ekspor daftar pengguna, apabila dibuat, mengikuti filter dan hak akses Admin serta tidak menampilkan credential atau data rahasia.
+
+### Tugas dan pengumpulan
+
+- Satu tugas tidak boleh diasumsikan hanya satu per materi karena endpoint legacy tertentu mengambil satu record menggunakan `LIMIT 1`. Model target harus mendukung daftar tugas sesuai kelas, mata pelajaran, dan tahun ajaran.
+- Tugas minimal terhubung dengan kelas dan mata pelajaran. Relasi ke materi dapat digunakan apabila memang menjadi bagian workflow, tetapi tidak menggantikan konteks kelas/tahun ajaran.
+- Status pengumpulan, status keterlambatan, status penilaian, dan status publikasi adalah informasi yang berbeda.
+- Penggantian file lama tidak boleh menghapus jejak yang diperlukan untuk mengetahui file/submission terakhir yang dinilai. Riwayat versi hanya diwajibkan apabila kebijakan resubmission membutuhkannya.
+- File dan teks harus divalidasi di backend. Nama file asli tidak digunakan sebagai nama penyimpanan tanpa sanitasi.
+
+### Quiz dan penilaian hybrid
+
+- Setiap jawaban harus merujuk soal yang benar-benar termasuk pada quiz yang sedang dikerjakan.
+- Jawaban dari attempt sebelumnya tidak boleh dihapus sebelum attempt baru dinyatakan sah dan proses penyimpanan baru dapat diselesaikan secara atomik.
+- Satu attempt tidak boleh dapat dikirim ulang untuk mengganti hasil secara diam-diam setelah status submit final, kecuali aturan attempt quiz mengizinkan.
+- Skor pilihan ganda dan multi-select disimpan sebagai komponen penilaian otomatis. Esai disimpan sebagai komponen penilaian manual.
+- Nilai akhir tidak boleh ditaruh pada salah satu record jawaban per soal. Nilai akhir merupakan hasil agregasi seluruh komponen sesuai formula/bobot yang ditetapkan.
+- Hasil yang masih menunggu koreksi esai tidak boleh ditampilkan sebagai nilai final.
+- Kunci jawaban dan detail evaluasi yang belum waktunya dipublikasikan tidak boleh dapat diakses melalui endpoint data.
+
+### Presensi dan pengajuan izin/sakit
+
+- Pencatatan Hadir/Terlambat menggunakan waktu server dan sesi presensi yang valid.
+- Satu Murid hanya memiliki satu catatan kehadiran per sesi. Pembuatan Alfa otomatis setelah sesi berakhir harus idempotent agar tidak membuat catatan ganda.
+- Pengajuan izin/sakit disimpan sebagai record pengajuan dengan status, dokumen, tanggal, dan alasan.
+- Hanya pengajuan yang disetujui oleh pihak berwenang yang dapat mengubah atau memberi pengecualian pada catatan kehadiran sesuai kebijakan yang berlaku.
+- Pengajuan pending atau ditolak tidak boleh langsung mengubah status presensi.
+
+### File dan penyimpanan
+
+- Pemeriksaan file mencakup upload error, ukuran, ekstensi yang diizinkan, MIME/type aktual, dan nama penyimpanan yang aman.
+- Berkas submission, lampiran materi, dan dokumen izin/sakit hanya dapat diakses oleh pihak yang berhak.
+- Penyimpanan tidak boleh bergantung pada path absolut lokal atau URL localhost yang ditulis langsung dalam kode.
+- Penghapusan file lama dilakukan setelah perubahan database berhasil atau dengan mekanisme kompensasi agar kegagalan transaksi tidak menyebabkan record menunjuk file yang sudah terhapus.
+
+### Dashboard, timeline, dan progres
+
+- Dashboard Murid dapat menampilkan jadwal, pelajaran sekarang/berikutnya, timeline tugas/kuis/materi, aktivitas terbaru, dan statistik pribadi sesuai ketersediaan sumber data.
+- Timeline mengambil aktivitas dari modul asal; kalender dan timeline tidak membuat sumber data alternatif.
+- Jumlah materi yang tersedia tidak boleh dihitung sebagai jumlah materi yang sudah dibaca.
+- Completion Rate hanya menghitung tugas dan kuis sesuai definisi bisnis. Materi tidak masuk Completion Rate kecuali kelak ada mekanisme tracking penyelesaian yang benar-benar diimplementasikan.
+- Grafik kehadiran, nilai, dan completion menggunakan agregasi backend yang dibatasi pada hak akses pengguna dan ditampilkan dengan komponen native React.
+
+
+# 6. CALENDAR AND AGENDA SPECIFICATION
+
+Bagian ini menetapkan perilaku kalender pada Dashboard Guru dan Dashboard Murid.
+
+## 6.1 Calendar Guru
+
+Tujuan:
+
+Memberikan gambaran agenda mengajar dan aktivitas pembelajaran yang perlu dikelola Guru.
+
+Sumber event:
+
+- Jadwal mengajar berasal dari Manajemen Jadwal.
+- Deadline tugas berasal dari modul Tugas.
+- Waktu mulai kuis berasal dari modul Kuis.
+- Waktu selesai kuis berasal dari modul Kuis.
+- Sesi presensi berasal dari modul Presensi.
+- Tenggat penilaian berasal dari modul Penilaian apabila ditetapkan.
+
+Informasi setiap event minimal mencakup:
+
+- Judul event.
+- Tanggal.
+- Waktu mulai.
+- Waktu selesai atau deadline apabila tersedia.
+- Kategori.
+- Kelas terkait.
+- Mata pelajaran terkait.
+- Status event.
+- Navigasi menuju halaman terkait apabila memungkinkan.
+
+## 6.2 Calendar Murid
+
+Tujuan:
+
+Memberikan gambaran agenda belajar dan tenggat aktivitas pribadi Murid.
+
+Sumber event:
+
+- Jadwal pelajaran berasal dari Manajemen Jadwal.
+- Deadline tugas berasal dari modul Tugas.
+- Waktu mulai kuis berasal dari modul Kuis.
+- Waktu selesai kuis berasal dari modul Kuis.
+- Sesi presensi berasal dari modul Presensi apabila relevan.
+
+Informasi setiap event minimal mencakup:
+
+- Judul event.
+- Tanggal.
+- Waktu mulai.
+- Waktu selesai atau deadline apabila tersedia.
+- Kategori.
+- Mata pelajaran.
+- Status penyelesaian.
+- Navigasi menuju aktivitas terkait.
+
+Kalender hanya menampilkan aktivitas yang menjadi hak Murid berdasarkan kelas dan kepesertaan yang valid.
+
+Riwayat event dapat tetap ditampilkan sesuai kebutuhan apabila aktivitas berasal dari tahun ajaran sebelumnya.
+
+## 6.3 Calendar Views
+
+Kalender minimal mendukung:
+
+- Tampilan bulanan.
+- Navigasi bulan.
+- Pemilihan tanggal.
+- Penanda hari yang memiliki event.
+- Daftar event berdasarkan tanggal terpilih.
+- Tampilan agenda yang mudah dibaca.
+
+Tampilan tambahan seperti weekly view dapat dipertimbangkan jika memberikan manfaat nyata.
+
+## 6.4 Calendar Interaction
+
+- Memilih event dapat membuka detail atau halaman terkait.
+- Memilih tanggal menampilkan daftar agenda pada tanggal tersebut.
+- Event dengan durasi harus dapat dibedakan dari event dengan deadline tunggal.
+- Status event harus dapat dikenali tanpa hanya mengandalkan warna.
+- Empty state ditampilkan ketika tidak ada agenda.
+- Loading dan error state harus ditangani.
+- Navigasi kalender harus tetap nyaman digunakan pada berbagai ukuran layar.
+
+## 6.5 Responsive Behavior
+
+Desktop:
+
+- Kalender dapat ditampilkan berdampingan dengan daftar agenda.
+
+Mobile:
+
+- Kalender menggunakan ruang yang lebih ringkas.
+- Daftar agenda ditampilkan di bawah kalender.
+- Navigasi tanggal harus tetap mudah digunakan.
+
+## 6.6 Calendar Data Integrity
+
+Kalender harus membaca data dari sumber utama.
+
+Contoh:
+
+- Jika Admin mengubah jadwal, kalender Guru dan Murid mengikuti jadwal terbaru.
+- Jika deadline tugas diubah, kalender mengambil deadline yang baru.
+- Jika kuis dibatalkan atau tidak lagi dipublikasikan, event tidak boleh tetap ditampilkan sebagai aktivitas wajib.
+- Jika sesi presensi ditutup atau dibatalkan, status event harus mengikuti data sesi.
+- Jika Murid naik kelas, kalender menampilkan agenda berdasarkan penempatan kelas dan tahun ajaran yang sesuai.
+- Riwayat agenda tahun ajaran sebelumnya tidak boleh diubah karena perubahan kelas pada tahun ajaran baru.
+
+Tidak boleh ada jadwal atau deadline yang hanya tersimpan dalam kalender tanpa hubungan dengan modul asal.
+
+
+# 7. CORE BUSINESS WORKFLOWS
+
+## 7.1 Administrative Setup Workflow
+
+1. Admin membuat akun Guru secara individual atau melalui import Excel.
+2. Sistem membuat profil Guru.
+3. Admin membuat akun Murid secara individual atau melalui import Excel.
+4. Sistem membuat profil Murid.
+5. Jika import Murid digunakan, sistem menghubungkan Murid ke kelas dan tahun ajaran yang dipilih.
+6. Admin membuat tahun ajaran apabila belum tersedia.
+7. Admin membuat kelas.
+8. Admin mengelola anggota kelas.
+9. Admin membuat mata pelajaran.
+10. Admin menentukan penugasan Guru.
+11. Admin membuat jadwal pelajaran.
+12. Data tersedia untuk aktivitas pembelajaran.
+
+## 7.2 Excel User Import Workflow
+
+1. Admin membuka Manajemen Pengguna.
+2. Admin memilih Import Guru atau Import Murid.
+3. Admin mengunduh template yang sesuai.
+4. Admin mengisi data pengguna dalam file Excel.
+5. Admin mengunggah file.
+6. Sistem memvalidasi struktur dan isi file.
+7. Sistem memeriksa duplikasi data.
+8. Untuk import Murid, Admin menentukan kelas dan tahun ajaran tujuan.
+9. Sistem menampilkan preview.
+10. Admin memperbaiki file apabila ditemukan kesalahan.
+11. Admin mengonfirmasi import.
+12. Sistem membuat akun dan profil dalam database transaction.
+13. Untuk import Murid, sistem membuat relasi anggota kelas pada tahun ajaran yang ditentukan.
+14. Sistem membuat data aktivasi sesuai mekanisme aplikasi.
+15. Sistem menampilkan ringkasan hasil import.
+
+## 7.3 Student Promotion Workflow
+
+1. Guru menyelesaikan penilaian dan pencatatan presensi sesuai tanggung jawab pembelajarannya.
+2. Sekolah melakukan evaluasi akademik dan menetapkan keputusan kenaikan kelas setiap Murid di luar aplikasi.
+3. Admin membuka fitur Kenaikan Kelas.
+4. Admin memilih tahun ajaran asal dan tahun ajaran tujuan.
+5. Admin memilih kelas asal.
+6. Sistem menampilkan daftar Murid dari kelas tersebut.
+7. Sistem menampilkan informasi akademik dan presensi yang tersedia sebagai informasi pendukung, tanpa menghasilkan rekomendasi.
+8. Admin memasukkan tindakan setiap Murid sesuai keputusan sekolah.
+9. Sistem memvalidasi keanggotaan Murid pada kelas asal, tahun ajaran, tindakan, dan kelas tujuan.
+10. Sistem menampilkan preview perubahan.
+11. Admin memeriksa daftar Murid, tindakan yang dimasukkan, kelas asal, kelas tujuan, dan ringkasan jumlah setiap tindakan.
+12. Admin mengonfirmasi proses administratif.
+13. Sistem menyimpan penempatan kelas baru dan riwayatnya dalam database transaction.
+14. Sistem memastikan tidak ada penempatan kelas aktif ganda pada periode tujuan dan tidak memproses Murid yang dikecualikan.
+15. Sistem mencatat Admin yang menjalankan proses, waktu pemrosesan, dan aktivitas administrasi.
+16. Sistem menampilkan hasil proses.
+
+Keputusan akademik merupakan sumber keputusan eksternal sekolah. Konfirmasi Admin di aplikasi adalah konfirmasi atas pelaksanaan administratif, bukan pengganti persetujuan atau evaluasi akademik sekolah.
+
+## 7.4 Learning Material Workflow
+
+1. Guru memilih kelas dan mata pelajaran.
+2. Guru membuat materi.
+3. Guru mengisi judul dan deskripsi.
+4. Guru menambahkan link video atau file PDF.
+5. Sistem menyimpan materi.
+6. Murid mengakses mata pelajaran.
+7. Murid membuka materi.
+8. Sistem menampilkan konten sesuai hak akses dan status publikasi.
+
+## 7.5 Assignment Workflow
+
+1. Guru membuat tugas.
+2. Guru menentukan kelas dan mata pelajaran.
+3. Guru menentukan instruksi dan deadline.
+4. Sistem memublikasikan tugas sesuai status.
+5. Kalender Guru dan Murid membaca deadline tugas.
+6. Murid melihat tugas.
+7. Murid mengerjakan tugas.
+8. Murid mengirim jawaban.
+9. Sistem menyimpan pengumpulan.
+10. Guru membuka koreksi tugas.
+11. Guru memeriksa jawaban.
+12. Guru memberikan nilai dan feedback.
+13. Guru memublikasikan hasil.
+14. Murid melihat nilai.
+
+## 7.6 Quiz Workflow
+
+1. Guru membuat kuis.
+2. Guru memilih kelas dan mata pelajaran.
+3. Guru menentukan waktu.
+4. Guru menambahkan soal.
+5. Guru menentukan tipe soal.
+6. Guru menentukan kunci jawaban dan bobot.
+7. Guru memublikasikan kuis.
+8. Kalender Guru dan Murid membaca jadwal kuis.
+9. Murid mengerjakan kuis.
+10. Murid mengirim jawaban.
+11. Sistem menilai pilihan ganda dan multi-select.
+12. Guru memeriksa esai.
+13. Sistem menghitung nilai akhir.
+14. Guru memublikasikan hasil.
+15. Murid melihat hasil.
+
+## 7.7 Hybrid Grading Workflow
+
+Automatic Grading:
+
+- Pilihan ganda.
+- Multi-select.
+
+Manual Grading:
+
+- Esai.
+
+Nilai akhir dihitung setelah seluruh komponen penilaian yang wajib selesai.
+
+## 7.8 Token Attendance Workflow
+
+Guru:
+
+1. Memilih jadwal mengajar.
+2. Sistem mengambil informasi kelas dan mata pelajaran.
+3. Guru menentukan waktu toleransi.
+4. Guru membuat sesi.
+5. Sistem menghasilkan token.
+6. Guru mengaktifkan sesi.
+7. Guru membagikan token.
+8. Guru memantau kehadiran.
+9. Guru menutup sesi.
+10. Sistem menyelesaikan rekap.
+
+Murid:
+
+1. Membuka halaman presensi.
+2. Memasukkan token.
+3. Sistem memvalidasi token.
+4. Sistem memeriksa identitas dan hak akses.
+5. Sistem memeriksa status sesi.
+6. Sistem memeriksa duplikasi.
+7. Sistem mencatat kehadiran.
+8. Murid menerima konfirmasi.
+9. Murid melihat riwayat.
+
+## 7.9 Leave and Sick Request Workflow
+
+1. Murid membuat pengajuan.
+2. Murid menentukan jenis Izin atau Sakit.
+3. Murid mengisi tanggal dan alasan.
+4. Murid mengunggah dokumen.
+5. Sistem menyimpan pengajuan.
+6. Pihak berwenang memeriksa.
+7. Pengajuan disetujui atau ditolak.
+8. Murid melihat status.
+9. Catatan kehadiran diperbarui sesuai kebijakan yang berlaku.
+
+## 7.10 Calendar Aggregation Workflow
+
+1. Pengguna membuka dashboard.
+2. Sistem mengidentifikasi role dan hak akses.
+3. Backend mengambil event dari sumber data yang relevan.
+4. Backend menerapkan filter tanggal, role, kelas, dan kepemilikan.
+5. Backend menyusun data agenda yang diperlukan.
+6. React menampilkan kalender.
+7. Pengguna memilih tanggal.
+8. React menampilkan agenda pada tanggal tersebut.
+9. Pengguna dapat membuka halaman detail event apabila tersedia.
+
+Kalender tidak membuat atau mengubah record sumber hanya karena event ditampilkan.
+
+
+# 8. DASHBOARD AND ANALYTICS SPECIFICATION
+
+## 8.1 Admin Dashboard
+
+Fokus: kondisi administrasi sistem.
+
+Menampilkan:
+
+- Total pengguna.
+- Total Guru.
+- Total Murid.
+- Total kelas.
+- Total mata pelajaran.
+- Total penugasan Guru.
+- Total jadwal.
+- Status administrasi.
+- Aktivitas administrasi terbaru.
+
+Kalender agenda bukan kebutuhan utama Dashboard Admin.
+
+Pengelolaan jadwal tetap berada pada Manajemen Jadwal.
+
+Aktivitas administratif dapat mencakup proses import pengguna dan kenaikan kelas.
+
+## 8.2 Guru Dashboard
+
+Fokus: kondisi kelas dan aktivitas mengajar.
+
+Komponen:
+
+- Ringkasan aktivitas.
+- Pekerjaan yang perlu dinilai.
+- Jadwal mengajar.
+- Kalender agenda Guru.
+- Aktivitas terbaru.
+- Persentase kehadiran per kelas.
+- Completion Rate.
+- Rerata nilai.
+
+## 8.3 Murid Dashboard
+
+Fokus: aktivitas belajar dan perkembangan akademik pribadi.
+
+Komponen:
+
+- Informasi pengguna.
+- Jadwal pelajaran.
+- Kalender agenda Murid.
+- Timeline.
+- Pelajaran sekarang.
+- Pelajaran selanjutnya.
+- Progress pembelajaran.
+- Aktivitas terbaru.
+- Rata-rata nilai per mata pelajaran.
+- Completion Rate pribadi.
+
+Informasi kelas mengikuti penempatan kelas Murid pada tahun ajaran aktif.
+
+## 8.4 Student Attendance Analytics
+
+Statistik kehadiran Murid ditampilkan pada modul Presensi.
+
+Grafik mencakup:
+
+- Hadir.
+- Terlambat.
+- Sakit.
+- Izin.
+- Alfa.
+
+Semua data milik Murid yang sedang login.
+
+## 8.5 Analytics Requirements
+
+- Guru hanya dapat melihat statistik kelas yang diajar.
+- Murid hanya dapat melihat statistik miliknya sendiri.
+- Admin tidak otomatis memperoleh akses ke seluruh tindakan pembelajaran.
+- Data agregat mengikuti hak akses backend.
+- Jangan mengirimkan data pribadi yang tidak diperlukan ke komponen grafik.
+- Perhitungan statistik harus mempertimbangkan konteks kelas dan tahun ajaran yang relevan.
+- Setiap indikator statistik harus memiliki definisi bisnis yang jelas.
+- Angka statistik harus dapat ditelusuri ke sumber data yang digunakan.
+- Data kosong harus ditampilkan sebagai kondisi tidak tersedia, bukan angka yang menyesatkan.
+- Agregasi dilakukan berdasarkan kebutuhan dan efisiensi query.
+
+
+# 9. DATABASE DESIGN REQUIREMENTS
+
+Database harus menggambarkan relasi bisnis dan mempertahankan integritas data.
+
+Entitas konseptual yang perlu dievaluasi:
+
+## 9.1 Identity
+
+- Users.
+- Teacher Profiles.
+- Student Profiles.
+
+## 9.2 Administration
+
+- Academic Years.
+- Classes.
+- Class Members atau Class Membership History.
+- Subjects.
+- Teacher Assignments.
+- Schedules.
+- Student Promotion Records atau riwayat perubahan penempatan kelas apabila diperlukan.
+- Import Logs apabila diperlukan.
+
+## 9.3 Learning
+
+- Learning Materials.
+- Assignments.
+- Assignment Submissions.
+- Quizzes.
+- Quiz Questions.
+- Quiz Options.
+- Quiz Attempts.
+- Quiz Answers.
+
+## 9.4 Assessment
+
+- Assessment Results.
+- Assessment Feedback.
+- Assessment History.
+
+## 9.5 Attendance
+
+- Attendance Sessions.
+- Attendance Records.
+- Leave and Sick Requests.
+
+## 9.6 Supporting Entities
+
+- Activity Logs.
+- File Attachments.
+- Activation Records.
+
+## 9.7 Database Requirements
+
+1. Relasi menggunakan foreign key yang sesuai.
+2. Identitas unik menggunakan unique constraint.
+3. Index diterapkan pada kolom yang relevan.
+4. Hindari duplikasi data.
+5. Pisahkan identitas akun dan profil akademik.
+6. Pertahankan riwayat akademik.
+7. Gunakan transaksi database untuk operasi multi-entitas yang harus konsisten.
+8. Evaluasi soft delete untuk data dengan riwayat penting.
+9. Hindari penghapusan permanen yang menyebabkan nilai atau presensi kehilangan relasi.
+10. Nama dan bentuk tabel final harus mengikuti audit database aktual.
+11. Keanggotaan kelas harus dapat dibedakan berdasarkan tahun ajaran.
+12. Riwayat keanggotaan kelas tidak boleh ditimpa ketika Murid berpindah atau naik kelas.
+13. Operasi import dan kenaikan kelas harus menjaga konsistensi data akun, profil, kelas, dan tahun ajaran.
+14. Hindari membuat tabel atau struktur baru sebelum mengevaluasi apakah struktur database yang sudah ada dapat dikembangkan untuk memenuhi kebutuhan tersebut.
+15. Query harus mempertimbangkan pola akses data yang sebenarnya.
+16. Hindari mengambil seluruh data ketika hanya diperlukan sebagian.
+17. Database index harus diterapkan berdasarkan evaluasi query dan kebutuhan pencarian.
+18. Perhitungan statistik harus memiliki sumber data yang konsisten.
+
+## 9.8 Class History and Promotion Data
+
+Struktur database harus memungkinkan sistem menelusuri riwayat penempatan Murid dan hasil pemrosesan administratif kenaikan kelas.
+
+Contoh konseptual:
+
+- Murid Andi, tahun ajaran 2025/2026, kelas X RPL 1.
+- Murid Andi, tahun ajaran 2026/2027, kelas XI RPL 1.
+- Murid Andi, tahun ajaran 2027/2028, kelas XII RPL 1.
+
+Setiap riwayat penempatan setidaknya perlu memiliki referensi:
+
+- Murid.
+- Kelas.
+- Tahun ajaran.
+- Status keanggotaan atau penempatan.
+- Tanggal mulai berlaku apabila diperlukan.
+- Tanggal berakhir apabila diperlukan.
+
+Data pencatatan proses kenaikan kelas juga harus memungkinkan penelusuran atas:
+
+- Tahun ajaran asal dan tujuan.
+- Kelas asal dan kelas tujuan apabila berlaku.
+- Tindakan yang dimasukkan untuk setiap Murid.
+- Status apakah Murid diproses atau dikecualikan.
+- Admin yang menjalankan proses dan waktu pemrosesan.
+- Referensi keputusan sekolah apabila kebijakan pencatatan referensi tersebut telah ditetapkan.
+
+Struktur final harus disesuaikan dengan hasil audit database.
+
+Contoh di atas merupakan kebutuhan relasi dan audit trail, bukan ketentuan nama tabel atau skema final.
+
+Sistem tidak perlu menyimpan seluruh proses rapat atau evaluasi akademik sekolah apabila proses tersebut tetap dilakukan di luar aplikasi.
+
+## 9.9 Database Performance
+
+- Query harus dievaluasi berdasarkan kebutuhan fitur.
+- N+1 queries harus dihindari.
+- Eager loading digunakan apabila sesuai.
+- Index dibuat berdasarkan pola query.
+- Agregasi data dipindahkan ke database apabila lebih efisien.
+- Pagination digunakan untuk daftar dengan potensi data besar.
+- Pengambilan riwayat harus mendukung filtering berdasarkan tahun ajaran dan periode.
+- Query dashboard dan kalender harus membatasi data sesuai kebutuhan.
+
+
+## 9.10 Legacy Table Inventory — Evidence Only
+
+Tabel yang namanya tampak pada query legacy meliputi `akun`, `dataGuru`, `dataSiswa`, `mapel`, `gurumapel`, `jadwalmapel`, `materi`, `tugas`, `pengumpulantugas`, `quiz`, `soalquiz`, `jawabanquiz`, `hasilquiz`, `buatpresensi`, dan `presensisiswa`.
+
+Inventaris tersebut membantu proses penelusuran dan pemetaan migrasi. Ini bukan keputusan untuk mempertahankan nama tabel atau struktur lama. Schema SQL, foreign key, unique constraint, nullability, tipe identifier, index, dan aturan cascade belum dapat disimpulkan hanya dari query PHP. Semua keputusan migrasi harus didasarkan pada dump/schema database dan kebutuhan relasional target.
+
+
+# 10. UI/UX REQUIREMENTS
+
+## 10.1 Design Direction
+
+Desain menggunakan pendekatan:
+
+- Modern.
+- Minimalist.
+- Clean.
+- Professional.
+- Intuitive.
+- Responsive.
+
+## 10.2 Role-Based Navigation
+
+Admin:
+
+- Dashboard.
+- Manajemen Pengguna.
+- Daftar Pengguna.
+- Import Pengguna.
+- Manajemen Tahun Ajaran.
+- Manajemen Kelas.
+- Kenaikan Kelas.
+- Manajemen Mata Pelajaran.
+- Penugasan Guru.
+- Jadwal Pelajaran.
+
+Guru:
+
+- Dashboard.
+- Kelas Saya.
+- Pembelajaran.
+- Materi.
+- Tugas.
+- Kuis.
+- Penilaian.
+- Koreksi Tugas.
+- Koreksi Kuis.
+- Presensi.
+- Jadwal Mengajar.
+- Pengaturan Akun.
+
+Murid:
+
+- Dashboard.
+- Pembelajaran.
+- Mata Pelajaran.
+- Materi.
+- Tugas.
+- Kuis.
+- Akademik.
+- Rekap Nilai.
+- Jadwal Pelajaran.
+- Presensi.
+- Presensi Token.
+- Riwayat Kehadiran.
+- Pengajuan Izin atau Sakit.
+- Pengaturan Akun.
+- Profil.
+- Keamanan.
+
+Kalender ditampilkan sebagai komponen pada dashboard Guru dan Murid, tidak wajib menjadi menu navigasi tersendiri.
+
+## 10.3 Visual Consistency
+
+Seluruh halaman harus konsisten dalam:
+
+- Color palette.
+- Typography.
+- Spacing.
+- Border radius.
+- Shadows.
+- Iconography.
+- Component styling.
+- Navigation patterns.
+- Interaction patterns.
+
+## 10.4 Component Architecture
+
+Komponen reusable dapat mencakup:
+
+- Button.
+- Input.
+- Select.
+- Textarea.
+- Dialog.
+- Dropdown.
+- Data Table.
+- Pagination.
+- Badge.
+- Card.
+- Tabs.
+- Alert.
+- Toast.
+- Loading State.
+- Empty State.
+- Confirmation Dialog.
+- Chart Components.
+- Calendar Components.
+- Agenda List Components.
+- File Upload Components.
+- Import Preview Components.
+- Import Validation Components.
+
+Pemisahan komponen harus berdasarkan tanggung jawab dan kompleksitas, bukan sekadar panjang file.
+
+## 10.5 Interaction and Animation
+
+- Animasi harus halus dan proporsional.
+- Hindari animasi yang menghambat interaksi.
+- Berikan feedback visual.
+- Tampilkan loading indicator.
+- Tangani error dengan pesan jelas.
+- Gunakan confirmation dialog untuk aksi destruktif.
+- Dukung prefers-reduced-motion.
+- Operasi massal seperti import dan kenaikan kelas harus memiliki preview sebelum konfirmasi.
+- Tampilkan ringkasan hasil setelah operasi massal selesai.
+- Kesalahan validasi massal harus mudah dipahami dan ditindaklanjuti.
+- Setiap tombol dan interaksi harus memiliki tindakan yang jelas.
+- Jangan membuat interaksi hanya bersifat dekoratif.
+
+## 10.6 Responsive Design
+
+Aplikasi harus mendukung:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Smartphone.
+
+Tabel, navigasi, dialog, grafik, kalender, preview import, dan daftar Murid pada proses kenaikan kelas harus menyesuaikan ukuran layar.
+
+## 10.7 Usability Requirements
+
+- Form harus memiliki label yang jelas.
+- Field wajib harus dapat dikenali.
+- Pesan validasi harus mudah dipahami.
+- Pengguna harus mendapatkan feedback setelah tindakan berhasil atau gagal.
+- Pengguna harus dapat membedakan status draft, aktif, selesai, dan dipublikasikan.
+- Empty state harus menjelaskan kondisi halaman.
+- Navigasi harus konsisten.
+- Data yang memiliki keterkaitan harus dapat ditelusuri melalui navigasi yang sesuai.
+- Operasi massal harus menampilkan ringkasan sebelum konfirmasi.
+- Halaman yang menampilkan data besar harus memiliki pencarian, filtering, sorting, atau pagination sesuai kebutuhan.
+
+
+# 11. ARCHITECTURE AND CODE QUALITY REQUIREMENTS
+
+## 11.1 Frontend
+
+- Gunakan React functional components.
+- Gunakan TypeScript.
+- Gunakan hooks secara proporsional.
+- Pisahkan komponen berdasarkan tanggung jawab.
+- Pisahkan business logic dari presentation logic apabila diperlukan.
+- Gunakan reusable components secara wajar.
+- Hindari duplikasi.
+- Hindari unnecessary re-renders.
+- Terapkan type safety.
+- Tangani loading, error, dan empty state.
+- Pertahankan konsistensi struktur folder.
+- Komponen import harus mendukung upload, preview, validasi, dan konfirmasi.
+- Komponen kenaikan kelas harus mendukung pemilihan kelas, pemetaan Murid, preview, dan konfirmasi.
+- Gunakan typed data contract antara backend dan frontend.
+- Hindari pengambilan data berulang yang tidak diperlukan.
+- Pastikan state form dan interaksi memiliki alur yang jelas.
+- Gunakan optimasi rendering hanya apabila memberikan manfaat nyata.
+- Komponen harus dapat diuji dan digunakan secara konsisten.
+
+## 11.2 Backend
+
+- Gunakan Laravel conventions.
+- Controller menangani HTTP request.
+- Gunakan Form Request untuk validasi.
+- Gunakan Eloquent ORM dan relationship.
+- Gunakan Middleware, Policy, atau Gate untuk authorization.
+- Pisahkan business logic kompleks dari Controller.
+- Gunakan database transaction apabila diperlukan.
+- Gunakan eager loading apabila diperlukan.
+- Terapkan error handling eksplisit.
+- Proses import Excel harus memiliki validasi server-side.
+- Proses kenaikan kelas harus memiliki validasi server-side.
+- Operasi massal harus mempertimbangkan konsistensi relasi data.
+- Proses yang gagal tidak boleh meninggalkan data yang tersimpan sebagian.
+- Business logic harus ditempatkan pada lapisan yang memiliki tanggung jawab sesuai.
+- Gunakan service atau action apabila proses memiliki kompleksitas yang membutuhkan pemisahan dari controller.
+- Hindari controller yang menangani terlalu banyak proses bisnis.
+- Optimalkan database query berdasarkan kebutuhan fitur.
+- Proses yang membutuhkan waktu lama harus dievaluasi apakah perlu dipisahkan dari HTTP request.
+- Gunakan Laravel conventions sebelum menerapkan pola arsitektur tambahan.
+- Komunikasi API terpisah hanya diterapkan apabila memang dibutuhkan oleh arsitektur aplikasi.
+
+## 11.3 Maintainability
+
+Gunakan prinsip:
+
+- Single Responsibility Principle.
+- Open/Closed Principle.
+- Separation of Concerns.
+- DRY.
+- KISS.
+- Meaningful Naming.
+
+Jangan menerapkan abstraksi atau design pattern yang tidak memberikan manfaat nyata.
+
+## 11.4 Architecture Constraints
+
+- Pertahankan pendekatan arsitektur yang sesuai dengan kebutuhan SiSekolah.
+- Jangan melakukan rewrite total tanpa alasan teknis.
+- Hindari business logic yang tersebar tanpa pola yang jelas.
+- Hindari dependency yang tidak diperlukan.
+- Hindari duplikasi sumber data.
+- Hindari komunikasi frontend dan backend yang tidak konsisten.
+- Gunakan struktur aplikasi yang mudah dipahami developer lain.
+- Dokumentasikan keputusan arsitektur yang memiliki dampak signifikan.
+- Pertimbangkan kemudahan pengujian setiap modul.
+- Perubahan struktur harus mempertahankan kompatibilitas dengan fitur yang sudah berjalan.
+
+
+# 12. SECURITY REQUIREMENTS
+
+Keamanan merupakan standar dasar dalam setiap pengembangan fitur SiSekolah.
+
+Implementasi keamanan harus mempertimbangkan risiko, sensitivitas data, dan karakteristik masing-masing fitur.
+
+Persyaratan:
+
+1. Password harus disimpan menggunakan mekanisme hashing yang aman.
+2. Authentication dan session management harus mengikuti mekanisme Laravel yang digunakan.
+3. Authorization harus diterapkan di backend menggunakan middleware, policy, atau gate sesuai kebutuhan.
+4. Setiap role hanya dapat menjalankan tindakan sesuai kewenangannya.
+5. Validasi input harus dilakukan di backend.
+6. Data pengguna dan data akademik harus dilindungi berdasarkan hak akses dan kepemilikan.
+7. File upload harus divalidasi berdasarkan format, ukuran, dan kebutuhan akses.
+8. Token presensi harus dihasilkan dan divalidasi secara aman.
+9. Nilai, jawaban kuis, dan informasi akademik harus dilindungi dari akses yang tidak sah.
+10. Operasi administratif massal harus mempertahankan konsistensi dan integritas data.
+11. Perubahan penting seperti nilai, presensi, dan keanggotaan kelas harus dapat ditelusuri apabila diperlukan.
+12. Endpoint yang berisiko terhadap penyalahgunaan harus memiliki pembatasan request yang sesuai.
+13. File dan data sensitif tidak boleh diekspos melalui response yang tidak memerlukannya.
+14. Gunakan mekanisme keamanan bawaan Laravel dan dependency yang sudah tersedia sebelum mempertimbangkan implementasi tambahan.
+15. File yang diunggah harus diakses melalui mekanisme yang sesuai dengan hak akses pengguna.
+16. Data hasil import dan perubahan penempatan kelas harus melalui validasi backend.
+
+Security implementation harus proporsional terhadap risiko dan tidak boleh menambahkan kompleksitas tanpa manfaat teknis yang jelas.
+
+Pengujian keamanan dilakukan sebagai bagian dari functional testing, authorization testing, dan regression testing.
+
+Tidak setiap perubahan UI atau presentation membutuhkan security test tersendiri apabila tidak mengubah behavior, data, atau batas akses backend.
+
+
+# 13. PERFORMANCE AND RELIABILITY REQUIREMENTS
+
+## 13.1 Database Performance
+
+- Hindari query yang tidak diperlukan.
+- Gunakan pagination untuk daftar data yang berpotensi besar.
+- Hindari N+1 queries.
+- Gunakan eager loading apabila diperlukan.
+- Terapkan database index berdasarkan pola query aktual.
+- Optimalkan filtering, sorting, dan pencarian.
+- Gunakan agregasi database untuk statistik apabila lebih efisien.
+- Hindari mengambil data yang tidak diperlukan oleh halaman.
+- Evaluasi query menggunakan database profiling atau EXPLAIN.
+- Hindari pengambilan seluruh riwayat apabila hanya diperlukan periode tertentu.
+- Evaluasi relasi dan strategi query pada halaman yang menampilkan banyak data.
+- Perhatikan konsistensi hasil query agregasi.
+
+## 13.2 Backend Performance
+
+- Controller dan service harus menghindari proses yang tidak diperlukan.
+- Proses yang membutuhkan waktu lama harus dievaluasi apakah perlu dipisahkan dari HTTP request.
+- Validasi dan pemrosesan data massal harus mempertimbangkan penggunaan memory.
+- Import Excel harus memiliki batas ukuran file dan jumlah baris.
+- Proses kenaikan kelas harus mengambil data sesuai kebutuhan.
+- Agregasi dashboard harus menggunakan query yang efisien.
+- Data kalender harus diambil berdasarkan rentang tanggal yang diminta.
+- Cache hanya diterapkan apabila terdapat kebutuhan yang dapat dibuktikan.
+- Operasi yang memiliki jumlah data besar harus menggunakan strategi pemrosesan yang sesuai.
+- Proses database yang berulang harus dievaluasi sebelum dilakukan optimasi tambahan.
+
+## 13.3 Frontend Performance
+
+- Hindari unnecessary React re-renders.
+- Gunakan komponen reusable secara proporsional.
+- Gunakan lazy loading apabila memberikan manfaat.
+- Hindari mengirimkan data berlebihan ke frontend.
+- Optimalkan asset dan ukuran file.
+- Hindari rendering data dalam jumlah besar tanpa kebutuhan.
+- Tangani loading dan error state secara konsisten.
+- Gunakan pagination atau mekanisme pengambilan data bertahap apabila diperlukan.
+- Evaluasi ukuran komponen dan pola rendering.
+- Optimalkan interaksi tanpa menambah kompleksitas yang tidak diperlukan.
+
+## 13.4 Reliability
+
+- Operasi multi-entitas yang harus konsisten menggunakan database transaction.
+- Kegagalan proses tidak boleh meninggalkan data parsial.
+- Error handling harus menghasilkan informasi yang dapat dipahami pengguna.
+- Data yang disimpan harus mempertahankan integritas relasi.
+- File sementara harus dikelola dan dibersihkan sesuai kebutuhan.
+- Proses yang dapat diulang harus mempertimbangkan kemungkinan duplikasi.
+- Proses administratif massal harus menampilkan hasil yang jelas.
+- Sistem harus mampu menangani kondisi data kosong atau tidak lengkap secara terkontrol.
+- Operasi penting tidak boleh menghasilkan kondisi data yang bertentangan.
+- Kesalahan pemrosesan harus dapat ditelusuri melalui informasi log yang relevan.
+
+## 13.5 Performance Evaluation
+
+Evaluasi performa dilakukan berdasarkan:
+
+- Waktu respons halaman dan endpoint.
+- Jumlah query database.
+- Jumlah query berulang.
+- N+1 queries.
+- Penggunaan query yang tidak efisien.
+- Penggunaan memory pada proses data.
+- Waktu pemrosesan import.
+- Waktu pengambilan data dashboard.
+- Waktu pengambilan event kalender.
+- Ukuran data yang dikirim ke frontend.
+- Performa ketika jumlah data meningkat.
+
+Optimasi dilakukan berdasarkan hasil profiling dan pengukuran aktual.
+
+Tidak perlu menetapkan target performa numerik sebelum lingkungan pengujian dan baseline performa tersedia.
+
+Hindari premature optimization.
+
+## 13.6 Error Handling and Observability
+
+- Setiap proses penting harus memiliki penanganan error yang jelas.
+- Pengguna mendapatkan pesan yang relevan dengan tindakan yang dilakukan.
+- Detail error internal tidak ditampilkan kepada pengguna.
+- Log digunakan untuk membantu penelusuran masalah.
+- Informasi log tidak boleh memuat data sensitif yang tidak diperlukan.
+- Error yang dapat dipulihkan harus memiliki mekanisme pemulihan yang sesuai.
+- Proses administratif massal harus dapat ditelusuri berdasarkan waktu dan pelaksana.
+- Pencatatan log harus proporsional terhadap kebutuhan aplikasi.
+
+
+# 14. TESTING REQUIREMENTS
+
+Pengujian dilakukan untuk memastikan seluruh fitur bekerja sesuai kebutuhan, business logic berjalan dengan benar, data tetap konsisten, dan aplikasi dapat dikembangkan tanpa merusak fungsi yang telah tersedia.
+
+Testing tidak hanya berorientasi pada security. Pengujian harus mencakup fungsi, integrasi, business logic, usability, reliability, performa, dan regresi.
+
+## 14.1 Functional Testing
+
+Menguji:
+
+- Login dan logout.
+- Role-based navigation.
+- Manajemen pengguna.
+- Identitas Guru dan Murid.
+- Import Guru dan Murid melalui Excel.
+- Manajemen tahun ajaran.
+- Manajemen kelas.
+- Manajemen anggota kelas.
+- Riwayat keanggotaan kelas.
+- Kenaikan kelas.
+- Murid tinggal kelas.
+- Perpindahan kelas atau jurusan.
+- Kelulusan Murid.
+- Manajemen mata pelajaran.
+- Penugasan Guru.
+- Manajemen jadwal.
+- Materi.
+- Tugas.
+- Pengumpulan tugas.
+- Penilaian tugas.
+- Pembuatan kuis.
+- Tipe soal.
+- Pengerjaan kuis.
+- Penilaian otomatis.
+- Penilaian esai.
+- Publikasi nilai.
+- Presensi token.
+- Rekap kehadiran.
+- Pengajuan izin dan sakit.
+- Dashboard.
+- Grafik statistik.
+- Kalender Guru.
+- Kalender Murid.
+- Filter tanggal dan navigasi bulan.
+- Tampilan agenda berdasarkan tanggal.
+- Navigasi menuju aktivitas terkait.
+
+## 14.2 Business Logic Testing
+
+Menguji ketepatan aturan bisnis:
+
+- Validitas relasi pengguna dan profil.
+- Penempatan kelas berdasarkan tahun ajaran.
+- Keunikan identitas akademik.
+- Aturan penugasan Guru.
+- Validasi jadwal.
+- Aturan publikasi materi dan tugas.
+- Aturan deadline pengumpulan.
+- Perhitungan nilai.
+- Perhitungan Completion Rate.
+- Aturan pengerjaan kuis.
+- Aturan penilaian otomatis dan manual.
+- Validasi waktu presensi.
+- Aturan pengajuan izin dan sakit.
+- Aturan kenaikan kelas dan perpindahan kelas.
+- Konsistensi hasil statistik.
+- Perubahan status aktivitas.
+- Pemeliharaan histori akademik.
+
+## 14.3 Data Integrity and Reliability Testing
+
+Menguji:
+
+- Konsistensi relasi database.
+- Foreign key dan unique constraint.
+- Database transaction.
+- Rollback ketika proses gagal.
+- Konsistensi data setelah perubahan.
+- Pencegahan data duplikat.
+- Pemeliharaan riwayat akademik.
+- Konsistensi proses administratif massal.
+- Penanganan kegagalan pemrosesan file.
+- Pencegahan penempatan kelas ganda.
+- Konsistensi data nilai dan pengumpulan.
+- Konsistensi data jadwal dan kalender.
+- Penanganan proses yang gagal di tengah pelaksanaan.
+
+## 14.4 Authorization and Security Testing
+
+Menguji:
+
+- Authentication dan session.
+- Role-based access.
+- Ownership data.
+- Pembatasan akses kelas.
+- Perlindungan nilai dan jawaban kuis.
+- Validasi token presensi.
+- Validasi file upload.
+- Perlindungan atribut akun.
+- Rate limiting pada endpoint yang relevan.
+- Perlindungan proses administratif.
+- Akses data kalender sesuai hak pengguna.
+- Batasan tindakan kenaikan kelas.
+
+Pengujian difokuskan pada risiko dan fungsi yang memiliki dampak terhadap data atau hak akses.
+
+Pengujian keamanan yang sudah tercakup tidak perlu diulang secara terpisah apabila perubahan berikutnya tidak memengaruhi behavior atau batas akses terkait.
+
+## 14.5 User Interface and Integration Testing
+
+Menguji:
+
+- Form dan validasi.
+- Loading state.
+- Error state.
+- Empty state.
+- Dialog dan confirmation.
+- Navigasi berdasarkan role.
+- Integrasi frontend dan backend.
+- Tampilan responsif.
+- Interaksi kalender.
+- Tampilan grafik.
+- Upload dan preview file.
+- Interaksi tabel, filtering, sorting, dan pagination.
+- Konsistensi data antara halaman.
+- Feedback setelah tindakan pengguna.
+- Perilaku form ketika request gagal.
+
+## 14.6 Performance Testing
+
+Menguji dan mengevaluasi:
+
+- Efisiensi query.
+- N+1 queries.
+- Pagination.
+- Filtering dan sorting.
+- Agregasi dashboard.
+- Pengambilan event kalender.
+- Pemrosesan file.
+- Penggunaan memory.
+- Waktu respons endpoint yang penting.
+- Rendering komponen frontend.
+- Pemrosesan data dalam jumlah besar.
+
+Pengujian beban dapat dilakukan apabila dibutuhkan untuk mengetahui batas performa aplikasi.
+
+## 14.7 Regression Testing
+
+Setiap perubahan harus memastikan fitur lama yang dipertahankan tidak mengalami kerusakan.
+
+Pengujian regresi mencakup seluruh modul yang memiliki ketergantungan dengan perubahan.
+
+## 14.8 Excel Import Testing
+
+Pengujian import Excel mencakup:
+
+- File dengan format yang tidak didukung.
+- File kosong.
+- Struktur kolom tidak sesuai template.
+- Kolom wajib tidak tersedia.
+- Data wajib kosong.
+- Format email tidak valid.
+- NIP duplikat dalam file.
+- NIS duplikat dalam file.
+- NISN duplikat dalam file.
+- Email duplikat dalam file.
+- Identitas duplikat dengan database.
+- Kelas tujuan tidak valid.
+- Tahun ajaran tujuan tidak valid.
+- Data melebihi batas jumlah baris.
+- File melebihi batas ukuran.
+- File palsu dan corrupt.
+- Struktur arsip XLSX tidak valid.
+- Jumlah entri arsip melebihi batas.
+- Ukuran hasil dekompresi melebihi batas.
+- Kegagalan penyimpanan akun atau profil.
+- Kegagalan penyimpanan relasi kelas.
+- Rollback ketika transaksi gagal.
+- Pencegahan perubahan role dan status akun melalui spreadsheet.
+- Import tidak boleh membuat akun yang tersimpan sebagian.
+
+## 14.9 Student Promotion Testing
+
+Pengujian kenaikan kelas mencakup:
+
+- Kenaikan kelas normal.
+- Murid tinggal kelas.
+- Murid pindah kelas atau jurusan.
+- Murid lulus.
+- Kelas tujuan tidak tersedia.
+- Tahun ajaran tujuan tidak valid.
+- Murid tidak termasuk kelas asal.
+- Murid sudah memiliki penempatan kelas pada periode tujuan.
+- Proses kenaikan kelas dilakukan dua kali.
+- Penempatan kelas aktif ganda.
+- Kegagalan transaksi.
+- Riwayat kelas lama tetap tersedia.
+- Nilai, tugas, kuis, dan presensi historis tidak berubah.
+- Kenaikan kelas tidak membuat akun Murid baru.
+- Murid yang lulus tidak ditempatkan dalam kelas aktif tahun ajaran berikutnya.
+
+## 14.10 Student Promotion Governance Testing
+
+Menguji:
+
+- Keputusan naik kelas, tinggal kelas, pindah kelas atau jurusan, dan lulus dimasukkan berdasarkan keputusan sekolah di luar aplikasi.
+- Sistem tidak menghasilkan keputusan atau rekomendasi akademik otomatis berdasarkan nilai maupun presensi.
+- Ringkasan data akademik tidak mengubah tindakan yang dipilih Admin secara otomatis.
+- Admin hanya dapat memproses Murid yang termasuk dalam kelas dan tahun ajaran asal yang dipilih.
+- Kelas tujuan harus berada pada tahun ajaran tujuan.
+- Murid yang dikecualikan tidak mengalami perubahan keanggotaan kelas.
+- Riwayat pemrosesan mencatat Admin dan waktu proses.
+
+## 14.11 Testing Strategy
+
+Pengujian mengikuti kebutuhan dan kompleksitas setiap modul.
+
+- Unit test digunakan untuk logika yang dapat diuji secara terpisah.
+- Feature test digunakan untuk memverifikasi behavior aplikasi.
+- Integration test digunakan untuk memverifikasi interaksi antarbagian sistem.
+- Regression test digunakan untuk memastikan perubahan tidak merusak fungsi sebelumnya.
+- Performance test digunakan ketika dibutuhkan pengukuran performa.
+- Automated test dijalankan melalui workflow CI yang tersedia.
+
+Tidak semua fungsi harus memiliki seluruh jenis test. Pemilihan metode testing harus mempertimbangkan risiko, kompleksitas, dan manfaat pengujian.
+
+
+## 14.12 Legacy Regression and Abuse-Case Testing
+
+Selain pengujian pada modul di atas, lakukan pengujian regresi terhadap masalah yang tampak pada kode legacy:
+
+- Murid tidak dapat mengirim NIS milik Murid lain untuk membaca atau mengubah tugas, quiz, presensi, atau nilai.
+- Guru tidak dapat mengakses atau menilai tugas/quiz di luar penugasan Guru meskipun ID resource diketahui.
+- Mengubah ID pada URL/request tidak memberikan akses ke resource kelas lain.
+- Kegagalan import pada satu baris tidak menyimpan akun/profil parsial.
+- Pengiriman quiz yang gagal tidak menghapus jawaban yang telah tersimpan.
+- Submit quiz setelah waktu berakhir ditolak atau diperlakukan sesuai kebijakan attempt yang ditetapkan oleh server.
+- ID soal yang tidak termasuk quiz tidak dapat ikut disimpan atau dinilai.
+- Kunci jawaban tidak dapat diambil sebelum publikasi yang diperbolehkan.
+- Nilai akhir tidak berubah menjadi final sebelum seluruh komponen wajib dinilai.
+- Koreksi nilai tidak mencampur skor per soal dengan nilai akhir.
+- Pengajuan izin/sakit pending tidak langsung mengganti status attendance record.
+- Pembuatan catatan Alfa otomatis tidak menghasilkan duplikasi ketika proses diulang.
+- File yang tidak valid, terlalu besar, atau tidak sesuai MIME ditolak.
+- Kegagalan menyimpan metadata file tidak meninggalkan file yatim atau record yang menunjuk berkas yang tidak ada.
+- Perubahan penempatan kelas tidak mengubah nilai, submission, quiz, dan presensi historis.
+- Statistik materi tidak mengklaim jumlah materi dibaca apabila belum ada event tracking.
+
+
+# 15. ENGINEERING WORKFLOW AND QUALITY STANDARDS
+
+Bagian ini menjadi acuan mengenai bagaimana fitur baru dikembangkan dan dievaluasi.
+
+## 15.1 Development Approach
+
+Pengembangan menggunakan pendekatan incremental dan vertical development.
+
+Setiap modul dikembangkan secara terintegrasi antara:
+
+- Frontend.
+- Backend.
+- Database.
+- Business logic.
+- Validation.
+- Authorization.
+- Testing.
+- UI/UX.
+
+Modul tidak dianggap selesai hanya karena tampilan berhasil dibuat.
+
+## 15.2 Feature Development Workflow
+
+Setiap fitur mengikuti proses berikut:
+
+1. Memahami kebutuhan pengguna.
+2. Mengidentifikasi aturan bisnis.
+3. Memeriksa struktur database dan relasi yang sudah ada.
+4. Menentukan alur frontend dan backend.
+5. Menentukan sumber data.
+6. Mengimplementasikan business logic.
+7. Mengintegrasikan frontend dan backend.
+8. Mengimplementasikan validasi dan authorization sesuai kebutuhan.
+9. Menguji fungsi dan integrasi.
+10. Mengevaluasi pengalaman pengguna.
+11. Mengevaluasi performa apabila relevan.
+12. Memeriksa regresi terhadap fitur terkait.
+13. Mendokumentasikan keputusan teknis penting.
+
+## 15.3 Feature Completion Criteria
+
+Sebuah modul dianggap selesai apabila:
+
+- Kebutuhan pengguna terpenuhi.
+- Business logic berjalan sesuai aturan.
+- Data tersimpan dan diambil dengan benar.
+- Relasi database tetap konsisten.
+- Frontend terintegrasi dengan backend.
+- Loading, error, dan empty state ditangani.
+- Authorization diterapkan sesuai kebutuhan.
+- Fitur telah melalui pengujian yang relevan.
+- Tidak menyebabkan regresi pada fitur terkait.
+- Tidak memiliki masalah kualitas kode yang diketahui dan belum ditangani.
+- Dokumentasi diperbarui apabila terdapat perubahan arsitektur atau aturan bisnis yang penting.
+
+## 15.4 Continuous Integration
+
+Project harus memiliki pemeriksaan otomatis yang sesuai dengan stack aktual.
+
+Pemeriksaan dapat mencakup:
+
+- Frontend formatting.
+- Frontend linting.
+- TypeScript checking.
+- PHP formatting.
+- Static analysis.
+- Automated testing.
+- Configuration validation apabila diperlukan.
+
+Setiap perubahan penting harus melalui pemeriksaan kualitas sebelum dianggap siap digabungkan.
+
+## 15.5 Code Review and Refactoring
+
+- Periksa perubahan yang dihasilkan sebelum diterapkan.
+- Perhatikan dampak perubahan terhadap modul lain.
+- Hindari duplikasi.
+- Hindari abstraksi berlebihan.
+- Refactor apabila memberikan peningkatan maintainability.
+- Jangan mengubah struktur yang sudah baik tanpa alasan.
+- Pertahankan konsistensi naming.
+- Pisahkan perubahan fungsional dan perubahan formatting besar apabila membantu proses review.
+
+
+# 16. PORTFOLIO REQUIREMENTS
+
+## 16.1 Demo Accounts
+
+Sediakan akun demonstrasi:
+
+- Admin.
+- Guru.
+- Murid.
+
+Setiap akun harus memiliki data yang relevan.
+
+## 16.2 Demo Data
+
+Data simulasi mencakup:
+
+- Pengguna.
+- Profil Guru.
+- Profil Murid.
+- Tahun ajaran.
+- Kelas.
+- Anggota kelas.
+- Riwayat penempatan kelas.
+- Mata pelajaran.
+- Penugasan Guru.
+- Jadwal.
+- Materi.
+- Tugas.
+- Pengumpulan tugas.
+- Kuis.
+- Soal dan jawaban.
+- Hasil penilaian.
+- Sesi presensi.
+- Catatan kehadiran.
+- Pengajuan izin dan sakit.
+
+Data kalender harus terbentuk dari data simulasi tersebut, bukan dari event statis yang tidak terhubung dengan modul utama.
+
+Data demonstrasi import Excel dan kenaikan kelas dapat disediakan untuk memperlihatkan proses administratif massal.
+
+## 16.3 Documentation
+
+Dokumentasi portfolio mencakup:
+
+- Project overview.
+- Technology stack.
+- Main features.
+- User roles.
+- System architecture.
+- Database design.
+- Installation guide.
+- Configuration guide.
+- Demo credentials.
+- Screenshots.
+- Demonstration scenarios.
+- Known limitations.
+- Development decisions.
+
+Dokumentasi engineering mencakup:
+
+- Penjelasan arsitektur frontend dan backend.
+- Database Entity Relationship Diagram.
+- Penjelasan relasi utama database.
+- Penjelasan business workflow.
+- Penjelasan integrasi frontend dan backend.
+- Penjelasan implementasi authorization.
+- Strategi pengelolaan state frontend.
+- Penjelasan proses transaksi database.
+- Strategi pengelolaan file.
+- Hasil evaluasi performa database.
+- Hasil evaluasi query.
+- Hasil automated testing.
+- Penjelasan keputusan teknis.
+- Pertimbangan penggunaan dependency.
+- Batasan sistem dan rencana pengembangan berikutnya.
+
+Dokumentasi harus menjelaskan alasan teknis dari implementasi, bukan hanya mencantumkan teknologi yang digunakan.
+
+## 16.4 Demonstration Scenario
+
+Aplikasi harus mampu mendemonstrasikan:
+
+1. Admin membuat akun Guru dan identitasnya.
+2. Admin mengunduh template Excel Guru.
+3. Admin mengisi dan mengimpor beberapa data Guru sekaligus.
+4. Admin mengunduh template Excel Murid.
+5. Admin mengisi dan mengimpor data satu kelas, misalnya 30 Murid, dalam satu proses.
+6. Sistem memvalidasi dan menampilkan preview data import.
+7. Admin mengonfirmasi proses import.
+8. Sistem membuat akun, profil, dan penempatan kelas Murid.
+9. Admin membuat tahun ajaran.
+10. Admin membuat kelas.
+11. Admin mengelola anggota kelas.
+12. Sekolah menetapkan keputusan akademik kenaikan kelas di luar aplikasi berdasarkan evaluasi sekolah.
+13. Admin membuka proses Kenaikan Kelas dan memilih tahun ajaran asal, tahun ajaran tujuan, serta kelas asal.
+14. Sistem menampilkan daftar Murid dan ringkasan informasi akademik yang tersedia sebagai informasi pendukung, tanpa membuat rekomendasi.
+15. Admin memasukkan tindakan setiap Murid sesuai keputusan sekolah.
+16. Sistem menampilkan preview dan Admin mengonfirmasi proses administratif.
+17. Sistem memproses perubahan, mencatat Admin dan waktu pemrosesan, serta mempertahankan riwayat kelas Murid sebelumnya.
+18. Admin membuat mata pelajaran.
+19. Admin menetapkan Guru.
+20. Admin mengatur jadwal.
+21. Kalender Guru dan Murid menampilkan jadwal dari data yang sama sesuai hak akses masing-masing.
+22. Guru membuat materi.
+23. Murid mengakses materi.
+24. Guru membuat tugas.
+25. Deadline tugas muncul pada kalender Guru dan Murid.
+26. Murid mengumpulkan tugas.
+27. Guru mengoreksi dan menilai tugas.
+28. Guru membuat kuis dengan tiga jenis soal.
+29. Jadwal kuis muncul pada kalender Guru dan Murid.
+30. Murid mengerjakan kuis.
+31. Sistem memeriksa pilihan ganda dan multi-select.
+32. Guru mengoreksi esai.
+33. Murid melihat hasil kuis.
+34. Guru membuat sesi presensi.
+35. Murid melakukan presensi menggunakan token.
+36. Guru melihat rekap kehadiran.
+37. Murid melihat riwayat presensi dan statistik pribadinya.
+38. Dashboard Guru menampilkan statistik dari data pembelajaran.
+39. Dashboard Murid menampilkan perkembangan aktivitas pribadi.
+40. Pengguna dapat menjelajahi kalender dan membuka aktivitas terkait.
+
+## 16.5 Portfolio Presentation
+
+Portfolio harus dapat menjelaskan:
+
+- Latar belakang project.
+- Kondisi project sebelum modernisasi.
+- Tujuan modernisasi.
+- Masalah yang berhasil diperbaiki.
+- Teknologi yang digunakan.
+- Struktur aplikasi.
+- Business workflow.
+- Keputusan teknis.
+- Pengujian yang dilakukan.
+- Evaluasi performa.
+- Batasan aplikasi.
+
+Portfolio tidak boleh mengklaim kemampuan atau fitur yang belum benar-benar diimplementasikan.
+
+
+# 17. DEVELOPMENT ROADMAP
+
+Pengembangan menggunakan pendekatan per modul agar setiap perubahan dapat diverifikasi dari sisi frontend, backend, database, dan business logic.
+
+## Phase 1. Project Assessment
+
+- Memeriksa struktur project.
+- Memeriksa database dan relasi berdasarkan dump/schema SQL, bukan hanya query aplikasi.
+- Menginventarisasi tabel/kolom legacy yang benar-benar digunakan dan memetakan relasinya.
+- Memeriksa routing.
+- Memeriksa frontend dan backend.
+- Memeriksa fitur yang sudah berjalan.
+- Mengidentifikasi technical debt.
+- Mengidentifikasi kebutuhan yang belum terpenuhi.
+- Membuat traceability matrix antara kebutuhan PRD, halaman frontend lama, endpoint backend, dan data yang disentuh.
+- Memisahkan bukti implementasi dari asumsi atas fitur yang belum terlihat.
+- Memeriksa apakah project lama sudah memiliki mekanisme import Excel.
+- Memeriksa struktur data kelas dan riwayat anggota kelas.
+- Memeriksa implementasi authentication dan authorization yang sudah tersedia.
+
+Deliverable: Project Audit Report.
+
+## Phase 2. Requirements and Architecture Validation
+
+- Memvalidasi business logic.
+- Memvalidasi struktur database.
+- Memvalidasi relasi kelas dan tahun ajaran.
+- Memvalidasi workflow Guru dan Murid.
+- Memvalidasi integrasi antarfitur.
+- Menentukan prioritas implementasi.
+- Menentukan struktur modul dan tanggung jawab komponen.
+- Mengidentifikasi fitur yang sudah memenuhi kebutuhan.
+- Mengidentifikasi fitur yang perlu diperbaiki.
+- Menentukan aturan bisnis yang masih belum diputuskan.
+- Memastikan keputusan akademik kenaikan kelas tetap berasal dari sekolah di luar aplikasi.
+
+Deliverable: Validated Requirements and Architecture Plan.
+
+## Phase 3. Design System and Development Foundation
+
+- Menyempurnakan design system.
+- Menentukan reusable components.
+- Memperbaiki layout berdasarkan role.
+- Menentukan pola form dan tabel.
+- Menentukan pola loading, error, dan empty state.
+- Menyiapkan fondasi integrasi frontend dan backend.
+- Menentukan pola notifikasi dan feedback pengguna.
+- Menentukan standar interaksi antarmodul.
+
+Deliverable: UI Design System and Development Foundation.
+
+## Phase 4. Administrative Workflow
+
+- Manajemen tahun ajaran.
+- Manajemen pengguna.
+- Manajemen kelas.
+- Manajemen anggota kelas.
+- Manajemen mata pelajaran.
+- Penugasan Guru.
+- Manajemen jadwal.
+- Import pengguna.
+- Kenaikan kelas.
+
+Setiap modul harus memiliki UI, backend, database integration, validation, authorization, dan automated testing sesuai kebutuhan.
+
+Deliverable: Functional Administrative Modules.
+
+## Phase 5. Core Learning Workflow
+
+- Dashboard Guru.
+- Kelas Saya.
+- Materi pembelajaran.
+- Manajemen tugas.
+- Pengumpulan tugas.
+- Koreksi tugas.
+- Penilaian dan feedback.
+- Dashboard Murid.
+- Akses materi.
+- Pengumpulan tugas Murid.
+- Rekap hasil penilaian.
+
+Setiap workflow harus diuji dari sisi Guru dan Murid.
+
+Deliverable: Integrated Learning Workflow.
+
+## Phase 6. Assessment and Attendance
+
+- Manajemen kuis.
+- Pengerjaan kuis.
+- Pilihan ganda.
+- Multi-select.
+- Esai.
+- Penilaian otomatis.
+- Penilaian manual.
+- Penilaian hybrid.
+- Publikasi nilai.
+- Presensi berbasis token.
+- Rekap kehadiran.
+- Pengajuan izin dan sakit.
+
+Deliverable: Assessment and Attendance Modules.
+
+## Phase 7. Dashboard, Calendar, and Analytics
+
+- Penyempurnaan Dashboard Admin.
+- Dashboard Guru berbasis data aktual.
+- Dashboard Murid berbasis data aktual.
+- Kalender Guru.
+- Kalender Murid.
+- Completion Rate.
+- Analitik nilai.
+- Analitik kehadiran.
+- Aktivitas terbaru.
+
+Deliverable: Integrated Dashboard and Analytics.
+
+## Phase 8. Performance and Reliability Improvement
+
+- Database profiling.
+- Query optimization.
+- Index evaluation.
+- N+1 prevention.
+- Frontend performance evaluation.
+- Error handling.
+- Database transaction review.
+- Reliability testing.
+- Optimasi proses data.
+- Evaluasi penggunaan memory.
+- Evaluasi waktu respons.
+
+Deliverable: Performance and Reliability Improvement Report.
+
+## Phase 9. Quality Assurance
+
+- Functional testing.
+- Business logic testing.
+- Data integrity testing.
+- Authorization testing.
+- UI integration testing.
+- Responsive testing.
+- Performance testing.
+- Regression testing.
+- CI validation.
+- Perbaikan hasil pengujian.
+
+Deliverable: Verified Application.
+
+## Phase 10. Portfolio Preparation and Deployment
+
+- Menyiapkan demo accounts.
+- Menyiapkan demo data.
+- Menyiapkan dokumentasi.
+- Menyiapkan deployment.
+- Menyiapkan installation guide.
+- Menyiapkan demonstration scenario.
+- Mendokumentasikan arsitektur.
+- Mendokumentasikan keputusan teknis.
+- Menyediakan screenshot dan demo aplikasi.
+- Memastikan seluruh fitur demonstrasi berjalan.
+
+Deliverable: Portfolio-Ready SiSekolah.
+
+## 17.1 Development Method
+
+Setiap fase dapat dikerjakan secara bertahap tanpa mengharuskan seluruh fase sebelumnya selesai secara mutlak.
+
+Ketentuan:
+
+- Prioritaskan fitur berdasarkan ketergantungan.
+- Selesaikan workflow yang memiliki nilai bisnis nyata.
+- Lakukan integrasi frontend dan backend sejak implementasi modul.
+- Jangan mengembangkan seluruh UI secara terpisah dari business logic.
+- Periksa kembali hasil perubahan sebelum berpindah ke modul berikutnya.
+- Pertahankan kualitas implementasi fitur yang telah selesai.
+- Hindari mengerjakan terlalu banyak modul secara bersamaan.
+- Dokumentasikan perubahan yang berdampak pada arsitektur dan data.
+
+
+# 18. DEVELOPMENT CONSTRAINTS
+
+1. Periksa project aktual sebelum mengubah implementasi.
+2. Jangan melakukan rewrite total tanpa alasan teknis.
+3. Jangan mengubah business logic tanpa memahami dampaknya.
+4. Jangan mengasumsikan struktur database yang belum diperiksa.
+5. Jangan menghapus fitur lama tanpa evaluasi.
+6. Jangan menambahkan dependency yang tidak diperlukan.
+7. Jangan melakukan premature optimization.
+8. Jangan menerapkan abstraksi berlebihan.
+9. Pertimbangkan backward compatibility.
+10. Lakukan perubahan secara bertahap.
+11. Pertahankan integritas data.
+12. Pisahkan tanggung jawab Admin, Guru, dan Murid.
+13. Jangan menjadikan frontend sebagai satu-satunya lapisan keamanan.
+14. Jangan mengganti data aktual dengan angka statis.
+15. Jangan menganggap mockup UI sebagai bukti business logic telah berjalan.
+16. Setiap perubahan harus dapat diverifikasi melalui testing.
+17. Pertahankan fitur lama yang masih relevan dan berfungsi.
+18. Kalender tidak boleh menjadi sumber data alternatif untuk jadwal, tugas, kuis, atau presensi.
+19. Jangan menampilkan event kalender di luar hak akses pengguna.
+20. Perubahan sumber data harus tercermin pada tampilan kalender.
+21. Jangan menggunakan import Excel sebagai mekanisme untuk melakukan kenaikan kelas.
+22. Jangan membuat akun Murid baru ketika memproses kenaikan kelas.
+23. Jangan menghapus riwayat kelas, nilai, tugas, kuis, dan presensi ketika Murid berpindah atau naik kelas.
+24. Jangan menganggap data spreadsheet valid sebelum divalidasi backend.
+25. Jangan menyimpan sebagian data import apabila proses batch gagal.
+26. Jangan menjalankan kenaikan kelas sebelum Admin melihat preview perubahan.
+27. Jangan mengizinkan pemrosesan kenaikan kelas ganda untuk periode yang sama.
+28. Pertahankan relasi data berdasarkan tahun ajaran.
+29. Jangan menjadikan aplikasi sebagai pihak yang menentukan kelayakan akademik Murid untuk naik kelas.
+30. Keputusan naik kelas, tinggal kelas, pindah kelas atau jurusan, dan lulus harus berasal dari keputusan sekolah di luar aplikasi.
+31. Admin hanya memasukkan dan menjalankan keputusan sekolah.
+32. Jangan memberi Guru kewenangan untuk memproses kenaikan kelas melalui aplikasi.
+33. Jangan menghasilkan rekomendasi kenaikan kelas otomatis berdasarkan nilai, presensi, atau metrik lain yang belum ditetapkan sebagai aturan bisnis resmi.
+34. Informasi akademik yang ditampilkan selama proses kenaikan kelas hanya bersifat pendukung.
+35. Prioritaskan penyelesaian workflow pengguna secara end-to-end.
+36. Jangan mengembangkan UI tanpa mempertimbangkan integrasi backend dan business logic.
+37. Setiap modul harus dievaluasi berdasarkan functionality, usability, maintainability, dan performance.
+38. Jangan menambahkan security mechanism tanpa memahami risiko yang ingin ditangani.
+39. Jangan mengulang pengujian keamanan yang sudah tercakup apabila tidak ada perubahan terkait.
+40. Jangan menambahkan cache sebelum terdapat kebutuhan optimasi yang terukur.
+41. Jangan menambahkan queue untuk proses sederhana yang masih efisien dilakukan secara synchronous.
+42. Jangan menambahkan infrastruktur atau dependency baru hanya untuk memperbanyak teknologi dalam portfolio.
+43. Optimasi harus didukung hasil profiling atau pengukuran.
+44. Setiap modul harus diselesaikan dan diverifikasi sebelum melanjutkan ke modul yang memiliki ketergantungan.
+45. Dokumentasikan keputusan teknis yang memiliki dampak terhadap arsitektur atau business logic.
+46. Pertahankan security, data integrity, dan regression testing sebagai standar kualitas.
+47. Jangan memaksakan penerapan design pattern hanya untuk mengikuti tren.
+48. Jangan membuat service, repository, interface, atau abstraction baru apabila tanggung jawab tersebut dapat ditangani secara sederhana oleh struktur yang sudah ada.
+49. Jangan memecah aplikasi menjadi microservices tanpa kebutuhan nyata.
+50. Jangan menjadikan jumlah teknologi yang digunakan sebagai ukuran utama keberhasilan project.
+
+
+# 19. OPEN QUESTIONS AND DECISIONS TO CONFIRM
+
+Detail berikut perlu dikonfirmasi melalui audit implementasi lama atau keputusan pemilik project.
+
+### Database and Architecture
+
+- Q-01. Dump/schema SQL database lama belum disertakan; perlu diperoleh untuk mengonfirmasi tabel, tipe kolom, constraint, foreign key, dan index.
+- Q-02. Relasi profil Guru dan Murid.
+- Q-03. Struktur riwayat perpindahan kelas.
+- Q-04. Mekanisme wali kelas.
+- Q-05. Struktur implementasi frontend dan backend.
+- Q-06. Library chart yang tersedia.
+- Q-07. Struktur implementasi dashboard.
+- Q-08. Strategi pengambilan data kalender.
+- Q-09. Zona waktu yang digunakan oleh jadwal dan event.
+
+### Learning and Assessment
+
+- Q-10. Batas ukuran dan format lampiran materi.
+- Q-11. Detail konfigurasi pengumpulan teks/file per tugas, termasuk kombinasi yang diwajibkan dan batas file. PRD menetapkan dukungan jawaban teks dan file.
+- Q-12. Kebijakan resubmission/penggantian pengumpulan dan batas waktunya. Pengumpulan terlambat secara default diterima dan ditandai terlambat.
+- Q-13. Aturan jumlah percobaan kuis.
+- Q-14. Durasi dan batas waktu kuis.
+- Q-15. Aturan skor multi-select.
+- Q-16. Bobot nilai per soal.
+- Q-17. Formula nilai akhir tugas dan kuis.
+- Q-18. Konfigurasi dan ambang KKM.
+- Q-19. Periode agregasi rerata nilai Guru.
+- Q-20. Aturan publikasi nilai.
+
+### Attendance and Calendar
+
+- Q-21. Panjang dan masa berlaku token presensi.
+- Q-22. Waktu awal dan akhir sesi presensi.
+- Q-23. Aturan toleransi keterlambatan.
+- Q-24. Presensi di luar jadwal resmi.
+- Q-25. Mekanisme koreksi presensi manual.
+- Q-26. Pihak yang menyetujui izin dan sakit.
+- Q-27. Pihak yang menyetujui izin/sakit dan pemetaan status presensi setelah disetujui. Keputusan yang sudah tetap: pengajuan pending tidak mengubah catatan kehadiran.
+- Q-28. Fungsi kolom File pada rekap presensi lama.
+- Q-29. Konfigurasi bobot Completion Rate.
+- Q-30. Aturan event yang ditampilkan pada kalender.
+- Q-31. Apakah kalender memerlukan tampilan mingguan.
+
+### Excel Import
+
+- Q-32. Struktur dan kolom final template Excel Guru.
+- Q-33. Struktur dan kolom final template Excel Murid.
+- Q-34. Batas ukuran file dan jumlah baris import.
+- Q-35. Resolved in PRD 2.5-R1: import menggunakan all-or-nothing; satu kesalahan validasi membuat batch tidak dapat dikonfirmasi, dan kegagalan penyimpanan membatalkan seluruh batch.
+- Q-36. Resolved in PRD 2.5: Admin menentukan kelas dan tahun ajaran tujuan sebelum import Murid dikonfirmasi.
+- Q-37. Resolved in PRD 2.5: duplikasi di dalam file atau database harus ditampilkan sebagai kesalahan; sistem tidak boleh menimpa data lama secara diam-diam.
+- Q-38. Integrasi import dengan mekanisme aktivasi akun.
+
+### Academic Year and Student Promotion
+
+- Q-39. Format dan mekanisme pengelolaan tahun ajaran.
+- Q-40. Apakah tahun ajaran menggunakan semester ganjil dan genap.
+- Q-41. Aturan penentuan kelas tujuan untuk kenaikan kelas.
+- Q-42. Penanganan Murid yang tinggal kelas.
+- Q-43. Penanganan Murid yang pindah kelas atau jurusan.
+- Q-44. Mekanisme penandaan Murid lulus.
+- Q-45. Mekanisme pencegahan kenaikan kelas ganda.
+- Q-46. Apakah riwayat kelas perlu menyimpan tanggal efektif perpindahan.
+- Q-47. Apakah nomor, tanggal, atau dokumen referensi keputusan sekolah perlu dicatat.
+
+### Performance and Deployment
+
+- Q-48. Baseline performa aplikasi.
+- Q-49. Database engine yang digunakan pada lingkungan deployment.
+- Q-50. Strategi penyimpanan file.
+- Q-51. Lingkungan deployment.
+- Q-52. Kebutuhan backup dan pemulihan data.
+- Q-53. Kebutuhan logging dan monitoring.
+
+Keputusan yang belum dikonfirmasi tidak boleh dianggap telah diimplementasikan.
+
+Detail yang masih belum ditetapkan harus diselesaikan berdasarkan audit project aktual dan kebutuhan demonstrasi.
+
+Keputusan yang sudah ditetapkan dalam versi 2.5 tetap harus diterjemahkan dan diverifikasi pada implementasi.
+
+
+# 20. FINAL PROJECT GOAL
+
+Hasil akhir proyek adalah SiSekolah, sebuah platform E-Learning berbasis web yang modern, profesional, responsif, dan memiliki implementasi full-stack yang terstruktur.
+
+Platform harus mampu menggambarkan integrasi administrasi dan aktivitas pembelajaran melalui tiga role utama.
+
+ADMIN
+
+Mengelola identitas pengguna, import pengguna secara massal, tahun ajaran, kelas, anggota kelas, kenaikan kelas Murid, mata pelajaran, penugasan Guru, dan jadwal pelajaran.
+
+GURU
+
+Mengelola kelas yang diampu, kalender agenda mengajar, materi, tugas, kuis, pengumpulan, koreksi, penilaian, presensi berbasis token, dan analitik pembelajaran.
+
+MURID
+
+Mengakses mata pelajaran, materi, tugas, kuis, kalender agenda belajar, nilai, jadwal, presensi, pengajuan izin atau sakit, dan statistik perkembangan akademik pribadi.
+
+Seluruh fungsi harus terintegrasi dengan backend Laravel dan database melalui arsitektur aplikasi yang terstruktur.
+
+Visualisasi statistik dan kalender menggunakan implementasi native React tanpa Power BI Embedded.
+
+Pengelolaan administrasi harus mendukung proses massal yang relevan, terutama penambahan banyak Murid melalui Excel dan kenaikan kelas pada pergantian tahun ajaran.
+
+Kedua proses harus menjaga konsistensi identitas pengguna serta riwayat akademik.
+
+Keberhasilan project tidak hanya dinilai dari jumlah fitur atau teknologi yang digunakan, tetapi berdasarkan kualitas implementasi secara menyeluruh.
+
+Kriteria keberhasilan mencakup:
+
+- Kelengkapan fungsionalitas.
+- Ketepatan business logic.
+- Kualitas pengalaman pengguna.
+- Integrasi frontend dan backend.
+- Integritas database.
+- Pengelolaan data historis.
+- Efisiensi proses administrasi.
+- Efisiensi query dan pengelolaan data.
+- Performa aplikasi.
+- Reliability.
+- Maintainability.
+- Security.
+- Kualitas automated testing.
+- Dokumentasi engineering.
+- Konsistensi dan responsivitas UI/UX.
+- Kemampuan demonstrasi full-stack.
+
+SiSekolah harus menjadi portfolio project yang memperlihatkan kemampuan membangun aplikasi full-stack secara menyeluruh, bukan sekadar kumpulan halaman CRUD.
+
+Project harus menunjukkan bahwa setiap fitur memiliki business logic yang jelas, data yang konsisten, interaksi pengguna yang baik, performa yang diperhatikan, serta implementasi keamanan yang proporsional.
+
+Untuk proses kenaikan kelas, sekolah tetap menjadi pihak yang menetapkan keputusan akademik di luar aplikasi.
+
+SiSekolah membantu Admin memasukkan keputusan tersebut, memvalidasi data, menampilkan preview, menjalankan perubahan penempatan kelas, dan mempertahankan riwayat akademik.
+
+Sistem tidak mengambil alih atau mengotomatisasi keputusan akademik sekolah.
+
+Dalam pengembangannya, SiSekolah berfokus pada penyelesaian kebutuhan LMS dan penerapan fundamental full-stack engineering.
+
+Kompleksitas tambahan hanya diterapkan apabila memberikan manfaat teknis yang jelas dan sesuai dengan kebutuhan aplikasi.
+
+SiSekolah tidak ditujukan sebagai tempat untuk mengimplementasikan seluruh teknologi backend atau infrastruktur modern sekaligus.
+
+Pengembangan teknologi yang lebih kompleks seperti REST API terpisah, Docker dalam arsitektur multi-service, Redis, message broker, dan distributed systems dapat menjadi materi pendalaman pada project portfolio berikutnya apabila tidak dibutuhkan oleh SiSekolah.
+
+Tujuan akhirnya adalah menghasilkan aplikasi yang berfungsi secara menyeluruh, nyaman digunakan, memiliki business logic yang benar, terstruktur, efisien, aman, dan dapat dipertanggungjawabkan secara teknis.
+
+END OF DOCUMENT

@@ -105,10 +105,6 @@ export function PromotionStatusTable({ students }: Props) {
                     <h2 className="text-base font-semibold tracking-tight text-slate-900">
                         Status Kenaikan Kelas
                     </h2>
-
-                    <p className="text-xs text-slate-500">
-                        Pantau keputusan dan status pemrosesan setiap murid.
-                    </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:w-[480px]">
