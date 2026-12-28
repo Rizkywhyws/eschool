@@ -1,15 +1,20 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\ActivationHistoryController;
 use App\Http\Controllers\Admin\ClassMemberController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\TeacherAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserImportController;
 use App\Http\Controllers\Auth\ActivationController;
+use App\Http\Controllers\Guru\LearningMaterialController;
+use App\Http\Controllers\Guru\TaskController;
+use App\Http\Controllers\Murid\TaskSubmissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -51,8 +56,22 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->prefix('classes/{schoolClass}/members')
                 ->name('classes.members.')
                 ->group(function () {
+                    Route::get('import/template', 'downloadTemplate')->name('import.template');
+                    Route::post('import/preview', 'previewImport')->name('import.preview');
+                    Route::post('import', 'import')->name('import');
                     Route::post('/', 'store')->name('store');
+                    Route::post('{student}/transfer', 'transfer')->name('transfer');
                     Route::delete('{student}', 'destroy')->name('destroy');
+                });
+
+            Route::controller(AcademicYearController::class)
+                ->prefix('academicYear')
+                ->name('academic-years.')
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::put('{academicYear}', 'update')->name('update');
+                    Route::delete('{academicYear}', 'destroy')->name('destroy');
                 });
 
             Route::resource('courses', CourseController::class)
@@ -61,8 +80,10 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->only(['index', 'store', 'update', 'destroy']);
             Route::resource('schedules', ScheduleController::class)
                 ->only(['index', 'store', 'update', 'destroy']);
-            Route::inertia('promotions', 'admin/promotions')
+            Route::get('promotions', [PromotionController::class, 'index'])
                 ->name('promotions.index');
+            Route::post('promotions', [PromotionController::class, 'store'])
+                ->name('promotions.store');
             Route::get('users', [UserController::class, 'index'])
                 ->name('users.index');
             Route::post('users', [UserController::class, 'store'])
@@ -86,7 +107,31 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->prefix('guru')
         ->name('guru.')
         ->group(function () {
-            Route::inertia('dashboard', 'dashboard')->name('dashboard');
+            Route::inertia('dashboard', 'guru/dashboard')->name('dashboard');
+            Route::inertia('classes', 'guru/classes')->name('classes');
+            Route::inertia('calendar', 'guru/calendar')->name('calendar');
+            Route::get('materials', [LearningMaterialController::class, 'index'])->name('materials.index');
+            Route::post('materials', [LearningMaterialController::class, 'store'])->name('materials.store');
+            Route::get('materials/{learningMaterial}', [LearningMaterialController::class, 'show'])->name('materials.show');
+            Route::put('materials/{learningMaterial}', [LearningMaterialController::class, 'update'])->name('materials.update');
+            Route::delete('materials/{learningMaterial}', [LearningMaterialController::class, 'destroy'])->name('materials.destroy');
+            Route::get('materials/{learningMaterial}/file', [LearningMaterialController::class, 'file'])->name('materials.file');
+            Route::get('assignments', [TaskController::class, 'index'])->name('assignments');
+            Route::post('assignments', [TaskController::class, 'store'])->name('assignments.store');
+            Route::get('assignments/{task}', [TaskController::class, 'show'])->name('assignments.show');
+            Route::put('assignments/{task}', [TaskController::class, 'update'])->name('assignments.update');
+            Route::delete('assignments/{task}', [TaskController::class, 'destroy'])->name('assignments.destroy');
+            Route::get('assignments/{task}/attachments/{attachment}', [TaskController::class, 'taskAttachment'])
+                ->name('assignments.attachments.show');
+            Route::get('assignments/{task}/submissions/{submission}', [TaskController::class, 'submission'])
+                ->name('assignments.submissions.show');
+            Route::get('assignments/{task}/submissions/{submission}/files/{attachment}', [TaskController::class, 'submissionAttachment'])
+                ->name('assignments.submissions.files.show');
+            Route::put('assignments/{task}/submissions/{submission}/grade', [TaskController::class, 'grade'])
+                ->name('assignments.submissions.grade');
+            Route::inertia('quizzes', 'guru/quizzes')->name('quizzes');
+            Route::inertia('attendance', 'guru/attendance')->name('attendance');
+            Route::inertia('analytics', 'guru/analytics')->name('analytics');
         });
 
     Route::middleware('role:murid')
@@ -94,6 +139,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->name('murid.')
         ->group(function () {
             Route::inertia('dashboard', 'dashboard')->name('dashboard');
+            Route::post('tasks/{task}/submissions', [TaskSubmissionController::class, 'store'])
+                ->name('tasks.submissions.store');
         });
 });
 

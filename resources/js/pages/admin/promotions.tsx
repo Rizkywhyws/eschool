@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { GraduationCap } from 'lucide-react';
+import { useState } from 'react';
 import { AdminPage } from '@/components/admin/admin-page';
-
-import { PromotionPeriodForm } from '@/components/admin/promotions/promotion-period-form';
-import { PromotionSummary } from '@/components/admin/promotions/promotion-summary';
-import { PromotionStatusTable } from '@/components/admin/promotions/promotion-status-table';
 import { PromotionManagementDialog } from '@/components/admin/promotions/promotion-management-dialog';
-
+import { PromotionPeriodForm } from '@/components/admin/promotions/promotion-period-form';
+import { PromotionStatusTable } from '@/components/admin/promotions/promotion-status-table';
+import { PromotionSummary } from '@/components/admin/promotions/promotion-summary';
 import { Button } from '@/components/ui/button';
-
+import { confirmAction } from '@/lib/confirm';
+import { PROMOTION_ACTION_LABELS } from '@/types/promotion';
 import type {
     PromotionAction,
     PromotionStatus,
@@ -15,332 +16,125 @@ import type {
     PromotionStudentView,
 } from '@/types/promotion';
 
-const ACADEMIC_YEARS = ['2024/2025', '2025/2026', '2026/2027'];
-
-const SOURCE_CLASSES = ['X RPL 1', 'X RPL 2'];
-
-const TARGET_CLASSES = [
-    'X RPL 1',
-    'X RPL 2',
-    'XI RPL 1',
-    'XI RPL 2',
-    'XI TKJ 1',
-];
-
-const MOCK_ROSTERS: Record<string, PromotionStudent[]> = {
-    'X RPL 1': [
-        {
-            id: 1,
-            name: 'Andi Pratama',
-            nis: '2025001',
-            action: 'promote',
-            targetClass: 'XI RPL 1',
-        },
-        {
-            id: 2,
-            name: 'Budi Santoso',
-            nis: '2025002',
-            action: 'repeat',
-            targetClass: 'X RPL 1',
-        },
-        {
-            id: 3,
-            name: 'Citra Lestari',
-            nis: '2025003',
-            action: 'transfer',
-            targetClass: 'XI TKJ 1',
-        },
-        {
-            id: 4,
-            name: 'Dewi Anggraini',
-            nis: '2025004',
-            action: 'promote',
-            targetClass: '',
-        },
-        {
-            id: 5,
-            name: 'Eko Saputra',
-            nis: '2025005',
-            action: null,
-            targetClass: '',
-        },
-        {
-            id: 6,
-            name: 'Fajar Ramadhan',
-            nis: '2025006',
-            action: 'graduate',
-            targetClass: '',
-        },
-        {
-            id: 7,
-            name: 'Gita Permata',
-            nis: '2025007',
-            action: 'exclude',
-            targetClass: '',
-        },
-        {
-            id: 8,
-            name: 'Hana Putri',
-            nis: '2025008',
-            action: 'promote',
-            targetClass: 'XI RPL 2',
-        },
-        {
-            id: 9,
-            name: 'Ilham Maulana',
-            nis: '2025009',
-            action: null,
-            targetClass: '',
-        },
-        {
-            id: 10,
-            name: 'Joko Firmansyah',
-            nis: '2025010',
-            action: 'repeat',
-            targetClass: '',
-        },
-    ],
-
-    'X RPL 2': [
-        {
-            id: 11,
-            name: 'Karin Amelia',
-            nis: '2025011',
-            action: 'promote',
-            targetClass: 'XI RPL 1',
-        },
-        {
-            id: 12,
-            name: 'Lukman Hakim',
-            nis: '2025012',
-            action: null,
-            targetClass: '',
-        },
-        {
-            id: 13,
-            name: 'Maya Salsabila',
-            nis: '2025013',
-            action: 'transfer',
-            targetClass: '',
-        },
-    ],
+type Filters = {
+    source_year: string;
+    target_year: string;
+    source_class: string;
 };
 
-function requiresTargetClass(action: PromotionAction) {
-    return action === 'promote' || action === 'repeat' || action === 'transfer';
-}
+type Props = {
+    academicYears: string[];
+    sourceClasses: string[];
+    targetClasses: string[];
+    filters: Filters;
+    roster: (PromotionStudent & { processed: boolean })[];
+};
 
-function getStudentStatus(
+type Edit = { action: PromotionAction | null; targetClass: string };
+
+const URL = '/admin/promotions';
+
+const needsTarget = (action: PromotionAction) =>
+    action === 'promote' || action === 'repeat' || action === 'transfer';
+
+function getStatus(
     student: PromotionStudent,
-    processedStudentIds: Set<number>,
+    processed: boolean,
 ): PromotionStatus {
-    if (student.action === 'exclude') {
-        return 'excluded';
-    }
-
-    if (processedStudentIds.has(student.id)) {
-        return 'processed';
-    }
-
-    if (!student.action) {
-        return 'unassigned';
-    }
-
-    if (requiresTargetClass(student.action) && !student.targetClass) {
+    if (student.action === 'exclude') return 'excluded';
+    if (processed) return 'processed';
+    if (!student.action) return 'unassigned';
+    if (needsTarget(student.action) && !student.targetClass)
         return 'incomplete';
-    }
 
     return 'ready';
 }
 
-function getSummary(students: PromotionStudentView[]) {
-    const processed = students.filter(
-        (student) => student.status === 'processed',
-    ).length;
-
-    const excluded = students.filter(
-        (student) => student.status === 'excluded',
-    ).length;
-
-    const ready = students.filter(
-        (student) => student.status === 'ready',
-    ).length;
-
-    const incomplete = students.filter(
-        (student) => student.status === 'incomplete',
-    ).length;
-
-    const unassigned = students.filter(
-        (student) => student.status === 'unassigned',
-    ).length;
-
-    return {
-        total: students.length,
-        processed,
-        excluded,
-        ready,
-        incomplete,
-        unassigned,
-        pending: students.length - processed - excluded,
-    };
-}
-
-export default function AdminPromotions() {
-    const [sourceYear, setSourceYear] = useState('2025/2026');
-    const [targetYear, setTargetYear] = useState('2026/2027');
-    const [sourceClass, setSourceClass] = useState('X RPL 1');
-
-    const [students, setStudents] = useState<PromotionStudent[]>(
-        MOCK_ROSTERS['X RPL 1'].map((student) => ({ ...student })),
-    );
-
-    const [processedStudentIds, setProcessedStudentIds] = useState<Set<number>>(
-        new Set(),
-    );
-
+export default function AdminPromotions({
+    academicYears,
+    sourceClasses,
+    targetClasses,
+    filters,
+    roster,
+}: Props) {
+    const [edits, setEdits] = useState<Record<number, Edit>>({});
     const [managementOpen, setManagementOpen] = useState(false);
 
-    const studentsWithStatus = useMemo<PromotionStudentView[]>(
-        () =>
-            students.map((student) => ({
-                ...student,
-                status: getStudentStatus(student, processedStudentIds),
-            })),
-        [students, processedStudentIds],
+    const students: PromotionStudentView[] = roster.map(
+        ({ processed, ...student }) => {
+            const merged = processed
+                ? student
+                : { ...student, ...edits[student.id] };
+
+            return { ...merged, status: getStatus(merged, processed) };
+        },
     );
 
-    const summary = useMemo(
-        () => getSummary(studentsWithStatus),
-        [studentsWithStatus],
-    );
-
-    const unresolvedCount = summary.unassigned + summary.incomplete;
-
+    const count = (status: PromotionStatus) =>
+        students.filter((s) => s.status === status).length;
+    const ready = count('ready');
+    const processed = count('processed');
+    const excluded = count('excluded');
+    const unresolved = count('unassigned') + count('incomplete');
     const canConfirm =
-        summary.ready > 0 && unresolvedCount === 0 && sourceYear !== targetYear;
+        ready > 0 && unresolved === 0 && filters.target_year !== '';
 
-    function resetProcessedStatus() {
-        setProcessedStudentIds(new Set());
+    function changePeriod(next: Partial<Filters>) {
+        router.get(URL, { ...filters, ...next }, { preserveScroll: true });
     }
 
-    function handleSourceClassChange(value: string) {
-        setSourceClass(value);
-
-        setStudents(MOCK_ROSTERS[value].map((student) => ({ ...student })));
-
-        resetProcessedStatus();
+    function applyEdit(ids: number[], edit: Edit) {
+        setEdits((current) => ({
+            ...current,
+            ...Object.fromEntries(ids.map((id) => [id, edit])),
+        }));
     }
 
-    function handleSourceYearChange(value: string) {
-        setSourceYear(value);
-
-        if (value === targetYear) {
-            const nextYear = ACADEMIC_YEARS.find((year) => year !== value);
-
-            if (nextYear) {
-                setTargetYear(nextYear);
-            }
-        }
-
-        resetProcessedStatus();
-    }
-
-    function handleTargetYearChange(value: string) {
-        setTargetYear(value);
-        resetProcessedStatus();
-    }
-
-    function handleActionChange(
-        studentId: number,
-        action: PromotionAction | null,
-    ) {
-        if (processedStudentIds.has(studentId)) {
-            return;
-        }
-
-        setStudents((current) =>
-            current.map((student) =>
-                student.id === studentId
-                    ? {
-                          ...student,
-                          action,
-                          targetClass: '',
-                      }
-                    : student,
-            ),
+    function handleConfirm() {
+        const unprocessedStudentIds = new Set(
+            roster
+                .filter((student) => !student.processed)
+                .map((student) => student.id),
         );
-    }
+        const decisions = students
+            .filter(
+                (s) =>
+                    s.status === 'ready' ||
+                    (s.status === 'excluded' &&
+                        unprocessedStudentIds.has(s.id)),
+            )
+            .map((s) => ({
+                student_id: s.id,
+                action: s.action,
+                target_class: s.targetClass || null,
+            }));
 
-    function handleTargetClassChange(studentId: number, targetClass: string) {
-        if (processedStudentIds.has(studentId)) {
-            return;
-        }
+        const summary = Object.entries(PROMOTION_ACTION_LABELS)
+            .map(
+                ([action, label]) =>
+                    [
+                        label,
+                        decisions.filter((d) => d.action === action).length,
+                    ] as const,
+            )
+            .filter(([, total]) => total > 0)
+            .map(([label, total]) => `${label}: ${total}`)
+            .join(', ');
 
-        setStudents((current) =>
-            current.map((student) =>
-                student.id === studentId
-                    ? {
-                          ...student,
-                          targetClass,
-                      }
-                    : student,
-            ),
-        );
-    }
+        setManagementOpen(false);
 
-    function handleBulkChange(
-        studentIds: number[],
-        action: PromotionAction,
-        targetClass: string,
-    ) {
-        if (studentIds.length === 0) {
-            return;
-        }
-
-        const selectedIds = new Set(
-            studentIds.filter((id) => !processedStudentIds.has(id)),
-        );
-
-        if (selectedIds.size === 0) {
-            return;
-        }
-
-        const target = requiresTargetClass(action) ? targetClass : '';
-
-        setStudents((current) =>
-            current.map((student) => {
-                if (!selectedIds.has(student.id)) {
-                    return student;
-                }
-
-                return {
-                    ...student,
-                    action,
-                    targetClass: target,
-                };
-            }),
-        );
-    }
-
-    function handleSimulateConfirmation() {
-        if (!canConfirm) {
-            return;
-        }
-
-        const readyStudentIds = studentsWithStatus
-            .filter((student) => student.status === 'ready')
-            .map((student) => student.id);
-
-        if (readyStudentIds.length === 0) {
-            return;
-        }
-
-        setProcessedStudentIds((current) => {
-            const next = new Set(current);
-
-            readyStudentIds.forEach((id) => next.add(id));
-
-            return next;
+        confirmAction({
+            title: 'Proses Kenaikan Kelas?',
+            description: `${filters.source_class} (${filters.source_year}) ke ${filters.target_year}. ${summary}.`,
+            confirmText: 'Ya, Proses',
+            tone: 'success',
+            icon: GraduationCap,
+            success: {
+                title: 'Kenaikan Kelas Diproses!',
+                description: `${ready} murid berhasil diproses.`,
+            },
+            onConfirm: (callbacks) =>
+                router.post(URL, { ...filters, decisions }, callbacks),
         });
     }
 
@@ -352,51 +146,75 @@ export default function AdminPromotions() {
                 description="Kelola keputusan kenaikan kelas dan pemetaan murid ke rombongan belajar pada tahun ajaran berikutnya."
                 headerVariant="plain"
                 actions={
-                    <Button onClick={() => setManagementOpen(true)}>
+                    <Button
+                        onClick={() => setManagementOpen(true)}
+                        disabled={students.length === 0}
+                    >
                         Kelola Kenaikan Kelas
                     </Button>
                 }
             >
                 <div className="space-y-5">
                     <PromotionPeriodForm
-                        academicYears={ACADEMIC_YEARS}
-                        sourceClasses={SOURCE_CLASSES}
-                        sourceYear={sourceYear}
-                        targetYear={targetYear}
-                        sourceClass={sourceClass}
-                        onSourceYearChange={handleSourceYearChange}
-                        onTargetYearChange={handleTargetYearChange}
-                        onSourceClassChange={handleSourceClassChange}
+                        academicYears={academicYears}
+                        sourceClasses={sourceClasses}
+                        sourceYear={filters.source_year}
+                        targetYear={filters.target_year}
+                        sourceClass={filters.source_class}
+                        onSourceYearChange={(source_year) =>
+                            changePeriod({
+                                source_year,
+                                target_year: '',
+                                source_class: '',
+                            })
+                        }
+                        onTargetYearChange={(target_year) =>
+                            changePeriod({ target_year })
+                        }
+                        onSourceClassChange={(source_class) =>
+                            changePeriod({ source_class })
+                        }
                     />
-
                     <PromotionSummary
-                        total={summary.total}
-                        processed={summary.processed}
-                        pending={summary.pending}
-                        excluded={summary.excluded}
+                        total={students.length}
+                        processed={processed}
+                        pending={students.length - processed - excluded}
+                        excluded={excluded}
                     />
-
-                    <PromotionStatusTable students={studentsWithStatus} />
+                    <PromotionStatusTable students={students} />
                 </div>
             </AdminPage>
 
             <PromotionManagementDialog
                 open={managementOpen}
                 onOpenChange={setManagementOpen}
-                students={studentsWithStatus}
-                targetClasses={TARGET_CLASSES}
-                sourceClass={sourceClass}
-                sourceYear={sourceYear}
-                targetYear={targetYear}
-                readyCount={summary.ready}
-                processedCount={summary.processed}
-                excludedCount={summary.excluded}
-                unresolvedCount={unresolvedCount}
+                students={students}
+                targetClasses={targetClasses}
+                sourceClass={filters.source_class}
+                sourceYear={filters.source_year}
+                targetYear={filters.target_year}
+                readyCount={ready}
+                processedCount={processed}
+                excludedCount={excluded}
+                unresolvedCount={unresolved}
                 canConfirm={canConfirm}
-                onActionChange={handleActionChange}
-                onTargetClassChange={handleTargetClassChange}
-                onBulkChange={handleBulkChange}
-                onConfirm={handleSimulateConfirmation}
+                onActionChange={(id, action) =>
+                    applyEdit([id], { action, targetClass: '' })
+                }
+                onTargetClassChange={(id, targetClass) =>
+                    applyEdit([id], {
+                        action:
+                            students.find((s) => s.id === id)?.action ?? null,
+                        targetClass,
+                    })
+                }
+                onBulkChange={(ids, action, targetClass) =>
+                    applyEdit(ids, {
+                        action,
+                        targetClass: needsTarget(action) ? targetClass : '',
+                    })
+                }
+                onConfirm={handleConfirm}
             />
         </>
     );

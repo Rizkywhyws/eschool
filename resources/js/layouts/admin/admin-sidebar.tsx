@@ -3,6 +3,7 @@ import {
     ArrowUpCircle,
     BookOpen,
     Calendar,
+    CalendarDays,
     ClipboardList,
     GraduationCap,
     LayoutDashboard,
@@ -67,6 +68,11 @@ const navGroups: { label?: string; items: AdminNavItem[] }[] = [
     {
         label: 'Akademik',
         items: [
+            {
+                title: 'Tahun Ajaran',
+                icon: CalendarDays,
+                href: '/admin/academicYear',
+            },
             {
                 title: 'Kenaikan Kelas',
                 icon: ArrowUpCircle,

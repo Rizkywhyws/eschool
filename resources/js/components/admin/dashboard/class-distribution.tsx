@@ -19,10 +19,9 @@ export type Grade = {
 };
 
 type Props = {
-    academicYear: string;
+    academicYear: string | null;
     grades: Grade[];
-    assignmentCoverage: number;
-    materialCount: number;
+    averageStudentsPerClass: number;
 };
 
 const numberFormatter = new Intl.NumberFormat('id-ID', {
@@ -34,8 +33,7 @@ const chartFont = 'Poppins, sans-serif';
 export function ClassDistribution({
     academicYear,
     grades,
-    assignmentCoverage,
-    materialCount,
+    averageStudentsPerClass,
 }: Props) {
     const totalStudents = grades.reduce(
         (sum, grade) => sum + grade.students,
@@ -43,11 +41,6 @@ export function ClassDistribution({
     );
 
     const totalGroups = grades.reduce((sum, grade) => sum + grade.groups, 0);
-
-    const average =
-        totalGroups > 0
-            ? numberFormatter.format(totalStudents / totalGroups)
-            : '0';
 
     const maxStudents = Math.max(0, ...grades.map((grade) => grade.students));
 
@@ -58,18 +51,8 @@ export function ClassDistribution({
     const summary = [
         {
             label: 'Rata-rata murid per kelas',
-            value: average,
+            value: numberFormatter.format(averageStudentsPerClass),
             suffix: 'Murid',
-        },
-        {
-            label: 'Penugasan guru',
-            value: numberFormatter.format(assignmentCoverage),
-            suffix: '% Terisi',
-        },
-        {
-            label: 'Materi terunggah',
-            value: numberFormatter.format(materialCount),
-            suffix: 'Dokumen',
         },
     ];
 
@@ -97,7 +80,7 @@ export function ClassDistribution({
                 </div>
 
                 <span className="rounded-md border border-violet-100 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 tabular-nums">
-                    {academicYear}
+                    {academicYear ?? 'Tidak ada Tahun Ajaran aktif'}
                 </span>
             </header>
 
@@ -275,7 +258,7 @@ export function ClassDistribution({
                 </div>
             )}
 
-            <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="grid grid-cols-1 divide-y divide-slate-100">
                 {summary.map(({ label, value, suffix }) => (
                     <div
                         key={label}

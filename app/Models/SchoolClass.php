@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 #[Fillable(['academic_year_id', 'name', 'level', 'homeroom_teacher_id'])]
 class SchoolClass extends Model
@@ -38,6 +39,16 @@ class SchoolClass extends Model
      */
     public function enrollStudents(array $studentIds): void
     {
+        $graduated = DB::table('promotion_records')
+            ->whereIn('student_id', $studentIds)
+            ->where('action', 'graduate')
+            ->exists();
+
+        if ($graduated) {
+            throw ValidationException::withMessages([
+                'student_ids' => 'Murid yang sudah lulus tidak bisa dimasukkan ke kelas.',
+            ]);
+        }
         $now = now();
 
         DB::table('class_members')->insert(
