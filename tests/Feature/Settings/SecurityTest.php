@@ -77,6 +77,29 @@ test('password can be updated', function () {
         ->assertRedirect(route('security.edit'));
 
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+    $this->assertAuthenticatedAs($user);
+});
+
+test('changing a password keeps the current session and rejects sessions with the old password hash', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('profile.edit'))->assertOk();
+    $oldPasswordHash = session('password_hash_web');
+
+    $this->put(route('user-password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertSessionHasNoErrors();
+
+    $this->assertAuthenticatedAs($user);
+    expect(session('password_hash_web'))->not->toBe($oldPasswordHash);
+
+    $this->withSession(['password_hash_web' => $oldPasswordHash])
+        ->get(route('profile.edit'))
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
 });
 
 test('correct password must be provided to update password', function () {

@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\UserRole;
+use App\Models\AcademicYear;
+use App\Models\SchoolClass;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -10,6 +14,26 @@ test('profile page is displayed', function () {
         ->get(route('profile.edit'));
 
     $response->assertOk();
+});
+
+test('inactive users cannot view or update their profile', function () {
+    $user = User::factory()->create(['is_active' => false]);
+
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => 'Updated Name',
+            'email' => 'updated@example.com',
+        ])
+        ->assertRedirect(route('login'));
+
+    expect($user->fresh()->name)->not->toBe('Updated Name');
+    expect($user->fresh()->email)->not->toBe('updated@example.com');
 });
 
 test('profile information can be updated', function () {
@@ -94,11 +118,19 @@ test('email verification status is unchanged when the email address is unchanged
 test('user can delete their account', function () {
     $user = User::factory()->create();
 
-    $response = $this
+    $this
+        ->from(route('profile.edit'))
         ->actingAs($user)
-        ->delete(route('profile.destroy'), [
-            'password' => 'password',
-        ]);
+        ->delete(route('profile.destroy'))
+        ->assertRedirect(route('password.confirm'));
+
+    $this->post(route('password.confirm.store'), [
+        'password' => 'password',
+    ])->assertRedirect(route('profile.edit'));
+
+    $response = $this->delete(route('profile.destroy'), [
+        'password' => 'password',
+    ]);
 
     $response
         ->assertSessionHasNoErrors()
@@ -108,15 +140,97 @@ test('user can delete their account', function () {
     expect($user->fresh())->toBeNull();
 });
 
+test('student with class history cannot delete their account and keeps the history', function () {
+    $student = User::factory()->create(['role' => UserRole::Murid]);
+    $academicYear = AcademicYear::create(['name' => '2026/2027']);
+    $schoolClass = SchoolClass::create([
+        'academic_year_id' => $academicYear->id,
+        'name' => 'X RPL 1',
+        'level' => 'X',
+    ]);
+    DB::table('class_members')->insert([
+        'school_class_id' => $schoolClass->id,
+        'academic_year_id' => $academicYear->id,
+        'student_id' => $student->id,
+        'status' => 'active',
+        'active_marker' => true,
+        'started_at' => now()->toDateString(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->from(route('profile.edit'))
+        ->actingAs($student)
+        ->delete(route('profile.destroy'))
+        ->assertRedirect(route('password.confirm'));
+
+    $this->post(route('password.confirm.store'), [
+        'password' => 'password',
+    ])->assertRedirect(route('profile.edit'));
+
+    $this->delete(route('profile.destroy'), [
+        'password' => 'password',
+    ])
+        ->assertSessionHasErrors('account')
+        ->assertRedirect(route('profile.edit'));
+
+    $this->assertAuthenticatedAs($student);
+    expect($student->fresh())->not->toBeNull();
+    $this->assertDatabaseHas('class_members', [
+        'school_class_id' => $schoolClass->id,
+        'student_id' => $student->id,
+    ]);
+});
+
+test('teacher with class history cannot delete their account and keeps the class relationship', function () {
+    $teacher = User::factory()->create(['role' => UserRole::Guru]);
+    $academicYear = AcademicYear::create(['name' => '2026/2027']);
+    $schoolClass = SchoolClass::create([
+        'academic_year_id' => $academicYear->id,
+        'name' => 'X RPL 1',
+        'level' => 'X',
+        'homeroom_teacher_id' => $teacher->id,
+    ]);
+
+    $this->from(route('profile.edit'))
+        ->actingAs($teacher)
+        ->delete(route('profile.destroy'))
+        ->assertRedirect(route('password.confirm'));
+
+    $this->post(route('password.confirm.store'), [
+        'password' => 'password',
+    ])->assertRedirect(route('profile.edit'));
+
+    $this->delete(route('profile.destroy'), [
+        'password' => 'password',
+    ])
+        ->assertSessionHasErrors('account')
+        ->assertRedirect(route('profile.edit'));
+
+    $this->assertAuthenticatedAs($teacher);
+    expect($teacher->fresh())->not->toBeNull();
+    $this->assertDatabaseHas('school_classes', [
+        'id' => $schoolClass->id,
+        'homeroom_teacher_id' => $teacher->id,
+    ]);
+});
+
 test('correct password must be provided to delete account', function () {
     $user = User::factory()->create();
 
-    $response = $this
+    $this
         ->actingAs($user)
         ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), [
-            'password' => 'wrong-password',
-        ]);
+        ->delete(route('profile.destroy'))
+        ->assertRedirect(route('password.confirm'));
+
+    $this->post(route('password.confirm.store'), [
+        'password' => 'password',
+    ])->assertRedirect(route('profile.edit'));
+
+    $response = $this->delete(route('profile.destroy'), [
+        'password' => 'wrong-password',
+    ]);
 
     $response
         ->assertSessionHasErrors('password')

@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import InputError from '@/components/input-error';
@@ -20,7 +19,6 @@ export default function Security({ passwordRules }: { passwordRules: string }) {
             <SettingsCard
                 title="Ubah Kata Sandi"
                 description="Gunakan kata sandi yang panjang dan sulit ditebak."
-                icon={ShieldCheck}
             >
                 <Form
                     {...SecurityController.update.form()}

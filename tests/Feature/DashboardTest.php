@@ -23,6 +23,6 @@ class DashboardTest extends TestCase
         $this->actingAs($user);
 
         $response = $this->get(route('dashboard'));
-        $response->assertRedirect(route('murid.dashboard'));
+        $response->assertRedirect(route('student.dashboard'));
     }
 }

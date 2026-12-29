@@ -27,7 +27,7 @@ const navGroups = [
         items: [
             {
                 title: 'Dashboard',
-                href: '/guru/dashboard',
+                href: '/teacher/dashboard',
                 icon: LayoutDashboard,
             },
         ],
@@ -35,22 +35,38 @@ const navGroups = [
     {
         label: 'Pembelajaran',
         items: [
-            { title: 'Kelas Saya', href: '/guru/classes', icon: School },
-            { title: 'Kalender', href: '/guru/calendar', icon: CalendarDays },
-            { title: 'Materi', href: '/guru/materials', icon: BookOpen },
-            { title: 'Tugas', href: '/guru/assignments', icon: ClipboardList },
+            { title: 'Kelas Saya', href: '/teacher/classes', icon: School },
+            {
+                title: 'Kalender',
+                href: '/teacher/calendar',
+                icon: CalendarDays,
+            },
+            { title: 'Materi', href: '/teacher/materials', icon: BookOpen },
+            {
+                title: 'Tugas',
+                href: '/teacher/assignments',
+                icon: ClipboardList,
+            },
             {
                 title: 'Kuis & Penilaian',
-                href: '/guru/quizzes',
+                href: '/teacher/quizzes',
                 icon: ClipboardCheck,
             },
-            { title: 'Analitik', href: '/guru/analytics', icon: GraduationCap },
+            {
+                title: 'Analitik',
+                href: '/teacher/analytics',
+                icon: GraduationCap,
+            },
         ],
     },
     {
         label: 'Kehadiran',
         items: [
-            { title: 'Presensi', href: '/guru/attendance', icon: UsersRound },
+            {
+                title: 'Presensi',
+                href: '/teacher/attendance',
+                icon: UsersRound,
+            },
         ],
     },
 ];
@@ -74,7 +90,7 @@ export function TeacherSidebar() {
                             asChild
                             className="h-12 rounded-xl hover:bg-slate-50"
                         >
-                            <Link href="/guru/dashboard">
+                            <Link href="/teacher/dashboard">
                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20 group-data-[collapsible=icon]:size-8">
                                     <GraduationCap className="size-5" />
                                 </span>
