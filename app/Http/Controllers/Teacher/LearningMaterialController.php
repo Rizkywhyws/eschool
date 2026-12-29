@@ -74,7 +74,7 @@ class LearningMaterialController extends Controller
         return Inertia::render('teacher/material-detail', [
             'material' => $this->materialData($material),
             'fileUrl' => $material->pdf_path
-                ? route('guru.materials.file', $material)
+                ? route('teacher.materials.file', $material)
                 : null,
         ]);
     }
@@ -109,7 +109,7 @@ class LearningMaterialController extends Controller
             throw $exception;
         }
 
-        return to_route('guru.materials.index')->with('success', 'Materi berhasil dibuat.');
+        return to_route('teacher.materials.index')->with('success', 'Materi berhasil dibuat.');
     }
 
     public function update(LearningMaterialRequest $request, int $learningMaterial): RedirectResponse
@@ -151,7 +151,7 @@ class LearningMaterialController extends Controller
             Storage::disk('local')->delete($oldPath);
         }
 
-        return to_route('guru.materials.show', $material)->with('success', 'Materi berhasil diperbarui.');
+        return to_route('teacher.materials.show', $material)->with('success', 'Materi berhasil diperbarui.');
     }
 
     public function destroy(int $learningMaterial): RedirectResponse
@@ -165,7 +165,7 @@ class LearningMaterialController extends Controller
             Storage::disk('local')->delete($path);
         }
 
-        return to_route('guru.materials.index')->with('success', 'Materi berhasil dihapus.');
+        return to_route('teacher.materials.index')->with('success', 'Materi berhasil dihapus.');
     }
 
     public function file(int $learningMaterial): StreamedResponse

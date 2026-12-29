@@ -10,6 +10,10 @@ enum UserRole: string
 
     public function dashboardRoute(): string
     {
-        return $this->value.'.dashboard';
+        return match ($this) {
+            self::Admin => 'admin.dashboard',
+            self::Guru => 'teacher.dashboard',
+            self::Murid => 'student.dashboard',
+        };
     }
 }

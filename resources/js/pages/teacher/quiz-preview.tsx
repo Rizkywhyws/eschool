@@ -33,7 +33,9 @@ export default function TeacherQuizPreview() {
             )}
 
             {questions.length === 0 && (
-                <p className={`${PANEL} p-10 text-center text-sm text-slate-500`}>
+                <p
+                    className={`${PANEL} p-10 text-center text-sm text-slate-500`}
+                >
                     Belum ada pertanyaan untuk ditampilkan.
                 </p>
             )}

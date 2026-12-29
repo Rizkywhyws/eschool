@@ -12,11 +12,11 @@ use App\Http\Controllers\Admin\TeacherAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserImportController;
 use App\Http\Controllers\Auth\ActivationController;
+use App\Http\Controllers\Murid\TaskSubmissionController;
 use App\Http\Controllers\Teacher\LearningMaterialController;
 use App\Http\Controllers\Teacher\QuizController;
 use App\Http\Controllers\Teacher\QuizQuestionController;
 use App\Http\Controllers\Teacher\TaskController;
-use App\Http\Controllers\Murid\TaskSubmissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -105,7 +105,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('activations', ActivationHistoryController::class);
         });
 
-    Route::middleware('role:teacher')
+    Route::middleware('role:guru')
         ->prefix('teacher')
         ->name('teacher.')
         ->group(function () {
@@ -158,7 +158,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::inertia('analytics', 'teacher/analytics')->name('analytics');
         });
 
-    Route::middleware('role:student')
+    Route::middleware('role:murid')
         ->prefix('student')
         ->name('student.')
         ->group(function () {

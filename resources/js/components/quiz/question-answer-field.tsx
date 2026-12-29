@@ -33,7 +33,9 @@ export function QuestionAnswerField({
     const isSingle = question.type === 'single_choice';
 
     function select(optionId: number, checked: boolean) {
-        const others = value.selected_option_ids.filter((id) => id !== optionId);
+        const others = value.selected_option_ids.filter(
+            (id) => id !== optionId,
+        );
         const next = isSingle
             ? [optionId]
             : checked

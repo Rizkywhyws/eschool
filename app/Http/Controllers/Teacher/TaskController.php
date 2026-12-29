@@ -107,7 +107,7 @@ class TaskController extends Controller
                     'grading_status' => $submission->grading_status,
                     'publication_status' => $submission->publication_status,
                     'score' => $submission->score,
-                    'detail_url' => route('guru.assignments.submissions.show', [$task, $submission]),
+                    'detail_url' => route('teacher.assignments.submissions.show', [$task, $submission]),
                 ],
             ];
         });
@@ -140,7 +140,7 @@ class TaskController extends Controller
             throw $exception;
         }
 
-        return to_route('guru.assignments.show', $task)->with('success', 'Tugas berhasil dibuat.');
+        return to_route('teacher.assignments.show', $task)->with('success', 'Tugas berhasil dibuat.');
     }
 
     public function update(TaskRequest $request, int $task): RedirectResponse
@@ -205,7 +205,7 @@ class TaskController extends Controller
         ));
         $this->deleteFiles(array_values(array_diff($oldPaths, $retainedPaths)));
 
-        return to_route('guru.assignments.show', $task)->with('success', 'Tugas berhasil diperbarui.');
+        return to_route('teacher.assignments.show', $task)->with('success', 'Tugas berhasil diperbarui.');
     }
 
     public function destroy(int $task): RedirectResponse
@@ -227,7 +227,7 @@ class TaskController extends Controller
         });
         $this->deleteFiles($paths);
 
-        return to_route('guru.assignments')->with('success', 'Tugas berhasil dihapus.');
+        return to_route('teacher.assignments')->with('success', 'Tugas berhasil dihapus.');
     }
 
     public function submission(int $task, int $submission): Response
@@ -263,7 +263,7 @@ class TaskController extends Controller
             ->map(fn (TaskSubmission $version): array => [
                 'version' => $version->version,
                 'is_current' => $version->current_marker === true,
-                'url' => route('guru.assignments.submissions.show', [$task, $version]),
+                'url' => route('teacher.assignments.submissions.show', [$task, $version]),
             ]);
 
         return Inertia::render('teacher/task-submission-detail', [
@@ -274,7 +274,7 @@ class TaskController extends Controller
                 'answer_text' => $submission->answer_text,
                 'attachments' => $this->attachmentUrls(
                     $submission->attachment_paths ?? [],
-                    fn (int $index): string => route('guru.assignments.submissions.files.show', [$task, $submission, $index]),
+                    fn (int $index): string => route('teacher.assignments.submissions.files.show', [$task, $submission, $index]),
                 ),
                 'submitted_at' => $submission->submitted_at->format('d M Y H:i'),
                 'is_late' => $submission->is_late,
@@ -328,7 +328,7 @@ class TaskController extends Controller
             ]);
         });
 
-        return to_route('guru.assignments.submissions.show', [$task, $submission])
+        return to_route('teacher.assignments.submissions.show', [$task, $submission])
             ->with('success', 'Hasil penilaian berhasil disimpan.');
     }
 
@@ -392,7 +392,7 @@ class TaskController extends Controller
             'due_at_label' => $task->due_at->format('d M Y H:i'),
             'attachments' => $this->attachmentUrls(
                 $task->attachment_paths ?? [],
-                fn (int $index): string => route('guru.assignments.attachments.show', [$task, $index]),
+                fn (int $index): string => route('teacher.assignments.attachments.show', [$task, $index]),
             ),
             'submission_mode' => $task->submission_mode,
             'status' => $task->status,

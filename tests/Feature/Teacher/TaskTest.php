@@ -80,7 +80,7 @@ test('teacher can create update view and delete a task without submissions', fun
     $assignment = makeTaskAssignment($teacher);
 
     $this->actingAs($teacher)
-        ->post(route('guru.assignments.store'), [
+        ->post(route('teacher.assignments.store'), [
             'teacher_assignment_id' => $assignment->id,
             'title' => 'Latihan Bab 1',
             'instructions' => 'Kerjakan latihan.',
@@ -95,23 +95,23 @@ test('teacher can create update view and delete a task without submissions', fun
     expect($task->attachment_paths)->toHaveCount(1);
     Storage::disk('local')->assertExists($task->attachment_paths[0]);
 
-    $this->get(route('guru.assignments'))
+    $this->get(route('teacher.assignments'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('teacher/assignments')
             ->where('tasks.data.0.title', 'Latihan Bab 1')
             ->where('tasks.data.0.submissions_count', 0),
         );
 
-    $this->get(route('guru.assignments.show', $task))
+    $this->get(route('teacher.assignments.show', $task))
         ->assertInertia(fn (Assert $page) => $page
             ->component('teacher/assignment-detail')
             ->where('task.title', 'Latihan Bab 1')
             ->where('students.total', 0),
         );
 
-    $this->get(route('guru.assignments.attachments.show', [$task, 0]))->assertOk();
+    $this->get(route('teacher.assignments.attachments.show', [$task, 0]))->assertOk();
 
-    $this->put(route('guru.assignments.update', $task), [
+    $this->put(route('teacher.assignments.update', $task), [
         'teacher_assignment_id' => $assignment->id,
         'title' => 'Latihan Bab 1 Revisi',
         'instructions' => 'Instruksi diperbarui.',
@@ -126,8 +126,8 @@ test('teacher can create update view and delete a task without submissions', fun
         ->and($task->fresh()->attachment_paths)->toBe([]);
     Storage::disk('local')->assertMissing($task->attachment_paths[0]);
 
-    $this->delete(route('guru.assignments.destroy', $task))
-        ->assertRedirect(route('guru.assignments'));
+    $this->delete(route('teacher.assignments.destroy', $task))
+        ->assertRedirect(route('teacher.assignments'));
     $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
 });
 
@@ -151,21 +151,21 @@ test('teacher can review submissions and grade with history and separate publica
     ]);
 
     $this->actingAs($teacher)
-        ->get(route('guru.assignments.show', $task))
+        ->get(route('teacher.assignments.show', $task))
         ->assertInertia(fn (Assert $page) => $page
             ->where('students.data.0.name', 'Ayu Murid')
             ->where('students.data.0.submission.id', $submission->id)
             ->where('students.data.0.submission.is_late', true),
         );
 
-    $this->get(route('guru.assignments.submissions.show', [$task, $submission]))
+    $this->get(route('teacher.assignments.submissions.show', [$task, $submission]))
         ->assertInertia(fn (Assert $page) => $page
             ->component('teacher/task-submission-detail')
             ->where('submission.answer_text', 'Jawaban Murid')
             ->where('submission.history', []),
         );
 
-    $this->put(route('guru.assignments.update', $task), [
+    $this->put(route('teacher.assignments.update', $task), [
         'teacher_assignment_id' => $assignment->id,
         'title' => $task->title,
         'instructions' => $task->instructions,
@@ -173,7 +173,7 @@ test('teacher can review submissions and grade with history and separate publica
         'submission_mode' => 'text',
         'status' => 'published',
     ])->assertSessionHasErrors('submission_mode');
-    $this->put(route('guru.assignments.update', $task), [
+    $this->put(route('teacher.assignments.update', $task), [
         'teacher_assignment_id' => $assignment->id,
         'title' => $task->title,
         'instructions' => $task->instructions,
@@ -182,7 +182,7 @@ test('teacher can review submissions and grade with history and separate publica
         'status' => 'published',
     ])->assertSessionHasErrors('due_at');
 
-    $this->put(route('guru.assignments.submissions.grade', [$task, $submission]), [
+    $this->put(route('teacher.assignments.submissions.grade', [$task, $submission]), [
         'score' => '89.25',
         'feedback' => 'Bagus.',
         'publication_status' => 'published',
@@ -193,7 +193,7 @@ test('teacher can review submissions and grade with history and separate publica
         ->and($submission->fresh()->score)->toBe('89.25');
     $this->assertDatabaseCount('task_submission_grade_histories', 1);
 
-    $this->put(route('guru.assignments.submissions.grade', [$task, $submission]), [
+    $this->put(route('teacher.assignments.submissions.grade', [$task, $submission]), [
         'score' => '90',
         'feedback' => 'Revisi penilaian.',
         'publication_status' => 'draft',
@@ -222,12 +222,12 @@ test('teacher can only view and manage tasks and submissions from their own assi
     ]);
 
     $this->actingAs($teacher)
-        ->get(route('guru.assignments.show', $task))
+        ->get(route('teacher.assignments.show', $task))
         ->assertForbidden();
-    $this->put(route('guru.assignments.update', $task), [])->assertForbidden();
-    $this->delete(route('guru.assignments.destroy', $task))->assertForbidden();
-    $this->get(route('guru.assignments.submissions.show', [$task, $submission]))->assertForbidden();
-    $this->put(route('guru.assignments.submissions.grade', [$task, $submission]), [
+    $this->put(route('teacher.assignments.update', $task), [])->assertForbidden();
+    $this->delete(route('teacher.assignments.destroy', $task))->assertForbidden();
+    $this->get(route('teacher.assignments.submissions.show', [$task, $submission]))->assertForbidden();
+    $this->put(route('teacher.assignments.submissions.grade', [$task, $submission]), [
         'score' => 90,
         'publication_status' => 'published',
     ])->assertForbidden();
@@ -249,19 +249,19 @@ test('task validation enforces owned assignment submission mode and attachment p
     ];
 
     $this->actingAs($teacher)
-        ->post(route('guru.assignments.store'), [...$base, 'teacher_assignment_id' => $otherAssignment->id])
+        ->post(route('teacher.assignments.store'), [...$base, 'teacher_assignment_id' => $otherAssignment->id])
         ->assertSessionHasErrors('teacher_assignment_id');
-    $this->post(route('guru.assignments.store'), [...$base, 'submission_mode' => 'video'])
+    $this->post(route('teacher.assignments.store'), [...$base, 'submission_mode' => 'video'])
         ->assertSessionHasErrors('submission_mode');
-    $this->post(route('guru.assignments.store'), [
+    $this->post(route('teacher.assignments.store'), [
         ...$base,
         'attachments' => [UploadedFile::fake()->create('bad.exe', 12, 'application/octet-stream')],
     ])->assertSessionHasErrors('attachments.0');
-    $this->post(route('guru.assignments.store'), [
+    $this->post(route('teacher.assignments.store'), [
         ...$base,
         'attachments' => [UploadedFile::fake()->create('besar.pdf', 10241, 'application/pdf')],
     ])->assertSessionHasErrors('attachments.0');
-    $this->post(route('guru.assignments.store'), [
+    $this->post(route('teacher.assignments.store'), [
         ...$base,
         'attachments' => array_map(
             fn (int $index) => UploadedFile::fake()->create("file-{$index}.pdf", 10, 'application/pdf'),
@@ -290,16 +290,16 @@ test('grades require a score from zero to one hundred with at most two decimal p
     ]);
 
     $this->actingAs($teacher)
-        ->put(route('guru.assignments.submissions.grade', [$task, $submission]), [
+        ->put(route('teacher.assignments.submissions.grade', [$task, $submission]), [
             'score' => '100.001',
             'publication_status' => 'published',
         ])
         ->assertSessionHasErrors('score');
-    $this->put(route('guru.assignments.submissions.grade', [$task, $submission]), [
+    $this->put(route('teacher.assignments.submissions.grade', [$task, $submission]), [
         'score' => '-1',
         'publication_status' => 'draft',
     ])->assertSessionHasErrors('score');
-    $this->put(route('guru.assignments.submissions.grade', [$task, $submission]), [
+    $this->put(route('teacher.assignments.submissions.grade', [$task, $submission]), [
         'score' => '101',
         'publication_status' => 'draft',
     ])->assertSessionHasErrors('score');
@@ -317,7 +317,7 @@ test('student submissions use server time accept late initial work and lock repl
     ]);
 
     $response = $this->actingAs($student)
-        ->postJson(route('murid.tasks.submissions.store', $task), [
+        ->postJson(route('student.tasks.submissions.store', $task), [
             'answer_text' => 'Jawaban terlambat',
         ])
         ->assertCreated()
@@ -325,7 +325,7 @@ test('student submissions use server time accept late initial work and lock repl
         ->assertJsonPath('version', 1);
 
     $response->assertJsonStructure(['id', 'submitted_at', 'grading_status']);
-    $this->postJson(route('murid.tasks.submissions.store', $task), [
+    $this->postJson(route('student.tasks.submissions.store', $task), [
         'answer_text' => 'Perubahan setelah deadline',
     ])->assertForbidden();
 
@@ -347,21 +347,21 @@ test('student submission input follows the text file or both mode selected by te
     $task = makeTask($assignment, ['submission_mode' => Task::SUBMISSION_BOTH]);
 
     $this->actingAs($student)
-        ->postJson(route('murid.tasks.submissions.store', $task), ['answer_text' => 'Jawaban tanpa file'])
+        ->postJson(route('student.tasks.submissions.store', $task), ['answer_text' => 'Jawaban tanpa file'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('attachments');
-    $this->postJson(route('murid.tasks.submissions.store', $task), [
+    $this->postJson(route('student.tasks.submissions.store', $task), [
         'attachments' => [UploadedFile::fake()->create('jawaban.pdf', 10, 'application/pdf')],
     ])->assertUnprocessable()->assertJsonValidationErrors('answer_text');
 
     $task->update(['submission_mode' => Task::SUBMISSION_FILE]);
-    $this->postJson(route('murid.tasks.submissions.store', $task), [
+    $this->postJson(route('student.tasks.submissions.store', $task), [
         'answer_text' => 'Tidak diizinkan',
         'attachments' => [UploadedFile::fake()->create('jawaban.pdf', 10, 'application/pdf')],
     ])->assertUnprocessable()->assertJsonValidationErrors('answer_text');
 
     $task->update(['submission_mode' => Task::SUBMISSION_TEXT]);
-    $this->postJson(route('murid.tasks.submissions.store', $task), [
+    $this->postJson(route('student.tasks.submissions.store', $task), [
         'answer_text' => 'Jawaban teks saja',
     ])->assertCreated();
 });
@@ -374,10 +374,10 @@ test('student may replace a submission before deadline and previous version rema
     $task = makeTask($assignment, ['submission_mode' => Task::SUBMISSION_TEXT]);
 
     $this->actingAs($student)
-        ->postJson(route('murid.tasks.submissions.store', $task), ['answer_text' => 'Jawaban awal'])
+        ->postJson(route('student.tasks.submissions.store', $task), ['answer_text' => 'Jawaban awal'])
         ->assertCreated()
         ->assertJsonPath('version', 1);
-    $this->postJson(route('murid.tasks.submissions.store', $task), ['answer_text' => 'Jawaban revisi'])
+    $this->postJson(route('student.tasks.submissions.store', $task), ['answer_text' => 'Jawaban revisi'])
         ->assertOk()
         ->assertJsonPath('version', 2);
 
@@ -410,7 +410,7 @@ test('student file submissions validate allowed attachment count type and privat
     );
 
     $this->actingAs($student)
-        ->postJson(route('murid.tasks.submissions.store', $task), ['attachments' => $files])
+        ->postJson(route('student.tasks.submissions.store', $task), ['attachments' => $files])
         ->assertCreated()
         ->assertJsonPath('is_late', false);
 
@@ -420,20 +420,20 @@ test('student file submissions validate allowed attachment count type and privat
         Storage::disk('local')->assertExists($path);
     }
 
-    $this->postJson(route('murid.tasks.submissions.store', $task), [
+    $this->postJson(route('student.tasks.submissions.store', $task), [
         'attachments' => array_map(
             fn (int $index) => UploadedFile::fake()->create("lebih-{$index}.pdf", 10, 'application/pdf'),
             range(1, 6),
         ),
     ])->assertUnprocessable()->assertJsonValidationErrors('attachments');
-    $this->postJson(route('murid.tasks.submissions.store', $task), [
+    $this->postJson(route('student.tasks.submissions.store', $task), [
         'attachments' => [UploadedFile::fake()->create('program.exe', 10, 'application/octet-stream')],
     ])->assertUnprocessable()->assertJsonValidationErrors('attachments.0');
 
     $this->actingAs($teacher)
-        ->get(route('guru.assignments.submissions.files.show', [$task, $submission, 0]))
+        ->get(route('teacher.assignments.submissions.files.show', [$task, $submission, 0]))
         ->assertOk();
-    $this->get(route('guru.assignments.submissions.files.show', [$task, $submission, 5]))
+    $this->get(route('teacher.assignments.submissions.files.show', [$task, $submission, 5]))
         ->assertNotFound();
 });
 
@@ -455,11 +455,11 @@ test('task with submissions cannot be deleted and unauthorized students cannot s
     ]);
 
     $this->actingAs($teacher)
-        ->delete(route('guru.assignments.destroy', $task))
+        ->delete(route('teacher.assignments.destroy', $task))
         ->assertSessionHasErrors('task');
     $this->assertDatabaseHas('tasks', ['id' => $task->id]);
 
     $this->actingAs($otherStudent)
-        ->postJson(route('murid.tasks.submissions.store', $task), ['answer_text' => 'Tidak terdaftar'])
+        ->postJson(route('student.tasks.submissions.store', $task), ['answer_text' => 'Tidak terdaftar'])
         ->assertForbidden();
 });

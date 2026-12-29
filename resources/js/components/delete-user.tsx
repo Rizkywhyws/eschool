@@ -36,9 +36,8 @@ export default function DeleteUser() {
                 <div className="flex items-start gap-2.5">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                     <p className="text-sm leading-relaxed text-muted-foreground">
-                        Akun yang memiliki riwayat akademik tidak dapat
-                        dihapus. Hubungi Admin sekolah untuk menonaktifkan
-                        akun.
+                        Akun yang memiliki riwayat akademik tidak dapat dihapus.
+                        Hubungi Admin sekolah untuk menonaktifkan akun.
                     </p>
                 </div>
 
@@ -61,10 +60,9 @@ export default function DeleteUser() {
                                 Yakin ingin menghapus akun?
                             </DialogTitle>
                             <DialogDescription>
-                                Penghapusan akun tidak dapat dibatalkan.
-                                Riwayat akademik akan tetap dilindungi dan
-                                akun yang memiliki riwayat tersebut tidak
-                                dapat dihapus.
+                                Penghapusan akun tidak dapat dibatalkan. Riwayat
+                                akademik akan tetap dilindungi dan akun yang
+                                memiliki riwayat tersebut tidak dapat dihapus.
                             </DialogDescription>
                         </div>
 
@@ -89,7 +87,9 @@ export default function DeleteUser() {
                                             placeholder="Masukkan kata sandi"
                                             autoComplete="current-password"
                                             autoFocus
-                                            aria-invalid={Boolean(errors.password)}
+                                            aria-invalid={Boolean(
+                                                errors.password,
+                                            )}
                                             toggleLabels={[
                                                 'Tampilkan kata sandi',
                                                 'Sembunyikan kata sandi',

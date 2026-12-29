@@ -1,13 +1,13 @@
-import { Form, Head, usePage } from "@inertiajs/react";
-import ProfileController from "@/actions/App/Http/Controllers/Settings/ProfileController";
-import DeleteUser from "@/components/delete-user";
-import InputError from "@/components/input-error";
-import { SettingsCard } from "@/components/settings/settings-card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { edit } from "@/routes/profile";
-import type { Auth } from "@/types";
+import { Form, Head, usePage } from '@inertiajs/react';
+import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import DeleteUser from '@/components/delete-user';
+import InputError from '@/components/input-error';
+import { SettingsCard } from '@/components/settings/settings-card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { edit } from '@/routes/profile';
+import type { Auth } from '@/types';
 
 export default function Profile() {
     const { auth } = usePage<{ auth: Auth }>().props;
@@ -59,8 +59,8 @@ export default function Profile() {
                                 data-test="update-profile-button"
                             >
                                 {processing
-                                    ? "Menyimpan..."
-                                    : "Simpan Perubahan"}
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Perubahan'}
                             </Button>
                         </>
                     )}
@@ -75,5 +75,5 @@ export default function Profile() {
 }
 
 Profile.layout = {
-    breadcrumbs: [{ title: "Profil", href: edit() }],
+    breadcrumbs: [{ title: 'Profil', href: edit() }],
 };

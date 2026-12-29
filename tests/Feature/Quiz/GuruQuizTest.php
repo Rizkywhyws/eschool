@@ -65,7 +65,7 @@ function guruQuizDraft(): array
     $teacher = User::factory()->create(['role' => UserRole::Guru]);
     $assignment = guruQuizAssignment($teacher);
 
-    test()->actingAs($teacher)->post(route('guru.quizzes.store'), guruQuizPayload($assignment));
+    test()->actingAs($teacher)->post(route('teacher.quizzes.store'), guruQuizPayload($assignment));
 
     return [$teacher, $assignment, Quiz::query()->sole()];
 }
@@ -75,7 +75,7 @@ test('a new quiz is a draft and its schedule is stored in utc', function () {
     $assignment = guruQuizAssignment($teacher);
 
     $this->actingAs($teacher)
-        ->post(route('guru.quizzes.store'), guruQuizPayload($assignment, [
+        ->post(route('teacher.quizzes.store'), guruQuizPayload($assignment, [
             'opens_at' => '2027-01-04T08:00:00+07:00',
             'closes_at' => '2027-01-04T10:00:00+07:00',
         ]))
@@ -93,7 +93,7 @@ test('a teacher cannot create a quiz on another teacher assignment', function ()
     $assignment = guruQuizAssignment($other);
 
     $this->actingAs($teacher)
-        ->post(route('guru.quizzes.store'), guruQuizPayload($assignment))
+        ->post(route('teacher.quizzes.store'), guruQuizPayload($assignment))
         ->assertSessionHasErrors('teacher_assignment_id');
 });
 
@@ -102,19 +102,19 @@ test('other teachers and students cannot manage the quiz', function () {
     $intruder = User::factory()->create(['role' => UserRole::Guru]);
     $student = User::factory()->create(['role' => UserRole::Murid]);
 
-    $this->actingAs($intruder)->get(route('guru.quizzes.show', $quiz))->assertForbidden();
-    $this->actingAs($intruder)->delete(route('guru.quizzes.destroy', $quiz))->assertForbidden();
+    $this->actingAs($intruder)->get(route('teacher.quizzes.show', $quiz))->assertForbidden();
+    $this->actingAs($intruder)->delete(route('teacher.quizzes.destroy', $quiz))->assertForbidden();
     $this->actingAs($intruder)
-        ->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion())
+        ->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion())
         ->assertForbidden();
-    $this->actingAs($student)->get(route('guru.quizzes.show', $quiz))->assertForbidden();
+    $this->actingAs($student)->get(route('teacher.quizzes.show', $quiz))->assertForbidden();
 });
 
 test('questions can be added updated reordered and removed', function () {
     [, , $quiz] = guruQuizDraft();
 
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion())->assertSessionHasNoErrors();
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion([
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion())->assertSessionHasNoErrors();
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion([
         'type' => 'essay',
         'prompt' => 'Jelaskan fungsi switch.',
         'options' => [],
@@ -122,16 +122,16 @@ test('questions can be added updated reordered and removed', function () {
 
     [$first, $second] = $quiz->questions()->get()->all();
 
-    $this->put(route('guru.quizzes.questions.update', [$quiz, $first]), guruQuizQuestion(['points' => 25]))
+    $this->put(route('teacher.quizzes.questions.update', [$quiz, $first]), guruQuizQuestion(['points' => 25]))
         ->assertSessionHasNoErrors();
-    $this->put(route('guru.quizzes.questions.reorder', $quiz), ['question_ids' => [$second->id, $first->id]])
+    $this->put(route('teacher.quizzes.questions.reorder', $quiz), ['question_ids' => [$second->id, $first->id]])
         ->assertSessionHasNoErrors();
 
     expect($quiz->questions()->pluck('id')->all())->toBe([$second->id, $first->id])
         ->and($first->refresh()->points)->toBe('25.00')
         ->and($first->options()->count())->toBe(2);
 
-    $this->delete(route('guru.quizzes.questions.destroy', [$quiz, $second]))->assertSessionHasNoErrors();
+    $this->delete(route('teacher.quizzes.questions.destroy', [$quiz, $second]))->assertSessionHasNoErrors();
 
     expect($first->refresh()->position)->toBe(1);
 });
@@ -139,7 +139,7 @@ test('questions can be added updated reordered and removed', function () {
 test('a single choice question needs exactly one correct option', function () {
     [, , $quiz] = guruQuizDraft();
 
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion([
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion([
         'options' => [
             ['text' => 'A', 'is_correct' => true],
             ['text' => 'B', 'is_correct' => true],
@@ -149,21 +149,21 @@ test('a single choice question needs exactly one correct option', function () {
 
 test('a question from another quiz is not found', function () {
     [, $assignment, $quiz] = guruQuizDraft();
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion());
-    $this->post(route('guru.quizzes.store'), guruQuizPayload($assignment));
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion());
+    $this->post(route('teacher.quizzes.store'), guruQuizPayload($assignment));
     $otherQuiz = Quiz::query()->latest('id')->firstOrFail();
 
-    $this->delete(route('guru.quizzes.questions.destroy', [$otherQuiz, $quiz->questions()->firstOrFail()]))
+    $this->delete(route('teacher.quizzes.questions.destroy', [$otherQuiz, $quiz->questions()->firstOrFail()]))
         ->assertNotFound();
 });
 
 test('publishing needs a question and then locks the questions', function () {
     [, , $quiz] = guruQuizDraft();
 
-    $this->post(route('guru.quizzes.publish', $quiz))->assertSessionHasErrors('quiz');
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion());
-    $this->post(route('guru.quizzes.publish', $quiz))->assertSessionHasNoErrors();
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion())
+    $this->post(route('teacher.quizzes.publish', $quiz))->assertSessionHasErrors('quiz');
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion());
+    $this->post(route('teacher.quizzes.publish', $quiz))->assertSessionHasNoErrors();
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion())
         ->assertSessionHasErrors('quiz');
 
     expect($quiz->refresh()->status)->toBe('published')
@@ -172,8 +172,8 @@ test('publishing needs a question and then locks the questions', function () {
 
 test('an attempted quiz keeps its history and can only be extended', function () {
     [$teacher, $assignment, $quiz] = guruQuizDraft();
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion());
-    $this->post(route('guru.quizzes.publish', $quiz));
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion());
+    $this->post(route('teacher.quizzes.publish', $quiz));
 
     $student = User::factory()->create(['role' => UserRole::Murid]);
     DB::table('class_members')->insert([
@@ -193,11 +193,11 @@ test('an attempted quiz keeps its history and can only be extended', function ()
         'closes_at' => $quiz->closes_at->toIso8601String(),
     ]);
 
-    $this->actingAs($teacher)->delete(route('guru.quizzes.destroy', $quiz))->assertSessionHasErrors('quiz');
-    $this->post(route('guru.quizzes.unpublish', $quiz))->assertSessionHasErrors('quiz');
-    $this->put(route('guru.quizzes.update', $quiz), [...$current, 'duration_minutes' => 60])
+    $this->actingAs($teacher)->delete(route('teacher.quizzes.destroy', $quiz))->assertSessionHasErrors('quiz');
+    $this->post(route('teacher.quizzes.unpublish', $quiz))->assertSessionHasErrors('quiz');
+    $this->put(route('teacher.quizzes.update', $quiz), [...$current, 'duration_minutes' => 60])
         ->assertSessionHasErrors('duration_minutes');
-    $this->put(route('guru.quizzes.update', $quiz), [
+    $this->put(route('teacher.quizzes.update', $quiz), [
         ...$current,
         'closes_at' => $quiz->closes_at->addDay()->toIso8601String(),
     ])->assertSessionHasNoErrors();
@@ -205,9 +205,9 @@ test('an attempted quiz keeps its history and can only be extended', function ()
 
 test('the preview does not include the answer key', function () {
     [, , $quiz] = guruQuizDraft();
-    $this->post(route('guru.quizzes.questions.store', $quiz), guruQuizQuestion());
+    $this->post(route('teacher.quizzes.questions.store', $quiz), guruQuizQuestion());
 
-    $this->get(route('guru.quizzes.preview', $quiz))
+    $this->get(route('teacher.quizzes.preview', $quiz))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('teacher/quiz-preview', false)

@@ -94,7 +94,9 @@ export function QuizTable({
                                     </span>
                                     <span>{quiz.questions_count} soal</span>
                                     <span>{quiz.total_points} poin</span>
-                                    <span>{quiz.attempts_count} pengerjaan</span>
+                                    <span>
+                                        {quiz.attempts_count} pengerjaan
+                                    </span>
                                 </div>
                             </div>
 

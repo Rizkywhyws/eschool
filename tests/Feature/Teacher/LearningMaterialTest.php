@@ -40,7 +40,7 @@ test('teacher can create view update and delete learning material with private p
     $assignment = makeTeacherAssignment($teacher);
 
     $this->actingAs($teacher)
-        ->post(route('guru.materials.store'), [
+        ->post(route('teacher.materials.store'), [
             'teacher_assignment_id' => $assignment->id,
             'title' => 'Persamaan Linear',
             'description' => 'Materi pengantar persamaan linear.',
@@ -49,7 +49,7 @@ test('teacher can create view update and delete learning material with private p
             'status' => LearningMaterial::STATUS_PUBLISHED,
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('guru.materials.index'));
+        ->assertRedirect(route('teacher.materials.index'));
 
     $material = LearningMaterial::query()->firstOrFail();
     $pdfPath = $material->pdf_path;
@@ -57,23 +57,23 @@ test('teacher can create view update and delete learning material with private p
     Storage::disk('local')->assertExists($pdfPath);
 
     $this->actingAs($teacher)
-        ->get(route('guru.materials.index'))
+        ->get(route('teacher.materials.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('teacher/materials')
             ->where('materials.data.0.title', 'Persamaan Linear')
             ->where('materials.data.0.assignment.class_name', 'X RPL 1'),
         );
 
-    $this->get(route('guru.materials.show', $material))
+    $this->get(route('teacher.materials.show', $material))
         ->assertInertia(fn (Assert $page) => $page
             ->component('teacher/material-detail')
             ->where('material.id', $material->id)
             ->where('material.status', 'published'),
         );
 
-    $this->get(route('guru.materials.file', $material))->assertOk();
+    $this->get(route('teacher.materials.file', $material))->assertOk();
 
-    $this->put(route('guru.materials.update', $material), [
+    $this->put(route('teacher.materials.update', $material), [
         'teacher_assignment_id' => $assignment->id,
         'title' => 'Persamaan Linear Revisi',
         'description' => 'Materi revisi.',
@@ -86,8 +86,8 @@ test('teacher can create view update and delete learning material with private p
         ->and($material->fresh()->pdf_path)->toBeNull();
     Storage::disk('local')->assertMissing($pdfPath);
 
-    $this->delete(route('guru.materials.destroy', $material))
-        ->assertRedirect(route('guru.materials.index'));
+    $this->delete(route('teacher.materials.destroy', $material))
+        ->assertRedirect(route('teacher.materials.index'));
     $this->assertDatabaseMissing('learning_materials', ['id' => $material->id]);
 });
 
@@ -103,10 +103,10 @@ test('material requires a video link or pdf and validates pdf files', function (
     ];
 
     $this->actingAs($teacher)
-        ->post(route('guru.materials.store'), $base)
+        ->post(route('teacher.materials.store'), $base)
         ->assertSessionHasErrors('video_url');
 
-    $this->post(route('guru.materials.store'), [
+    $this->post(route('teacher.materials.store'), [
         ...$base,
         'pdf' => UploadedFile::fake()->create('materi.txt', 10, 'text/plain'),
     ])->assertSessionHasErrors('pdf');
@@ -128,10 +128,10 @@ test('teacher can only manage materials from their own assignments', function ()
     ]);
 
     $this->actingAs($teacher)
-        ->get(route('guru.materials.show', $material))
+        ->get(route('teacher.materials.show', $material))
         ->assertForbidden();
-    $this->get(route('guru.materials.file', $material))->assertForbidden();
-    $this->put(route('guru.materials.update', $material), [
+    $this->get(route('teacher.materials.file', $material))->assertForbidden();
+    $this->put(route('teacher.materials.update', $material), [
         'teacher_assignment_id' => $ownAssignment->id,
         'title' => 'Upaya ubah',
         'description' => 'Tidak boleh.',
@@ -139,7 +139,7 @@ test('teacher can only manage materials from their own assignments', function ()
         'status' => 'published',
     ])->assertForbidden();
 
-    $this->post(route('guru.materials.store'), [
+    $this->post(route('teacher.materials.store'), [
         'teacher_assignment_id' => $otherAssignment->id,
         'title' => 'Upaya buat',
         'description' => 'Assignment milik Guru lain.',

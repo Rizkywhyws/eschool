@@ -53,7 +53,8 @@ export function QuestionList({ quizId, questions, editable, onEdit }: Props) {
     if (questions.length === 0) {
         return (
             <p className="p-10 text-center text-sm text-slate-500">
-                Belum ada pertanyaan. Tambahkan minimal satu sebelum menerbitkan.
+                Belum ada pertanyaan. Tambahkan minimal satu sebelum
+                menerbitkan.
             </p>
         );
     }

@@ -28,7 +28,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('murid.dashboard'));
+        $response->assertRedirect(route('student.dashboard'));
     }
 
     /* @chisel-2fa */

@@ -58,7 +58,7 @@ class QuizController extends Controller
     {
         $quiz = Quiz::create($request->validated());
 
-        return to_route('guru.quizzes.show', $quiz)->with('success', 'Kuis berhasil dibuat.');
+        return to_route('teacher.quizzes.show', $quiz)->with('success', 'Kuis berhasil dibuat.');
     }
 
     public function show(Request $request, Quiz $quiz): Response
@@ -96,7 +96,7 @@ class QuizController extends Controller
         Gate::authorize('delete', $quiz);
         $manage->delete($quiz);
 
-        return to_route('guru.quizzes')->with('success', 'Kuis berhasil dihapus.');
+        return to_route('teacher.quizzes')->with('success', 'Kuis berhasil dihapus.');
     }
 
     public function publish(Quiz $quiz, ManageQuiz $manage): RedirectResponse

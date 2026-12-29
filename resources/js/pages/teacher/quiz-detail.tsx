@@ -41,7 +41,8 @@ export default function TeacherQuizDetail() {
     function unpublish() {
         confirmAction({
             title: 'Tarik ke Draft?',
-            description: 'Kuis tidak terlihat oleh Murid sampai diterbitkan lagi.',
+            description:
+                'Kuis tidak terlihat oleh Murid sampai diterbitkan lagi.',
             confirmText: 'Tarik ke Draft',
             icon: Undo2,
             onConfirm: (callbacks) =>
