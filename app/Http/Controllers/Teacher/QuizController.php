@@ -151,41 +151,43 @@ class QuizController extends Controller
     /** @return list<array<string, mixed>> */
     private function questionData(Quiz $quiz, bool $withKey): array
     {
-        return $quiz->questions()
-            ->with('options')
-            ->get()
-            ->map(fn (QuizQuestion $question): array => [
-                'id' => $question->id,
-                'type' => $question->type,
-                'prompt' => $question->prompt,
-                'points' => (float) $question->points,
-                'position' => $question->position,
-                'options' => $question->options
-                    ->map(fn (QuizOption $option): array => [
-                        'id' => $option->id,
-                        'text' => $option->text,
-                        ...($withKey ? ['is_correct' => $option->is_correct] : []),
-                    ])
-                    ->values()
-                    ->all(),
-            ])
-            ->values()
-            ->all();
+        return array_values(
+            $quiz->questions()
+                ->with('options')
+                ->get()
+                ->map(fn (QuizQuestion $question): array => [
+                    'id' => $question->id,
+                    'type' => $question->type,
+                    'prompt' => $question->prompt,
+                    'points' => (float) $question->points,
+                    'position' => $question->position,
+                    'options' => $question->options
+                        ->map(fn (QuizOption $option): array => [
+                            'id' => $option->id,
+                            'text' => $option->text,
+                            ...($withKey ? ['is_correct' => $option->is_correct] : []),
+                        ])
+                        ->values()
+                        ->all(),
+                ])
+                ->all(),
+        );
     }
 
     /** @return list<array{id: int, label: string}> */
     private function assignmentOptions(int $teacherId): array
     {
-        return TeacherAssignment::query()
-            ->with(['course:id,name', 'schoolClass.academicYear:id,name'])
-            ->where('teacher_id', $teacherId)
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (TeacherAssignment $assignment): array => [
-                'id' => $assignment->id,
-                'label' => "{$assignment->schoolClass->name} - {$assignment->course->name} ({$assignment->schoolClass->academicYear->name})",
-            ])
-            ->values()
-            ->all();
+        return array_values(
+            TeacherAssignment::query()
+                ->with(['course:id,name', 'schoolClass.academicYear:id,name'])
+                ->where('teacher_id', $teacherId)
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (TeacherAssignment $assignment): array => [
+                    'id' => $assignment->id,
+                    'label' => "{$assignment->schoolClass->name} - {$assignment->course->name} ({$assignment->schoolClass->academicYear->name})",
+                ])
+                ->all(),
+        );
     }
 }

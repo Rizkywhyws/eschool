@@ -24,6 +24,7 @@ class FinalizeQuizAttempt
             ->get()
             ->reject(fn (QuizAnswer $answer): bool => $answer->question->isEssay())
             ->each(function (QuizAnswer $answer) use ($scoring, $now): void {
+                /** @var list<int> $correctIds */
                 $correctIds = $answer->question->options
                     ->filter(fn (QuizOption $option): bool => $option->is_correct)
                     ->map(fn (QuizOption $option): int => $option->id)
