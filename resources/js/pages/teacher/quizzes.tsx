@@ -21,7 +21,7 @@ export default function TeacherQuizzes() {
 
     function applyFilters(next: Partial<QuizIndexProps['filters']> = {}) {
         router.get(
-            '/guru/quizzes',
+            '/teacher/quizzes',
             { ...filters, search, ...next },
             { preserveState: true, preserveScroll: true, replace: true },
         );
@@ -30,7 +30,7 @@ export default function TeacherQuizzes() {
     function resetFilters() {
         setSearch('');
         router.get(
-            '/guru/quizzes',
+            '/teacher/quizzes',
             { search: '', status: '', assignment_id: '' },
             { preserveState: true, preserveScroll: true, replace: true },
         );
@@ -50,7 +50,7 @@ export default function TeacherQuizzes() {
             },
             onConfirm: (callbacks) =>
                 router.delete(
-                    `/guru/quizzes/${quiz.id}`,
+                    `/teacher/quizzes/${quiz.id}`,
                     withErrorToast(callbacks),
                 ),
         });
@@ -120,7 +120,7 @@ export default function TeacherQuizzes() {
 
 TeacherQuizzes.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: '/guru/dashboard' },
-        { title: 'Kuis & Penilaian', href: '/guru/quizzes' },
+        { title: 'Dashboard', href: '/teacher/dashboard' },
+        { title: 'Kuis & Penilaian', href: '/teacher/quizzes' },
     ],
 };

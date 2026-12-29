@@ -51,9 +51,9 @@ export function QuizFormDialog({ quiz, assignments, onClose }: Props) {
         };
 
         if (quiz) {
-            form.put(`/guru/quizzes/${quiz.id}`, options);
+            form.put(`/teacher/quizzes/${quiz.id}`, options);
         } else {
-            form.post('/guru/quizzes', options);
+            form.post('/teacher/quizzes', options);
         }
     }
 

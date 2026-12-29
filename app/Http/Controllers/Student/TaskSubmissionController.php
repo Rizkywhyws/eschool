@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Murid;
+namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Murid\TaskSubmissionRequest;
+use App\Http\Requests\Student\TaskSubmissionRequest as StudentTaskSubmissionRequest;
+use App\Http\Requests\Teacher\GradeTaskSubmissionRequest;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +18,7 @@ use RuntimeException;
 
 class TaskSubmissionController extends Controller
 {
-    public function store(TaskSubmissionRequest $request, int $task): JsonResponse
+    public function store(StudentTaskSubmissionRequest $request, int $task): JsonResponse
     {
         $task = Task::query()
             ->with('assignment.schoolClass')
@@ -83,7 +85,7 @@ class TaskSubmissionController extends Controller
     }
 
     /** @return list<string> */
-    private function storeAttachments(TaskSubmissionRequest $request, int $taskId): array
+    private function storeAttachments(StudentTaskSubmissionRequest $request, int $taskId): array
     {
         $files = $request->file('attachments', []);
         $files = is_array($files) ? $files : [$files];
@@ -91,8 +93,8 @@ class TaskSubmissionController extends Controller
 
         foreach ($files as $file) {
             $path = $file->storeAs(
-                'task-submissions/'.$taskId.'/'.$request->user()->id,
-                Str::uuid().'.'.$file->extension(),
+                'task-submissions/' . $taskId . '/' . $request->user()->id,
+                Str::uuid() . '.' . $file->extension(),
                 'local',
             );
 

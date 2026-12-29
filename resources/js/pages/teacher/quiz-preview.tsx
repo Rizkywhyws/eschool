@@ -17,7 +17,7 @@ export default function TeacherQuizPreview() {
             description={`${quiz.duration_minutes} menit, ${quiz.total_points} poin. Jawaban pada halaman ini tidak disimpan.`}
             actions={
                 <Button variant="outline" asChild>
-                    <Link href={`/guru/quizzes/${quiz.id}`}>Kembali</Link>
+                    <Link href={`/teacher/quizzes/${quiz.id}`}>Kembali</Link>
                 </Button>
             }
         >
@@ -71,8 +71,8 @@ export default function TeacherQuizPreview() {
 
 TeacherQuizPreview.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: '/guru/dashboard' },
-        { title: 'Kuis & Penilaian', href: '/guru/quizzes' },
-        { title: 'Preview', href: '/guru/quizzes' },
+        { title: 'Dashboard', href: '/teacher/dashboard' },
+        { title: 'Kuis & Penilaian', href: '/teacher/quizzes' },
+        { title: 'Preview', href: '/teacher/quizzes' },
     ],
 };

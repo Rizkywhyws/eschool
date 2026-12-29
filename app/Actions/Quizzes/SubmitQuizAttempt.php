@@ -37,7 +37,12 @@ class SubmitQuizAttempt
             }
 
             $this->saveAnswers->write($locked, $answers);
-            $this->finalize->handle($locked, QuizAttempt::SUBMITTED_MANUALLY);
+            $this->finalize->handle(
+                $locked,
+                now()->greaterThanOrEqualTo($locked->expires_at)
+                    ? QuizAttempt::SUBMITTED_BY_TIMEOUT
+                    : QuizAttempt::SUBMITTED_MANUALLY,
+            );
 
             return $locked;
         });

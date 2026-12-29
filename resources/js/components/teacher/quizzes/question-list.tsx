@@ -23,7 +23,7 @@ export function QuestionList({ quizId, questions, editable, onEdit }: Props) {
         [ids[index], ids[index + step]] = [ids[index + step], ids[index]];
 
         router.put(
-            `/guru/quizzes/${quizId}/questions/order`,
+            `/teacher/quizzes/${quizId}/questions/order`,
             { question_ids: ids },
             {
                 preserveScroll: true,
@@ -44,7 +44,7 @@ export function QuestionList({ quizId, questions, editable, onEdit }: Props) {
             icon: Trash2,
             onConfirm: (callbacks) =>
                 router.delete(
-                    `/guru/quizzes/${quizId}/questions/${question.id}`,
+                    `/teacher/quizzes/${quizId}/questions/${question.id}`,
                     withErrorToast(callbacks),
                 ),
         });

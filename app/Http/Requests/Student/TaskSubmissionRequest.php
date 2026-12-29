@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Murid;
+namespace App\Http\Requests\Student;
 
 use App\Enums\UserRole;
 use App\Models\Task;

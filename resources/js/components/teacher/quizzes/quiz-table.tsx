@@ -56,7 +56,7 @@ export function QuizTable({
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                     <Link
-                                        href={`/guru/quizzes/${quiz.id}`}
+                                        href={`/teacher/quizzes/${quiz.id}`}
                                         className="text-sm font-semibold text-slate-900 transition-colors hover:text-blue-700"
                                     >
                                         {quiz.title}
@@ -119,7 +119,7 @@ export function QuizTable({
                                     >
                                         <DropdownMenuItem asChild>
                                             <Link
-                                                href={`/guru/quizzes/${quiz.id}`}
+                                                href={`/teacher/quizzes/${quiz.id}`}
                                             >
                                                 Lihat kuis dan soal
                                             </Link>

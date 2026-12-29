@@ -92,7 +92,7 @@ export function QuestionFormDialog({ quizId, question, onClose }: Props) {
                 });
             },
         };
-        const url = `/guru/quizzes/${quizId}/questions`;
+        const url = `/teacher/quizzes/${quizId}/questions`;
 
         if (question) {
             form.put(`${url}/${question.id}`, options);

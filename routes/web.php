@@ -12,11 +12,12 @@ use App\Http\Controllers\Admin\TeacherAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserImportController;
 use App\Http\Controllers\Auth\ActivationController;
-use App\Http\Controllers\Murid\TaskSubmissionController;
 use App\Http\Controllers\Teacher\LearningMaterialController;
 use App\Http\Controllers\Teacher\QuizController;
 use App\Http\Controllers\Teacher\QuizQuestionController;
 use App\Http\Controllers\Teacher\TaskController;
+use App\Http\Controllers\Student\QuizController as StudentQuizController;
+use App\Http\Controllers\Student\TaskSubmissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -165,6 +166,17 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::inertia('dashboard', 'dashboard')->name('dashboard');
             Route::post('tasks/{task}/submissions', [TaskSubmissionController::class, 'store'])
                 ->name('tasks.submissions.store');
+
+            Route::controller(StudentQuizController::class)->group(function () {
+                Route::get('quizzes', 'index')->name('quizzes.index');
+                Route::get('quizzes/{quiz}', 'show')->name('quizzes.show');
+                Route::post('quizzes/{quiz}/attempts', 'start')->name('quizzes.start');
+                Route::get('quiz-attempts/{attempt}', 'attempt')->name('attempts.show');
+                Route::put('quiz-attempts/{attempt}/answers', 'save')
+                    ->middleware('throttle:120,1')
+                    ->name('attempts.save');
+                Route::post('quiz-attempts/{attempt}/submit', 'submit')->name('attempts.submit');
+            });
         });
 });
 

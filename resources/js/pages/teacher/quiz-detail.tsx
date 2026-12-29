@@ -19,7 +19,7 @@ export default function TeacherQuizDetail() {
     );
     const isDraft = quiz.status === 'draft';
     const attempted = quiz.attempts_count > 0;
-    const url = `/guru/quizzes/${quiz.id}`;
+    const url = `/teacher/quizzes/${quiz.id}`;
 
     function publish() {
         confirmAction({
@@ -171,8 +171,8 @@ export default function TeacherQuizDetail() {
 
 TeacherQuizDetail.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: '/guru/dashboard' },
-        { title: 'Kuis & Penilaian', href: '/guru/quizzes' },
-        { title: 'Detail Kuis', href: '/guru/quizzes' },
+        { title: 'Dashboard', href: '/teacher/dashboard' },
+        { title: 'Kuis & Penilaian', href: '/teacher/quizzes' },
+        { title: 'Detail Kuis', href: '/teacher/quizzes' },
     ],
 };

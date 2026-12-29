@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AdminLayout from '@/layouts/admin/admin-layout';
 import TeacherLayout from '@/layouts/teacher/teacher-layout';
+import StudentLayout from '@/layouts/student/student-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import LoginLayout from '@/layouts/auth/auth-login-layout';
@@ -23,6 +24,8 @@ void createInertiaApp({
                 return AdminLayout;
             case name.startsWith('teacher/'):
                 return TeacherLayout;
+            case name === 'dashboard' || name.startsWith('student/'):
+                return StudentLayout;
             case name === 'auth/login' ||
                 name === 'auth/forgot-password' ||
                 name === 'auth/activate':

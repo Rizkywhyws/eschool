@@ -92,9 +92,16 @@ test('a teacher cannot create a quiz on another teacher assignment', function ()
     $other = User::factory()->create(['role' => UserRole::Guru]);
     $assignment = guruQuizAssignment($other);
 
-    $this->actingAs($teacher)
-        ->post(route('teacher.quizzes.store'), guruQuizPayload($assignment))
-        ->assertSessionHasErrors('teacher_assignment_id');
+    $response = $this->actingAs($teacher)
+        ->post(route('teacher.quizzes.store'), guruQuizPayload($assignment));
+
+    dump([
+        'status' => $response->status(),
+        'redirect' => $response->headers->get('Location'),
+        'exception' => $response->exception?->getMessage(),
+    ]);
+
+    $response->assertSessionHasErrors('teacher_assignment_id');
 });
 
 test('other teachers and students cannot manage the quiz', function () {
