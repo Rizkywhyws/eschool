@@ -36,21 +36,37 @@ const navGroups = [
         label: 'Pembelajaran',
         items: [
             { title: 'Kelas Saya', href: '/teacher/classes', icon: School },
-            { title: 'Kalender', href: '/teacher/calendar', icon: CalendarDays },
+            {
+                title: 'Kalender',
+                href: '/teacher/calendar',
+                icon: CalendarDays,
+            },
             { title: 'Materi', href: '/teacher/materials', icon: BookOpen },
-            { title: 'Tugas', href: '/teacher/assignments', icon: ClipboardList },
+            {
+                title: 'Tugas',
+                href: '/teacher/assignments',
+                icon: ClipboardList,
+            },
             {
                 title: 'Kuis & Penilaian',
                 href: '/teacher/quizzes',
                 icon: ClipboardCheck,
             },
-            { title: 'Analitik', href: '/teacher/analytics', icon: GraduationCap },
+            {
+                title: 'Analitik',
+                href: '/teacher/analytics',
+                icon: GraduationCap,
+            },
         ],
     },
     {
         label: 'Kehadiran',
         items: [
-            { title: 'Presensi', href: '/teacher/attendance', icon: UsersRound },
+            {
+                title: 'Presensi',
+                href: '/teacher/attendance',
+                icon: UsersRound,
+            },
         ],
     },
 ];
