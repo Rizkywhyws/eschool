@@ -3,9 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Murid\TaskSubmissionRequest;
 use App\Http\Requests\Student\TaskSubmissionRequest as StudentTaskSubmissionRequest;
-use App\Http\Requests\Teacher\GradeTaskSubmissionRequest;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use Illuminate\Http\JsonResponse;
@@ -93,8 +91,8 @@ class TaskSubmissionController extends Controller
 
         foreach ($files as $file) {
             $path = $file->storeAs(
-                'task-submissions/' . $taskId . '/' . $request->user()->id,
-                Str::uuid() . '.' . $file->extension(),
+                'task-submissions/'.$taskId.'/'.$request->user()->id,
+                Str::uuid().'.'.$file->extension(),
                 'local',
             );
 
