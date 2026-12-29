@@ -37,8 +37,17 @@ class QuizQuestionRequest extends FormRequest
                 return;
             }
 
-            $correct = collect($this->input('options'))
-                ->filter(fn (array $option): bool => filter_var($option['is_correct'], FILTER_VALIDATE_BOOLEAN))
+            $options = $this->input('options');
+
+            if (! is_array($options)) {
+                return;
+            }
+
+            $correct = collect($options)
+                ->filter(
+                    fn (mixed $option): bool => is_array($option)
+                        && filter_var($option['is_correct'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                )
                 ->count();
 
             if ($this->input('type') === QuizQuestion::TYPE_SINGLE && $correct !== 1) {

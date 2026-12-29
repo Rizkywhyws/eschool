@@ -174,6 +174,7 @@ class QuizController extends Controller
             ->with('success', 'Jawaban berhasil dikumpulkan.');
     }
 
+    /** @return Builder<Quiz> */
     private function visibleQuizzes(int $studentId): Builder
     {
         return Quiz::query()
