@@ -12,8 +12,10 @@ use App\Http\Controllers\Admin\TeacherAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserImportController;
 use App\Http\Controllers\Auth\ActivationController;
-use App\Http\Controllers\Guru\LearningMaterialController;
-use App\Http\Controllers\Guru\TaskController;
+use App\Http\Controllers\Teacher\LearningMaterialController;
+use App\Http\Controllers\Teacher\QuizController;
+use App\Http\Controllers\Teacher\QuizQuestionController;
+use App\Http\Controllers\Teacher\TaskController;
 use App\Http\Controllers\Murid\TaskSubmissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -103,13 +105,13 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('activations', ActivationHistoryController::class);
         });
 
-    Route::middleware('role:guru')
-        ->prefix('guru')
-        ->name('guru.')
+    Route::middleware('role:teacher')
+        ->prefix('teacher')
+        ->name('teacher.')
         ->group(function () {
-            Route::inertia('dashboard', 'guru/dashboard')->name('dashboard');
-            Route::inertia('classes', 'guru/classes')->name('classes');
-            Route::inertia('calendar', 'guru/calendar')->name('calendar');
+            Route::inertia('dashboard', 'teacher/dashboard')->name('dashboard');
+            Route::inertia('classes', 'teacher/classes')->name('classes');
+            Route::inertia('calendar', 'teacher/calendar')->name('calendar');
             Route::get('materials', [LearningMaterialController::class, 'index'])->name('materials.index');
             Route::post('materials', [LearningMaterialController::class, 'store'])->name('materials.store');
             Route::get('materials/{learningMaterial}', [LearningMaterialController::class, 'show'])->name('materials.show');
@@ -129,14 +131,36 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->name('assignments.submissions.files.show');
             Route::put('assignments/{task}/submissions/{submission}/grade', [TaskController::class, 'grade'])
                 ->name('assignments.submissions.grade');
-            Route::inertia('quizzes', 'guru/quizzes')->name('quizzes');
-            Route::inertia('attendance', 'guru/attendance')->name('attendance');
-            Route::inertia('analytics', 'guru/analytics')->name('analytics');
+
+            Route::controller(QuizController::class)->group(function () {
+                Route::get('quizzes', 'index')->name('quizzes');
+                Route::post('quizzes', 'store')->name('quizzes.store');
+                Route::get('quizzes/{quiz}', 'show')->name('quizzes.show');
+                Route::get('quizzes/{quiz}/preview', 'preview')->name('quizzes.preview');
+                Route::put('quizzes/{quiz}', 'update')->name('quizzes.update');
+                Route::delete('quizzes/{quiz}', 'destroy')->name('quizzes.destroy');
+                Route::post('quizzes/{quiz}/publish', 'publish')->name('quizzes.publish');
+                Route::post('quizzes/{quiz}/unpublish', 'unpublish')->name('quizzes.unpublish');
+            });
+
+            Route::controller(QuizQuestionController::class)
+                ->prefix('quizzes/{quiz}/questions')
+                ->name('quizzes.questions.')
+                ->scopeBindings()
+                ->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    Route::put('order', 'reorder')->name('reorder');
+                    Route::put('{question}', 'update')->whereNumber('question')->name('update');
+                    Route::delete('{question}', 'destroy')->whereNumber('question')->name('destroy');
+                });
+
+            Route::inertia('attendance', 'teacher/attendance')->name('attendance');
+            Route::inertia('analytics', 'teacher/analytics')->name('analytics');
         });
 
-    Route::middleware('role:murid')
-        ->prefix('murid')
-        ->name('murid.')
+    Route::middleware('role:student')
+        ->prefix('student')
+        ->name('student.')
         ->group(function () {
             Route::inertia('dashboard', 'dashboard')->name('dashboard');
             Route::post('tasks/{task}/submissions', [TaskSubmissionController::class, 'store'])

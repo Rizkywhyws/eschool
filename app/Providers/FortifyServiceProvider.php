@@ -71,7 +71,22 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
+        Fortify::confirmPasswordView(function (Request $request) {
+            $intendedUrl = $request->session()->get('url.intended');
+            $intendedPath = is_string($intendedUrl)
+                ? parse_url($intendedUrl, PHP_URL_PATH)
+                : null;
+
+            $settingsTab = match ($intendedPath) {
+                route('profile.edit', absolute: false) => 'profile',
+                route('security.edit', absolute: false) => 'security',
+                default => null,
+            };
+
+            return Inertia::render('auth/confirm-password', [
+                'settingsTab' => $settingsTab,
+            ]);
+        });
     }
 
     private function configureRateLimiting(): void

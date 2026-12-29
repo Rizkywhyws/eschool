@@ -21,12 +21,14 @@ void createInertiaApp({
                 return null;
             case name.startsWith('admin/'):
                 return AdminLayout;
-            case name.startsWith('guru/'):
+            case name.startsWith('teacher/'):
                 return TeacherLayout;
             case name === 'auth/login' ||
                 name === 'auth/forgot-password' ||
                 name === 'auth/activate':
                 return LoginLayout;
+            case name === 'auth/confirm-password':
+                return SettingsLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

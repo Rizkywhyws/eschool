@@ -1,14 +1,13 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { UserRound } from 'lucide-react';
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import DeleteUser from '@/components/delete-user';
-import InputError from '@/components/input-error';
-import { SettingsCard } from '@/components/settings/settings-card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/profile';
-import type { Auth } from '@/types';
+import { Form, Head, usePage } from "@inertiajs/react";
+import ProfileController from "@/actions/App/Http/Controllers/Settings/ProfileController";
+import DeleteUser from "@/components/delete-user";
+import InputError from "@/components/input-error";
+import { SettingsCard } from "@/components/settings/settings-card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { edit } from "@/routes/profile";
+import type { Auth } from "@/types";
 
 export default function Profile() {
     const { auth } = usePage<{ auth: Auth }>().props;
@@ -20,7 +19,6 @@ export default function Profile() {
             <SettingsCard
                 title="Informasi Profil"
                 description="Perbarui nama dan email akun Anda."
-                icon={UserRound}
             >
                 <Form
                     {...ProfileController.update.form()}
@@ -61,15 +59,15 @@ export default function Profile() {
                                 data-test="update-profile-button"
                             >
                                 {processing
-                                    ? 'Menyimpan...'
-                                    : 'Simpan Perubahan'}
+                                    ? "Menyimpan..."
+                                    : "Simpan Perubahan"}
                             </Button>
                         </>
                     )}
                 </Form>
             </SettingsCard>
 
-            <section className="rounded-2xl border border-destructive/30 bg-card p-5 md:p-6">
+            <section className="rounded-2xl border border-border bg-card p-5 shadow-xs md:p-6">
                 <DeleteUser />
             </section>
         </>
@@ -77,5 +75,5 @@ export default function Profile() {
 }
 
 Profile.layout = {
-    breadcrumbs: [{ title: 'Profil', href: edit() }],
+    breadcrumbs: [{ title: "Profil", href: edit() }],
 };

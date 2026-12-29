@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Guru;
+namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Guru\LearningMaterialRequest;
+use App\Http\Requests\Teacher\LearningMaterialRequest;
 use App\Models\LearningMaterial;
 use App\Models\TeacherAssignment;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,7 +44,7 @@ class LearningMaterialController extends Controller
             ->withQueryString()
             ->through(fn (LearningMaterial $material): array => $this->materialData($material));
 
-        return Inertia::render('guru/materials', [
+        return Inertia::render('teacher/materials', [
             'materials' => $materials,
             'filters' => [
                 'search' => $search,
@@ -71,7 +71,7 @@ class LearningMaterialController extends Controller
             ->findOrFail($learningMaterial);
         Gate::authorize('view', $material);
 
-        return Inertia::render('guru/material-detail', [
+        return Inertia::render('teacher/material-detail', [
             'material' => $this->materialData($material),
             'fileUrl' => $material->pdf_path
                 ? route('guru.materials.file', $material)
@@ -174,7 +174,14 @@ class LearningMaterialController extends Controller
         Gate::authorize('view', $material);
         abort_unless($material->pdf_path !== null && Storage::disk('local')->exists($material->pdf_path), 404);
 
-        return Storage::disk('local')->download($material->pdf_path, basename($material->pdf_path));
+        return response()->streamDownload(function () use ($material): void {
+            $stream = Storage::disk('local')->readStream($material->pdf_path);
+
+            if (is_resource($stream)) {
+                fpassthru($stream);
+                fclose($stream);
+            }
+        }, basename($material->pdf_path));
     }
 
     /** @return array{id: int, title: string, description: string, video_url: string|null, has_pdf: bool, status: string, updated_at: string, assignment: array{id: int, class_name: string, course_name: string, academic_year: string}} */

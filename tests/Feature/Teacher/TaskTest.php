@@ -97,14 +97,14 @@ test('teacher can create update view and delete a task without submissions', fun
 
     $this->get(route('guru.assignments'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('guru/assignments')
+            ->component('teacher/assignments')
             ->where('tasks.data.0.title', 'Latihan Bab 1')
             ->where('tasks.data.0.submissions_count', 0),
         );
 
     $this->get(route('guru.assignments.show', $task))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('guru/assignment-detail')
+            ->component('teacher/assignment-detail')
             ->where('task.title', 'Latihan Bab 1')
             ->where('students.total', 0),
         );
@@ -160,7 +160,7 @@ test('teacher can review submissions and grade with history and separate publica
 
     $this->get(route('guru.assignments.submissions.show', [$task, $submission]))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('guru/task-submission-detail')
+            ->component('teacher/task-submission-detail')
             ->where('submission.answer_text', 'Jawaban Murid')
             ->where('submission.history', []),
         );

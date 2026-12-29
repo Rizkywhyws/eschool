@@ -12,7 +12,6 @@ export default function Appearance() {
             <SettingsCard
                 title="Tema Aplikasi"
                 description="Pilih terang, gelap, atau mengikuti perangkat."
-                icon={Palette}
             >
                 <AppearanceTabs />
             </SettingsCard>

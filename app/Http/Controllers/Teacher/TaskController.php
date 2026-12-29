@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Guru;
+namespace App\Http\Controllers\Teacher;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Guru\GradeTaskSubmissionRequest;
-use App\Http\Requests\Guru\TaskRequest;
+use App\Http\Requests\Teacher\GradeTaskSubmissionRequest;
+use App\Http\Requests\Teacher\TaskRequest;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use App\Models\TaskSubmissionGradeHistory;
@@ -52,7 +52,7 @@ class TaskController extends Controller
             ->withQueryString()
             ->through(fn (Task $task): array => $this->taskData($task));
 
-        return Inertia::render('guru/assignments', [
+        return Inertia::render('teacher/assignments', [
             'tasks' => $tasks,
             'filters' => [
                 'search' => $search,
@@ -112,7 +112,7 @@ class TaskController extends Controller
             ];
         });
 
-        return Inertia::render('guru/assignment-detail', [
+        return Inertia::render('teacher/assignment-detail', [
             'task' => $this->taskData($task),
             'students' => $students,
             'assignments' => $this->assignmentOptions($request->user()->id),
@@ -266,7 +266,7 @@ class TaskController extends Controller
                 'url' => route('guru.assignments.submissions.show', [$task, $version]),
             ]);
 
-        return Inertia::render('guru/task-submission-detail', [
+        return Inertia::render('teacher/task-submission-detail', [
             'task' => $this->taskData($task),
             'submission' => [
                 'id' => $submission->id,
@@ -339,7 +339,12 @@ class TaskController extends Controller
         $path = $task->attachment_paths[$attachment] ?? null;
         abort_unless(is_string($path) && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->download($path, basename($path));
+        return response()->streamDownload(function () use ($path): void {
+            $stream = Storage::disk('local')->readStream($path);
+            abort_unless(is_resource($stream), 404);
+            fpassthru($stream);
+            fclose($stream);
+        }, basename($path));
     }
 
     public function submissionAttachment(int $task, int $submission, int $attachment): StreamedResponse
@@ -351,7 +356,12 @@ class TaskController extends Controller
         $path = $submission->attachment_paths[$attachment] ?? null;
         abort_unless(is_string($path) && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->download($path, basename($path));
+        return response()->streamDownload(function () use ($path): void {
+            $stream = Storage::disk('local')->readStream($path);
+            abort_unless(is_resource($stream), 404);
+            fpassthru($stream);
+            fclose($stream);
+        }, basename($path));
     }
 
     /** @return list<array{id: int, label: string}> */

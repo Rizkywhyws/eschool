@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Guru;
+namespace App\Http\Requests\Teacher;
 
 use App\Enums\UserRole;
 use App\Models\LearningMaterial;

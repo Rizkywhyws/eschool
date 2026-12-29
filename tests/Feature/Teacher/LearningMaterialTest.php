@@ -59,14 +59,14 @@ test('teacher can create view update and delete learning material with private p
     $this->actingAs($teacher)
         ->get(route('guru.materials.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('guru/materials')
+            ->component('teacher/materials')
             ->where('materials.data.0.title', 'Persamaan Linear')
             ->where('materials.data.0.assignment.class_name', 'X RPL 1'),
         );
 
     $this->get(route('guru.materials.show', $material))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('guru/material-detail')
+            ->component('teacher/material-detail')
             ->where('material.id', $material->id)
             ->where('material.status', 'published'),
         );

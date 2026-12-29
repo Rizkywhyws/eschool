@@ -34,6 +34,30 @@ test('password reset token can only be used once', function () {
         ->assertSessionHasErrors('email');
 });
 
+test('password reset makes sessions with the previous password hash unusable', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('profile.edit'))->assertOk();
+    $oldPasswordHash = session('password_hash_web');
+    $this->post(route('logout'))->assertRedirect(route('login'));
+
+    $token = Password::broker()->createToken($user);
+
+    $this->post(route('password.update'), [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'ResetPassword123!',
+        'password_confirmation' => 'ResetPassword123!',
+    ])->assertSessionHasNoErrors();
+
+    $this->withSession(['password_hash_web' => $oldPasswordHash])
+        ->actingAs($user->fresh())
+        ->get(route('profile.edit'))
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
+});
+
 test('expired password reset token is rejected', function () {
     $user = User::factory()->create();
 
